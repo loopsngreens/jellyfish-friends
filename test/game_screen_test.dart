@@ -80,7 +80,10 @@ void main() {
     await press(tester, 'Отменить');
     await connect(3, 5);
     expect(find.text('5 из 5 медуз готовы'), findsOneWidget);
-    expect(find.text('Получились две компании'), findsOneWidget);
+    expect(
+      find.text('Получилось две компании, но нам нужна одна большая!'),
+      findsOneWidget,
+    );
     expect(faceAsset(tester, 2), endsWith('_confused.png'));
     expect(find.text('К Тихой бухте'), findsNothing);
 

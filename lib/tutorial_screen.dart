@@ -173,7 +173,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
     final title = won
         ? 'Компания собрана!'
         : separated
-        ? 'Получились две компании'
+        ? 'Получилось две компании, но нам нужна одна большая!'
         : step?.title ?? 'Собери всех вместе';
     final hint =
         _feedback ??
