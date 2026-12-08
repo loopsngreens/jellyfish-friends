@@ -23,6 +23,7 @@ flutter:
     - assets/fonts/OFL.txt
     - assets/jellyfish/
     - assets/backgrounds/
+    - assets/rules/
   fonts:
     - family: Nunito
       fonts:

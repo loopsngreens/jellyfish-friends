@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
+import 'rules_slides.dart';
 import 'start_screen.dart';
-import 'tutorial_screen.dart';
 import 'tutorial_progress.dart';
+import 'tutorial_screen.dart';
 
 const _ink = Color(0xffedf8ff);
 const _muted = Color(0xffadc6d9);
@@ -109,14 +110,26 @@ class _GameSessionState extends State<_GameSession> {
       MaterialPageRoute(builder: (_) => TutorialScreen(firstPlay: firstPlay)),
     );
     if (!mounted || seen != true) return;
-    _tutorialSeen = true;
-    saveTutorialSeen();
+    _markTutorialSeen();
     if (firstPlay) await _play(0);
   }
 
+  void _markTutorialSeen() {
+    _tutorialSeen = true;
+    saveTutorialSeen();
+  }
+
   Future<void> _showRules() async {
-    final practice = await _showRulesDialog(context);
-    if (mounted && practice == true) await _openTutorial(firstPlay: false);
+    final action = await showRulesSlides(context);
+    if (!mounted) return;
+    switch (action) {
+      case RulesAction.practice:
+        await _openTutorial(firstPlay: false);
+      case RulesAction.skip:
+        _markTutorialSeen();
+      case null:
+        break;
+    }
   }
 
   Future<void> _chooseField() async {
@@ -563,46 +576,4 @@ class _LevelTitle extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<bool?> _showRulesDialog(BuildContext context) {
-  return showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Как играть'),
-      content: const SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Собери всех медуз в одну компанию. Число на куполе показывает, сколько щупалец должно быть соединено у каждой.',
-            ),
-            SizedBox(height: 14),
-            Text(
-              'Нажми на медузу, затем на ближайшую к ней по горизонтали или вертикали. Повторное нажатие на ту же медузу втянет щупальце.',
-            ),
-            SizedBox(height: 14),
-            Text(
-              'У каждой пары может быть до двух соединений. Щупальца не пересекаются и не проходят через других медуз.',
-            ),
-            SizedBox(height: 14),
-            Text(
-              'Чтобы убрать одно соединение, нажми на него. Кнопка «Отменить» возвращает предыдущий ход.',
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Закрыть'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Пройти обучение'),
-        ),
-      ],
-    ),
-  );
 }

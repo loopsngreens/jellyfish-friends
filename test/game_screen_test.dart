@@ -115,8 +115,9 @@ void main() {
     expect(find.text('Играть'), findsOneWidget);
     expect(find.byType(OceanBoard), findsNothing);
     await press(tester, 'Как играть');
-    expect(find.textContaining('Число на куполе'), findsOneWidget);
-    await press(tester, 'Закрыть');
+    expect(find.textContaining('В океанских бухтах'), findsOneWidget);
+    await tester.tap(find.byTooltip('Закрыть'));
+    await tester.pumpAndSettle();
     await press(tester, 'Выбрать поле');
     expect(find.text('Не начато'), findsNWidgets(3));
     await tester.tap(find.byTooltip('Назад'));
@@ -127,6 +128,58 @@ void main() {
     expect(find.byType(OceanBoard), findsOneWidget);
     expect(find.text('Сад пузырьков'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('правила листаются и показывают семь иллюстраций', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const JellyfishFriends());
+    await press(tester, 'Как играть');
+
+    const illustrations = [
+      'bay-before.jpg',
+      'bay-after.jpg',
+      'tentacle-count.webp',
+      'nearest-neighbor.webp',
+      'clear-path.webp',
+      'two-connections.webp',
+      'one-company.webp',
+    ];
+    for (final (index, art) in illustrations.indexed) {
+      expect(find.text('${index + 1} / 7'), findsOneWidget);
+      final image = find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image == AssetImage('assets/rules/$art') &&
+            (widget.semanticLabel?.isNotEmpty ?? false),
+      );
+      expect(image, findsOneWidget);
+      expect(find.text('Пропустить обучение'), findsOneWidget);
+      if (index < illustrations.length - 1) await press(tester, 'Дальше');
+    }
+    await press(tester, 'Назад');
+    expect(find.text('До двух связей для пары'), findsOneWidget);
+    await press(tester, 'Дальше');
+    await press(tester, 'Готово');
+    expect(find.text('Играть'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('пропуск в правилах запоминается до первого нажатия «Играть»', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const JellyfishFriends());
+    await press(tester, 'Как играть');
+    await press(tester, 'Дальше');
+    await press(tester, 'Пропустить обучение');
+    expect(find.text('Играть'), findsOneWidget);
+    await press(tester, 'Играть');
+    expect(find.text('Тихая бухта'), findsOneWidget);
+    expect(find.text('Первые щупальца'), findsNothing);
   });
 
   testWidgets('карточки и продолжение используют историю текущей сессии', (
