@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "url": "assets/AssetManifest.04b82bf1.bin",
+      "hash": "04b82bf1",
+      "size": 1872,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/AssetManifest.bin.616d4cfd.json",
+      "hash": "616d4cfd",
+      "size": 2498,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/FontManifest.06cb3b63.json",
+      "hash": "06cb3b63",
+      "size": 251,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/NOTICES.60a3f2cd",
+      "hash": "60a3f2cd",
+      "size": 1362581,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/blue-lagoon.f3695b27.png",
+      "hash": "f3695b27",
+      "size": 1455496,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/coral-bay.c5848134.png",
+      "hash": "c5848134",
+      "size": 2327198,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/moon-reef.c9d5606b.png",
+      "hash": "c9d5606b",
+      "size": 1739019,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/Nunito.bb55a5ca.ttf",
+      "hash": "bb55a5ca",
+      "size": 276932,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/OFL.580df76c.txt",
+      "hash": "580df76c",
+      "size": 4385,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/01_blue.072251d6.png",
+      "hash": "072251d6",
+      "size": 138614,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/02_pink.cade8fda.png",
+      "hash": "cade8fda",
+      "size": 136195,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/03_purple.74d4aa70.png",
+      "hash": "74d4aa70",
+      "size": 139952,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/04_green.bbc1c945.png",
+      "hash": "bbc1c945",
+      "size": 147165,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/05_yellow.20c12968.png",
+      "hash": "20c12968",
+      "size": 143534,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/06_orange.7f4a3b29.png",
+      "hash": "7f4a3b29",
+      "size": 143848,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/07_red.e64b2452.png",
+      "hash": "e64b2452",
+      "size": 146356,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/08_turquoise.44d5da6a.png",
+      "hash": "44d5da6a",
+      "size": 144945,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/f_05_sad.3bd103a0.png",
+      "hash": "3bd103a0",
+      "size": 25133,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/f_06_calm.6b061ebc.png",
+      "hash": "6b061ebc",
+      "size": 23335,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/f_07_joyful.d93982a3.png",
+      "hash": "d93982a3",
+      "size": 32523,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/f_08_confused.68c8e1ad.png",
+      "hash": "68c8e1ad",
+      "size": 26403,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/m_01_sad.bc3ec732.png",
+      "hash": "bc3ec732",
+      "size": 22519,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/m_02_calm.39a8b5db.png",
+      "hash": "39a8b5db",
+      "size": 22214,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/m_03_joyful.081ba364.png",
+      "hash": "081ba364",
+      "size": 30794,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/m_04_confused.ae9ad213.png",
+      "hash": "ae9ad213",
+      "size": 22830,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/fonts/MaterialIcons-Regular.2cbe1482.otf",
+      "hash": "2cbe1482",
+      "size": 2288,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/fonts/fallback/Roboto-Regular.79e85140.ttf",
+      "hash": "79e85140",
+      "size": 171676,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/packages/material_ui/shaders/ink_sparkle.2dca5ab9.frag",
+      "hash": "2dca5ab9",
+      "size": 8890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/ink_sparkle.2dca5ab9.frag",
+      "hash": "2dca5ab9",
+      "size": 8890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/stretch_effect.ab412f07.frag",
+      "hash": "ab412f07",
+      "size": 6737,
+      "urlHashed": true
+    },
+    {
+      "url": "canvaskit/canvaskit.js",
+      "hash": "4719b51c",
+      "size": 87031,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/canvaskit.wasm",
+      "hash": "f3c2ff16",
+      "size": 7315452,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/chromium/canvaskit.js",
+      "hash": "b836e30a",
+      "size": 86270,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/chromium/canvaskit.wasm",
+      "hash": "e269e717",
+      "size": 5463539,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm.js",
+      "hash": "02e82120",
+      "size": 63987,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm.wasm",
+      "hash": "eee8d996",
+      "size": 3612593,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm_heavy.js",
+      "hash": "545e678b",
+      "size": 64100,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm_heavy.wasm",
+      "hash": "7f038b46",
+      "size": 5232730,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/webparagraph/canvaskit.js",
+      "hash": "6a95972e",
+      "size": 76114,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/webparagraph/canvaskit.wasm",
+      "hash": "01f0337c",
+      "size": 3753480,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/wimp.js",
+      "hash": "7a8fd95f",
+      "size": 59634,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/wimp.wasm",
+      "hash": "01d9aac3",
+      "size": 3604775,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter.js",
+      "hash": "d2e7708f",
+      "size": 13169,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter_bootstrap.js",
+      "hash": "7d0643d4",
+      "size": 15559,
+      "urlHashed": false
+    },
+    {
+      "url": "index.html",
+      "hash": "38b27524",
+      "size": 787,
+      "urlHashed": false
+    },
+    {
+      "url": "main.dart.9b87baf6.wasm",
+      "hash": "9b87baf6",
+      "size": 1846625,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.a12d897c.js",
+      "hash": "a12d897c",
+      "size": 2487695,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.d78d3c8e.mjs",
+      "hash": "d78d3c8e",
+      "size": 29838,
+      "urlHashed": true
+    },
+    {
+      "url": "version.json",
+      "hash": "131f707b",
+      "size": 85,
+      "urlHashed": false
+    }
+  ]
+}
