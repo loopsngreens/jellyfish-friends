@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
+import 'start_screen.dart';
+import 'tutorial_screen.dart';
+import 'tutorial_progress.dart';
 
 const _ink = Color(0xffedf8ff);
 const _muted = Color(0xffadc6d9);
@@ -37,19 +40,19 @@ class JellyfishFriends extends StatelessWidget {
         colorScheme: scheme,
         scaffoldBackgroundColor: const Color(0xff091a2b),
       ),
-      home: const _GameScreen(),
+      home: const _GameSession(),
     );
   }
 }
 
-class _GameScreen extends StatefulWidget {
-  const _GameScreen();
+class _GameSession extends StatefulWidget {
+  const _GameSession();
 
   @override
-  State<_GameScreen> createState() => _GameScreenState();
+  State<_GameSession> createState() => _GameSessionState();
 }
 
-class _GameScreenState extends State<_GameScreen> {
+class _GameSessionState extends State<_GameSession> {
   final _games = levels.map(Game.new).toList();
   final _random = Random();
   late final _backdrops = OceanBackdrop.values.toList()..shuffle(_random);
@@ -60,11 +63,116 @@ class _GameScreenState extends State<_GameScreen> {
         (_) => _random.nextBool() ? JellyFace.boy : JellyFace.girl,
       ),
   ];
-  int _level = 0;
+  final _visited = <int>[];
+  bool _tutorialSeen = tutorialWasSeen();
+
+  int? get _resumeLevel {
+    for (final level in _visited.reversed) {
+      final game = _games[level];
+      if (game.canUndo && !game.won) return level;
+    }
+    return null;
+  }
+
+  Future<void> _play(int level) async {
+    _rememberLevel(level);
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => _GameScreen(
+          games: _games,
+          backdrops: _backdrops,
+          faces: _faces,
+          initialLevel: level,
+          onLevelOpened: _rememberLevel,
+          onRules: _showRules,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  void _rememberLevel(int level) {
+    _visited.remove(level);
+    _visited.add(level);
+  }
+
+  Future<void> _start(int level) async {
+    if (_tutorialSeen) {
+      await _play(level);
+    } else {
+      await _openTutorial(firstPlay: true);
+    }
+  }
+
+  Future<void> _openTutorial({required bool firstPlay}) async {
+    final seen = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => TutorialScreen(firstPlay: firstPlay)),
+    );
+    if (!mounted || seen != true) return;
+    _tutorialSeen = true;
+    saveTutorialSeen();
+    if (firstPlay) await _play(0);
+  }
+
+  Future<void> _showRules() async {
+    final practice = await _showRulesDialog(context);
+    if (mounted && practice == true) await _openTutorial(firstPlay: false);
+  }
+
+  Future<void> _chooseField() async {
+    final level = await pickField(
+      context,
+      games: _games,
+      backdrops: _backdrops,
+    );
+    if (mounted && level != null) await _play(level);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final resumeLevel = _resumeLevel;
+    final firstUnsolved = _games.indexWhere((game) => !game.won);
+    return StartScreen(
+      resumeTitle: resumeLevel == null
+          ? null
+          : _games[resumeLevel].puzzle.title,
+      onPlay: () => resumeLevel == null
+          ? _start(firstUnsolved < 0 ? 0 : firstUnsolved)
+          : _play(resumeLevel),
+      onChooseField: _chooseField,
+      onRules: _showRules,
+    );
+  }
+}
+
+class _GameScreen extends StatefulWidget {
+  const _GameScreen({
+    required this.games,
+    required this.backdrops,
+    required this.faces,
+    required this.initialLevel,
+    required this.onLevelOpened,
+    required this.onRules,
+  });
+
+  final List<Game> games;
+  final List<OceanBackdrop> backdrops;
+  final List<List<JellyFace>> faces;
+  final int initialLevel;
+  final ValueChanged<int> onLevelOpened;
+  final VoidCallback onRules;
+
+  @override
+  State<_GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<_GameScreen> {
+  final _scrollController = ScrollController();
+  late int _level = widget.initialLevel;
   int? _selected;
   String? _message;
 
-  Game get _game => _games[_level];
+  Game get _game => widget.games[_level];
 
   @override
   void initState() {
@@ -72,6 +180,12 @@ class _GameScreenState extends State<_GameScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) precacheJellyFaces(context);
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _cancel() {
@@ -137,49 +251,23 @@ class _GameScreenState extends State<_GameScreen> {
   }
 
   void _openLevel(int level) {
+    widget.onLevelOpened(level);
     setState(() {
       _level = level;
       _selected = null;
       _message = null;
     });
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
-  void _showRules() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Как играть'),
-        content: const SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Собери всех медуз в одну компанию. Число на куполе показывает, сколько щупалец должно быть соединено у каждой.',
-              ),
-              SizedBox(height: 14),
-              Text(
-                'Нажми на медузу, затем на ближайшую к ней по горизонтали или вертикали. Повторное нажатие на ту же медузу втянет щупальце.',
-              ),
-              SizedBox(height: 14),
-              Text(
-                'У каждой пары может быть до двух соединений. Щупальца не пересекаются и не проходят через других медуз.',
-              ),
-              SizedBox(height: 14),
-              Text(
-                'Чтобы убрать одно соединение, нажми на него. Кнопка «Отменить» возвращает предыдущий ход.',
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Ныряем!'),
-          ),
-        ],
-      ),
+  Future<void> _chooseField() async {
+    final level = await pickField(
+      context,
+      games: widget.games,
+      backdrops: widget.backdrops,
+      currentLevel: _level,
     );
+    if (mounted && level != null) _openLevel(level);
   }
 
   @override
@@ -198,8 +286,8 @@ class _GameScreenState extends State<_GameScreen> {
             : 'Нажми на медузу, чтобы вытянуть щупальце.');
     final board = OceanBoard(
       game: _game,
-      backdrop: _backdrops[_level % _backdrops.length],
-      faces: _faces[_level],
+      backdrop: widget.backdrops[_level % widget.backdrops.length],
+      faces: widget.faces[_level],
       selected: _selected,
       onJellyfish: _tapJellyfish,
       onBridge: _removeBridge,
@@ -239,6 +327,7 @@ class _GameScreenState extends State<_GameScreen> {
                 final wide = constraints.maxWidth >= 860;
                 final compact = constraints.maxWidth < 470;
                 return SingleChildScrollView(
+                  controller: _scrollController,
                   padding: EdgeInsets.fromLTRB(
                     compact ? 14 : 28,
                     compact ? 15 : 26,
@@ -251,7 +340,11 @@ class _GameScreenState extends State<_GameScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _Header(compact: compact, onRules: _showRules),
+                          _Header(
+                            compact: compact,
+                            onHome: () => Navigator.of(context).pop(),
+                            onRules: widget.onRules,
+                          ),
                           SizedBox(height: compact ? 16 : 26),
                           if (wide)
                             Row(
@@ -384,7 +477,7 @@ class _GameScreenState extends State<_GameScreen> {
               ),
             ],
             const SizedBox(height: 18),
-            if (won && _level + 1 < _games.length) ...[
+            if (won && _level + 1 < widget.games.length) ...[
               FilledButton.icon(
                 onPressed: () => _openLevel(_level + 1),
                 icon: const Icon(Icons.arrow_forward_rounded),
@@ -392,28 +485,11 @@ class _GameScreenState extends State<_GameScreen> {
               ),
               const SizedBox(height: 14),
             ],
-            const Divider(color: Color(0xff2c475a)),
-            const SizedBox(height: 10),
-            const Text(
-              'Поля',
-              style: TextStyle(
-                color: _muted,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
+            OutlinedButton.icon(
+              onPressed: _chooseField,
+              icon: const Icon(Icons.map_outlined, size: 19),
+              label: const Text('Выбрать поле'),
             ),
-            const SizedBox(height: 8),
-            for (final (index, game) in _games.indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 5),
-                child: _LevelButton(
-                  number: index + 1,
-                  title: game.puzzle.title,
-                  active: index == _level,
-                  won: game.won,
-                  onTap: () => _openLevel(index),
-                ),
-              ),
           ],
         ),
       ),
@@ -422,21 +498,24 @@ class _GameScreenState extends State<_GameScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.compact, required this.onRules});
+  const _Header({
+    required this.compact,
+    required this.onHome,
+    required this.onRules,
+  });
 
   final bool compact;
+  final VoidCallback onHome;
   final VoidCallback onRules;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Color(0xff224758),
-          ),
-          child: JellyMark(),
+        IconButton.outlined(
+          onPressed: onHome,
+          tooltip: 'На главную',
+          icon: const Icon(Icons.home_outlined),
         ),
         SizedBox(width: compact ? 9 : 14),
         Expanded(
@@ -486,59 +565,44 @@ class _LevelTitle extends StatelessWidget {
   }
 }
 
-class _LevelButton extends StatelessWidget {
-  const _LevelButton({
-    required this.number,
-    required this.title,
-    required this.active,
-    required this.won,
-    required this.onTap,
-  });
-
-  final int number;
-  final String title;
-  final bool active;
-  final bool won;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      selected: active,
-      child: TextButton(
-        onPressed: onTap,
-        style: TextButton.styleFrom(
-          foregroundColor: active ? _mint : _ink,
-          backgroundColor: active ? const Color(0xff234756) : null,
-          minimumSize: const Size.fromHeight(45),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: Row(
+Future<bool?> _showRulesDialog(BuildContext context) {
+  return showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Как играть'),
+      content: const SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 26,
-              height: 26,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: active
-                    ? const Color(0xff315f68)
-                    : const Color(0xff263e54),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                '$number',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
+            Text(
+              'Собери всех медуз в одну компанию. Число на куполе показывает, сколько щупалец должно быть соединено у каждой.',
             ),
-            const SizedBox(width: 10),
-            Expanded(child: Text(title)),
-            if (won) const Icon(Icons.check_circle_outline_rounded, size: 18),
+            SizedBox(height: 14),
+            Text(
+              'Нажми на медузу, затем на ближайшую к ней по горизонтали или вертикали. Повторное нажатие на ту же медузу втянет щупальце.',
+            ),
+            SizedBox(height: 14),
+            Text(
+              'У каждой пары может быть до двух соединений. Щупальца не пересекаются и не проходят через других медуз.',
+            ),
+            SizedBox(height: 14),
+            Text(
+              'Чтобы убрать одно соединение, нажми на него. Кнопка «Отменить» возвращает предыдущий ход.',
+            ),
           ],
         ),
       ),
-    );
-  }
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Закрыть'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Пройти обучение'),
+        ),
+      ],
+    ),
+  );
 }

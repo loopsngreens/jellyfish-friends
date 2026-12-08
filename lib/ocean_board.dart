@@ -15,6 +15,8 @@ enum OceanBackdrop {
 
   final String file;
   final Color shade;
+
+  AssetImage get image => AssetImage('assets/backgrounds/$file');
 }
 
 const _assetRoot = 'assets/jellyfish/';
@@ -64,6 +66,7 @@ class OceanBoard extends StatelessWidget {
     required this.onJellyfish,
     required this.onBridge,
     required this.onBackground,
+    this.highlighted,
   });
 
   final Game game;
@@ -73,6 +76,7 @@ class OceanBoard extends StatelessWidget {
   final ValueChanged<int> onJellyfish;
   final ValueChanged<Bridge> onBridge;
   final VoidCallback onBackground;
+  final int? highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +96,7 @@ class OceanBoard extends StatelessWidget {
               colors: [Color(0xff164d60), Color(0xff10364c), Color(0xff10263e)],
             ),
             image: DecorationImage(
-              image: AssetImage('assets/backgrounds/${backdrop.file}'),
+              image: backdrop.image,
               fit: BoxFit.cover,
               colorFilter: ColorFilter.mode(backdrop.shade, BlendMode.srcATop),
             ),
@@ -172,10 +176,14 @@ class OceanBoard extends StatelessWidget {
                                     emotion: emotions[index],
                                     extension: extension,
                                     focused: focused,
-                                    target:
-                                        selected != null &&
-                                        game.canConnect(selected!, index) ==
-                                            BridgeResult.allowed,
+                                    target: highlighted != null
+                                        ? highlighted == index
+                                        : selected != null &&
+                                              game.canConnect(
+                                                    selected!,
+                                                    index,
+                                                  ) ==
+                                                  BridgeResult.allowed,
                                   ),
                             ),
                       ),
@@ -213,16 +221,27 @@ class OceanBoard extends StatelessWidget {
 }
 
 class JellyMark extends StatelessWidget {
-  const JellyMark({super.key});
+  const JellyMark({
+    super.key,
+    this.size = 54,
+    this.number = 3,
+    this.free = 7,
+    this.face = JellyFace.girl,
+  });
+
+  final double size;
+  final int number;
+  final int free;
+  final JellyFace face;
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox.square(
-      dimension: 54,
+    return SizedBox.square(
+      dimension: size,
       child: _JellySprite(
-        number: 3,
-        free: 7,
-        face: JellyFace.girl,
+        number: number,
+        free: free,
+        face: face,
         emotion: JellyEmotion.joyful,
         mark: true,
       ),
