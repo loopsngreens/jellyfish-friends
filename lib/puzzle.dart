@@ -1,0 +1,183 @@
+import 'dart:math' as math;
+
+typedef Bridge = ({int from, int to});
+
+Bridge bridgeBetween(int first, int second) =>
+    first < second ? (from: first, to: second) : (from: second, to: first);
+
+class Jellyfish {
+  const Jellyfish(this.column, this.row, this.tentacles);
+
+  final int column;
+  final int row;
+  final int tentacles;
+}
+
+class Puzzle {
+  Puzzle(this.title, List<Jellyfish> jellyfish)
+    : jellyfish = List.unmodifiable(jellyfish) {
+    final positions = {
+      for (final (index, jelly) in jellyfish.indexed)
+        (jelly.column, jelly.row): index,
+    };
+    final edges = <Bridge>{};
+    for (final (index, jelly) in jellyfish.indexed) {
+      for (var x = jelly.column + 1; x < columns; x++) {
+        final other = positions[(x, jelly.row)];
+        if (other != null) {
+          edges.add(bridgeBetween(index, other));
+          break;
+        }
+      }
+      for (var y = jelly.row + 1; y < rows; y++) {
+        final other = positions[(jelly.column, y)];
+        if (other != null) {
+          edges.add(bridgeBetween(index, other));
+          break;
+        }
+      }
+    }
+    neighbors = Set.unmodifiable(edges);
+  }
+
+  static const columns = 7;
+  static const rows = 6;
+  final String title;
+  final List<Jellyfish> jellyfish;
+  late final Set<Bridge> neighbors;
+
+  bool crosses(Bridge first, Bridge second) {
+    final a = jellyfish[first.from];
+    final b = jellyfish[first.to];
+    final c = jellyfish[second.from];
+    final d = jellyfish[second.to];
+    final firstHorizontal = a.row == b.row;
+    final secondHorizontal = c.row == d.row;
+    if (firstHorizontal == secondHorizontal) return false;
+    if (!firstHorizontal) return crosses(second, first);
+    return c.column > math.min(a.column, b.column) &&
+        c.column < math.max(a.column, b.column) &&
+        a.row > math.min(c.row, d.row) &&
+        a.row < math.max(c.row, d.row);
+  }
+}
+
+enum BridgeResult {
+  allowed,
+  notNeighbors,
+  doubleBridge,
+  noFreeTentacle,
+  crossesBridge,
+}
+
+enum JellyEmotion { sad, calm, joyful, confused }
+
+class Game {
+  Game(this.puzzle);
+
+  final Puzzle puzzle;
+  Map<Bridge, int> _bridges = const {};
+  final _history = <Map<Bridge, int>>[];
+
+  Map<Bridge, int> get bridges => _bridges;
+  bool get canUndo => _history.isNotEmpty;
+  int get bridgeCount =>
+      _bridges.values.fold(0, (total, count) => total + count);
+
+  int freeTentacles(int index) {
+    var free = puzzle.jellyfish[index].tentacles;
+    for (final entry in _bridges.entries) {
+      if (entry.key.from == index || entry.key.to == index) {
+        free -= entry.value;
+      }
+    }
+    return free;
+  }
+
+  int get completeJellyfish => puzzle.jellyfish.indexed
+      .where((entry) => freeTentacles(entry.$1) == 0)
+      .length;
+
+  List<JellyEmotion> get emotions {
+    final remaining = [
+      for (final (index, _) in puzzle.jellyfish.indexed) freeTentacles(index),
+    ];
+    if (remaining.every((free) => free == 0) && !won) {
+      return List.filled(remaining.length, JellyEmotion.confused);
+    }
+    return [
+      for (final (index, free) in remaining.indexed)
+        if (free == 0)
+          JellyEmotion.joyful
+        else if (free == puzzle.jellyfish[index].tentacles)
+          JellyEmotion.sad
+        else
+          JellyEmotion.calm,
+    ];
+  }
+
+  bool get won {
+    if (completeJellyfish != puzzle.jellyfish.length) return false;
+    final reached = <int>{0};
+    final pending = [0];
+    while (pending.isNotEmpty) {
+      final current = pending.removeLast();
+      for (final bridge in _bridges.keys) {
+        final neighbor = switch (bridge) {
+          (:final from, :final to) when from == current => to,
+          (:final from, :final to) when to == current => from,
+          _ => null,
+        };
+        if (neighbor != null && reached.add(neighbor)) pending.add(neighbor);
+      }
+    }
+    return reached.length == puzzle.jellyfish.length;
+  }
+
+  BridgeResult canConnect(int first, int second) {
+    final bridge = bridgeBetween(first, second);
+    if (!puzzle.neighbors.contains(bridge)) return BridgeResult.notNeighbors;
+    if (_bridges[bridge] == 2) return BridgeResult.doubleBridge;
+    if (freeTentacles(first) == 0 || freeTentacles(second) == 0) {
+      return BridgeResult.noFreeTentacle;
+    }
+    if (_bridges.keys.any((other) => puzzle.crosses(bridge, other))) {
+      return BridgeResult.crossesBridge;
+    }
+    return BridgeResult.allowed;
+  }
+
+  BridgeResult connect(int first, int second) {
+    final result = canConnect(first, second);
+    if (result == BridgeResult.allowed) {
+      final bridge = bridgeBetween(first, second);
+      _replace({..._bridges, bridge: (_bridges[bridge] ?? 0) + 1});
+    }
+    return result;
+  }
+
+  void remove(Bridge bridge) {
+    final count = _bridges[bridge];
+    if (count == null) return;
+    final next = {..._bridges};
+    if (count == 1) {
+      next.remove(bridge);
+    } else {
+      next[bridge] = count - 1;
+    }
+    _replace(next);
+  }
+
+  void reset() {
+    if (_bridges.isNotEmpty) _replace(const {});
+  }
+
+  void undo() {
+    if (canUndo) _bridges = _history.removeLast();
+  }
+
+  void _replace(Map<Bridge, int> next) {
+    _history.add(_bridges);
+    _bridges = Map.unmodifiable(next);
+  }
+}
