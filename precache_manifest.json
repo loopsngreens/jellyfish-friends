@@ -2,20 +2,20 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.04b82bf1.bin",
-      "hash": "04b82bf1",
-      "size": 1872,
+      "url": "assets/AssetManifest.bin.8507ca50.json",
+      "hash": "8507ca50",
+      "size": 3282,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.616d4cfd.json",
-      "hash": "616d4cfd",
-      "size": 2498,
+      "url": "assets/AssetManifest.fd231bf5.bin",
+      "hash": "fd231bf5",
+      "size": 2458,
       "urlHashed": true
     },
     {
-      "url": "assets/FontManifest.dd31512e.json",
-      "hash": "dd31512e",
+      "url": "assets/FontManifest.a7ef385e.json",
+      "hash": "a7ef385e",
       "size": 251,
       "urlHashed": true
     },
@@ -152,9 +152,51 @@
       "urlHashed": true
     },
     {
-      "url": "assets/fonts/MaterialIcons-Regular.09d68ba3.otf",
-      "hash": "09d68ba3",
-      "size": 2872,
+      "url": "assets/assets/rules/bay-after.be3103db.jpg",
+      "hash": "be3103db",
+      "size": 18678,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/rules/bay-before.8024f394.jpg",
+      "hash": "8024f394",
+      "size": 17310,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/rules/clear-path.0412d4c6.webp",
+      "hash": "0412d4c6",
+      "size": 42434,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/rules/nearest-neighbor.6d3d8454.webp",
+      "hash": "6d3d8454",
+      "size": 42392,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/rules/one-company.e66b21ff.webp",
+      "hash": "e66b21ff",
+      "size": 46076,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/rules/tentacle-count.e7f5cd3b.webp",
+      "hash": "e7f5cd3b",
+      "size": 50960,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/rules/two-connections.758884f6.webp",
+      "hash": "758884f6",
+      "size": 37572,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/fonts/MaterialIcons-Regular.e48291b6.otf",
+      "hash": "e48291b6",
+      "size": 2992,
       "urlHashed": true
     },
     {
@@ -261,7 +303,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "09239c19",
+      "hash": "878c8748",
       "size": 15559,
       "urlHashed": false
     },
@@ -272,21 +314,21 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.163636f6.wasm",
-      "hash": "163636f6",
-      "size": 1886858,
+      "url": "main.dart.086f2690.mjs",
+      "hash": "086f2690",
+      "size": 30072,
       "urlHashed": true
     },
     {
-      "url": "main.dart.94ce649c.mjs",
-      "hash": "94ce649c",
-      "size": 29986,
+      "url": "main.dart.446cf104.wasm",
+      "hash": "446cf104",
+      "size": 1878316,
       "urlHashed": true
     },
     {
-      "url": "main.dart.97a53f31.js",
-      "hash": "97a53f31",
-      "size": 2545204,
+      "url": "main.dart.f1cadebe.js",
+      "hash": "f1cadebe",
+      "size": 2533502,
       "urlHashed": true
     },
     {
