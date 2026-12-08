@@ -110,26 +110,14 @@ class _GameSessionState extends State<_GameSession> {
       MaterialPageRoute(builder: (_) => TutorialScreen(firstPlay: firstPlay)),
     );
     if (!mounted || seen != true) return;
-    _markTutorialSeen();
+    _tutorialSeen = true;
+    saveTutorialSeen();
     if (firstPlay) await _play(0);
   }
 
-  void _markTutorialSeen() {
-    _tutorialSeen = true;
-    saveTutorialSeen();
-  }
-
   Future<void> _showRules() async {
-    final action = await showRulesSlides(context);
-    if (!mounted) return;
-    switch (action) {
-      case RulesAction.practice:
-        await _openTutorial(firstPlay: false);
-      case RulesAction.skip:
-        _markTutorialSeen();
-      case null:
-        break;
-    }
+    final practice = await showRulesSlides(context);
+    if (mounted && practice == true) await _openTutorial(firstPlay: false);
   }
 
   Future<void> _chooseField() async {

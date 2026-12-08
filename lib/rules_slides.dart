@@ -1,13 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum RulesAction { practice, skip }
-
-Future<RulesAction?> showRulesSlides(BuildContext context) =>
-    showDialog<RulesAction>(
-      context: context,
-      builder: (_) => const _RulesSlides(),
-    );
+Future<bool?> showRulesSlides(BuildContext context) =>
+    showDialog<bool>(context: context, builder: (_) => const _RulesSlides());
 
 typedef _Slide = ({String title, String? text, String art, String description});
 
@@ -194,21 +189,11 @@ class _RulesSlidesState extends State<_RulesSlides> {
                     ],
                   ),
                   const SizedBox(height: 5),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 3,
-                    children: [
-                      TextButton(
-                        onPressed: () =>
-                            Navigator.of(context).pop(RulesAction.skip),
-                        child: const Text('Пропустить обучение'),
-                      ),
-                      TextButton(
-                        onPressed: () =>
-                            Navigator.of(context).pop(RulesAction.practice),
-                        child: const Text('Пройти обучение'),
-                      ),
-                    ],
+                  Center(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: const Text('Пройти обучение'),
+                    ),
                   ),
                 ],
               ),

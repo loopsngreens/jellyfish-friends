@@ -5,32 +5,40 @@ import 'ocean_board.dart';
 import 'puzzle.dart';
 
 final _puzzle = Puzzle('Первые щупальца', const [
-  Jellyfish(1, 1, 2),
-  Jellyfish(5, 1, 2),
-  Jellyfish(1, 4, 2),
-  Jellyfish(5, 4, 2),
+  Jellyfish(1, 1, 1),
+  Jellyfish(3, 1, 3),
+  Jellyfish(5, 1, 1),
+  Jellyfish(3, 4, 2),
+  Jellyfish(5, 4, 1),
 ]);
 
 enum _Action { connect, remove, undo }
 
-const _top = (from: 0, to: 1);
-const _bottom = (from: 2, to: 3);
+const _leftPair = (from: 0, to: 1);
+const _middlePair = (from: 1, to: 3);
+const _rightPair = (from: 2, to: 4);
 const _steps = [
   (
     action: _Action.connect,
-    bridge: _top,
-    title: 'Соедини двух медуз',
-    hint: 'Число 2 означает две связи. Нажми на подсвеченную медузу, затем на её соседку справа.',
+    bridge: _leftPair,
+    title: 'Число на куполе',
+    hint: 'Число показывает, сколько связей нужно медузе. Нажми на тройку, затем на соседку слева.',
   ),
   (
     action: _Action.connect,
-    bridge: _top,
+    bridge: _middlePair,
+    title: 'Найди соседку снизу',
+    hint: 'У тройки осталось два щупальца. Соедини её с двойкой в том же столбце.',
+  ),
+  (
+    action: _Action.connect,
+    bridge: _middlePair,
     title: 'Добавь вторую связь',
-    hint: 'У верхней пары осталось по одному свободному щупальцу. Соедини их ещё раз.',
+    hint: 'У тройки и двойки осталось по одному щупальцу. Соедини их ещё раз.',
   ),
   (
     action: _Action.remove,
-    bridge: _top,
+    bridge: _middlePair,
     title: 'Убери одно соединение',
     hint: 'У пары может быть до двух связей. Нажми на двойную связь, чтобы убрать одну.',
   ),
@@ -42,15 +50,9 @@ const _steps = [
   ),
   (
     action: _Action.connect,
-    bridge: _bottom,
-    title: 'Соедини нижнюю пару',
-    hint: 'Нажми на подсвеченную медузу, затем на её соседку справа.',
-  ),
-  (
-    action: _Action.connect,
-    bridge: _bottom,
-    title: 'Добавь нижней паре вторую связь',
-    hint: 'Посмотри, что произойдёт, когда все щупальца будут заняты.',
+    bridge: _rightPair,
+    title: 'Соедини правую пару',
+    hint: 'Нажми на верхнюю медузу справа, затем на нижнюю. Теперь посмотри, сколько получилось компаний.',
   ),
 ];
 
@@ -76,7 +78,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
     final step = _step;
     if (step?.action != _Action.connect) return null;
     final bridge = step!.bridge!;
-    return _selected == bridge.from ? bridge.to : bridge.from;
+    if (_selected == bridge.from) return bridge.to;
+    if (_selected == bridge.to) return bridge.from;
+    return bridge == _leftPair ? bridge.to : bridge.from;
   }
 
   void _clearSelection() {
@@ -87,6 +91,15 @@ class _TutorialScreenState extends State<TutorialScreen> {
   void _advance() {
     if (_step != null) _stepIndex++;
     _clearSelection();
+  }
+
+  String _neighborHint(int first, int second) {
+    final a = _puzzle.jellyfish[first];
+    final b = _puzzle.jellyfish[second];
+    if (a.column == b.column || a.row == b.row) {
+      return 'Выбери ближайшую соседку. Щупальце не проходит сквозь другую медузу.';
+    }
+    return 'По диагонали нельзя. Выбери соседку в том же ряду или столбце.';
   }
 
   void _tapJellyfish(int index) {
@@ -113,8 +126,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
       final result = _game.canConnect(from, index);
       if (result != BridgeResult.allowed) {
         _feedback = switch (result) {
-          BridgeResult.notNeighbors =>
-            'По диагонали нельзя. Выбери соседку в том же ряду или столбце.',
+          BridgeResult.notNeighbors => _neighborHint(from, index),
           BridgeResult.doubleBridge => 'У этой пары уже две связи.',
           BridgeResult.noFreeTentacle =>
             'У этой соседки нет свободных щупалец.',
@@ -168,9 +180,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
         (won
             ? 'Все щупальца заняты, и от любой медузы можно добраться до любой другой.'
             : separated
-            ? 'Убери по одной связи сверху и снизу, затем соедини свободные щупальца по вертикали.'
+            ? 'Сними по одной линии в среднем и правом столбцах, затем поставь по горизонтальной связи справа в каждом ряду.'
             : step?.hint ??
-                  'Соедини группы по вертикали. Если щупалец не хватает, сними лишнюю связь.');
+                  'Оставь одну связь в среднем столбце и соедини правые пары по горизонтали. Если соседка занята, сними лишнюю линию.');
 
     return CallbackShortcuts(
       bindings: {
@@ -240,6 +252,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                             JellyFace.boy,
                             JellyFace.boy,
                             JellyFace.girl,
+                            JellyFace.boy,
                           ],
                           selected: _selected,
                           highlighted: _highlighted,
@@ -249,7 +262,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          '$ready из 4 медуз готовы',
+                          '$ready из ${_puzzle.jellyfish.length} медуз готовы',
                           style: const TextStyle(color: Color(0xffbfdae8)),
                         ),
                         const SizedBox(height: 8),
