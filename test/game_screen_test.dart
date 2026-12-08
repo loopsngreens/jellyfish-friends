@@ -15,6 +15,26 @@ String faceAsset(WidgetTester tester, int number) {
 }
 
 void main() {
+  testWidgets('размер учитывает свободное место на плотном поле', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 840);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const JellyfishFriends());
+    final spaciousSize = tester.getSize(jelly(1)).width;
+
+    await tester.ensureVisible(find.text('Лунный риф'));
+    await tester.tap(find.text('Лунный риф'));
+    await tester.pumpAndSettle();
+    final size = tester.getSize(jelly(4)).width;
+    final distance =
+        (tester.getCenter(jelly(2)) - tester.getCenter(jelly(5))).distance;
+    expect(size, lessThan(spaciousSize));
+    expect(size * 1.14, lessThan(distance));
+  });
+
   testWidgets('три фона распределяются по полям и сохраняются при возврате', (
     tester,
   ) async {

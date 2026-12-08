@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import 'puzzle.dart';
 
+const _boardCornerRadius = 28.0;
+
 enum OceanBackdrop {
   coralBay('coral-bay.png', Color(0x0010263e)),
   blueLagoon('blue-lagoon.png', Color(0x8c10263e)),
@@ -81,7 +83,7 @@ class OceanBoard extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 1.23,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(_boardCornerRadius),
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
@@ -95,12 +97,12 @@ class OceanBoard extends StatelessWidget {
               colorFilter: ColorFilter.mode(backdrop.shade, BlendMode.srcATop),
             ),
             border: Border.all(color: const Color(0xff316070)),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(_boardCornerRadius),
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final grid = _Grid(constraints.biggest);
               final fish = game.puzzle.jellyfish;
+              final grid = _Grid(constraints.biggest, fish);
               return Stack(
                 clipBehavior: Clip.none,
                 fit: StackFit.expand,
@@ -140,8 +142,8 @@ class OceanBoard extends StatelessWidget {
                       key: ValueKey((game.puzzle, index)),
                       rect: Rect.fromCenter(
                         center: grid.at(jelly.column, jelly.row),
-                        width: grid.hitSize,
-                        height: grid.hitSize,
+                        width: grid.jellySize,
+                        height: grid.jellySize,
                       ),
                       child: _BoardButton(
                         label:
@@ -229,13 +231,34 @@ class JellyMark extends StatelessWidget {
 }
 
 class _Grid {
-  _Grid(this.size) : step = math.min(size.width / 7.55, size.height / 6.55);
+  _Grid(this.size, List<Jellyfish> fish)
+    : step = math.min(size.width / 7.55, size.height / 6.55) {
+    final centers = [for (final jelly in fish) at(jelly.column, jelly.row)];
+    final gap = step * .045;
+    final edgeGap = math.max(gap, _boardCornerRadius * (1 - 1 / math.sqrt2));
+    var limit = size.shortestSide;
+    for (final (i, center) in centers.indexed) {
+      final edge = [
+        center.dx,
+        center.dy,
+        size.width - center.dx,
+        size.height - center.dy,
+      ].reduce(math.min);
+      limit = math.min(limit, (edge - edgeGap) / .61);
+      for (final other in centers.skip(i + 1)) {
+        final delta = other - center;
+        // The preview extends at 45°, leaving the corridors to aligned neighbors clear.
+        final reach = delta.dx == 0 || delta.dy == 0 ? 1.14 : 1.31;
+        limit = math.min(limit, (delta.distance - gap) / reach);
+      }
+    }
+    jellySize = math.max(0.0, limit);
+  }
 
   final Size size;
   final double step;
-
-  double get hitSize => math.min(step * .96, 86);
-  double get radius => hitSize * .375;
+  late final double jellySize;
+  double get bridgeWidth => math.max(2.2, math.min(step * .96, 86) * .07125);
 
   Offset at(int column, int row) => Offset(
     size.width / 2 + (column - (Puzzle.columns - 1) / 2) * step,
@@ -246,8 +269,8 @@ class _Grid {
     final a = at(first.column, first.row);
     final b = at(second.column, second.row);
     final middle = Offset.lerp(a, b, .5)!;
-    final length = (b - a).distance - radius * 2;
-    final thickness = math.min(hitSize, 34.0);
+    final length = math.max((b - a).distance - jellySize * .90, step * .20);
+    final thickness = math.min(jellySize, 34.0);
     final horizontal = a.dy == b.dy;
     return Rect.fromCenter(
       center: middle,
@@ -347,7 +370,7 @@ class _BridgePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (progress == 0) return;
-    final width = math.max(2.2, grid.radius * .19);
+    final width = grid.bridgeWidth;
     final a = grid.at(first.column, first.row);
     final b = grid.at(second.column, second.row);
     final horizontal = a.dy == b.dy;
@@ -531,7 +554,7 @@ class _TentaclePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < free; i++) {
       canvas.save();
-      canvas.rotate(.42 + i * math.pi * 2 / free);
+      canvas.rotate(math.pi / 4 + i * math.pi * 2 / free);
       final stretch = i == 0 ? extension * 17 : 0.0;
       final arm = Path()
         ..moveTo(28, 0)
