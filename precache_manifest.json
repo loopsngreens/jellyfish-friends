@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.bin.694ef21f.json",
-      "hash": "694ef21f",
-      "size": 2410,
+      "url": "assets/AssetManifest.bin.6ac59e2e.json",
+      "hash": "6ac59e2e",
+      "size": 3234,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.f15ba34d.bin",
-      "hash": "f15ba34d",
-      "size": 1806,
+      "url": "assets/AssetManifest.d67f9a1d.bin",
+      "hash": "d67f9a1d",
+      "size": 2422,
       "urlHashed": true
     },
     {
@@ -53,6 +53,18 @@
       "url": "assets/assets/fonts/OFL.580df76c.txt",
       "hash": "580df76c",
       "size": 4385,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/coral-garden-dome.80ac129c.webp",
+      "hash": "80ac129c",
+      "size": 10942,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/coral-garden-tentacle.3c839818.webp",
+      "hash": "3c839818",
+      "size": 4468,
       "urlHashed": true
     },
     {
@@ -104,15 +116,39 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/rules/bay-after.610decc4.jpg",
-      "hash": "610decc4",
-      "size": 48724,
+      "url": "assets/assets/jellyfish/sea-glass-dome.cece98ac.webp",
+      "hash": "cece98ac",
+      "size": 10586,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/rules/bay-before.6c0cc70e.jpg",
-      "hash": "6c0cc70e",
-      "size": 44674,
+      "url": "assets/assets/jellyfish/sea-glass-tentacle.6fb2dfe5.webp",
+      "hash": "6fb2dfe5",
+      "size": 6556,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sunny-cove-dome.e76215fe.webp",
+      "hash": "e76215fe",
+      "size": 12252,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sunny-cove-tentacle.dcc6650a.webp",
+      "hash": "dcc6650a",
+      "size": 5700,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/rules/bay-after.754c4b3e.jpg",
+      "hash": "754c4b3e",
+      "size": 83719,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/rules/bay-before.8fb019b5.jpg",
+      "hash": "8fb019b5",
+      "size": 91707,
       "urlHashed": true
     },
     {
@@ -255,7 +291,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "4d2daa9d",
+      "hash": "15d75fd9",
       "size": 15559,
       "urlHashed": false
     },
@@ -266,21 +302,21 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.09e359ac.wasm",
-      "hash": "09e359ac",
-      "size": 1918397,
+      "url": "main.dart.5bb52b26.js",
+      "hash": "5bb52b26",
+      "size": 2577020,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.6368ca9d.wasm",
+      "hash": "6368ca9d",
+      "size": 1939533,
       "urlHashed": true
     },
     {
       "url": "main.dart.94ce649c.mjs",
       "hash": "94ce649c",
       "size": 29986,
-      "urlHashed": true
-    },
-    {
-      "url": "main.dart.99d46f73.js",
-      "hash": "99d46f73",
-      "size": 2573796,
       "urlHashed": true
     },
     {
