@@ -21,6 +21,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/BreeSerif-OFL.txt
+    - assets/controls/
+    - assets/icons/
     - assets/jellyfish/sunny-cove-dome.webp
     - assets/jellyfish/sunny-cove-tentacle.webp
     - assets/jellyfish/sea-glass-dome.webp
@@ -35,3 +38,6 @@ flutter:
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito.ttf
+    - family: Bree Serif
+      fonts:
+        - asset: assets/fonts/BreeSerif-Regular.ttf

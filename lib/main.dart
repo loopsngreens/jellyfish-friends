@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'brush_icon.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
@@ -31,7 +32,20 @@ class JellyfishFriends extends StatelessWidget {
       locale: const Locale('ru'),
       supportedLocales: const [Locale('ru')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(fontFamily: 'Nunito', colorScheme: scheme),
+      theme: ThemeData(
+        fontFamily: 'Nunito',
+        colorScheme: scheme,
+        actionIconTheme: ActionIconThemeData(
+          backButtonIconBuilder: (context) {
+            final platform = Theme.of(context).platform;
+            final cupertino =
+                !kIsWeb &&
+                (platform == TargetPlatform.iOS ||
+                    platform == TargetPlatform.macOS);
+            return BrushIcon(cupertino ? 'back-ios' : 'back');
+          },
+        ),
+      ),
       builder: (context, child) {
         final mobile =
             defaultTargetPlatform == TargetPlatform.android ||
@@ -58,7 +72,7 @@ class JellyfishFriends extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.stay_current_portrait_rounded, size: 38),
+                          BrushIcon('portrait', size: 38),
                           SizedBox(height: 10),
                           Text(
                             'Поверни телефон вертикально, чтобы продолжить',
@@ -211,7 +225,13 @@ class _GameScreenState extends State<_GameScreen> {
         return;
       }
       final result = _game.connect(from, index);
-      if (result == BridgeResult.allowed) _selected = null;
+      if (result == BridgeResult.allowed) {
+        _selected = null;
+      } else if (_game.freeTentacles(index) > 0) {
+        _selected = index;
+        _message = null;
+        return;
+      }
       _message = switch (result) {
         BridgeResult.allowed => null,
         BridgeResult.notNeighbors =>
@@ -258,35 +278,65 @@ class _GameScreenState extends State<_GameScreen> {
   }
 
   Future<void> _showMenu() async {
-    final action = await showModalBottomSheet<_PartyAction>(
+    final action = await showDialog<_PartyAction>(
       context: context,
-      useSafeArea: true,
-      constraints: const BoxConstraints(maxWidth: 460),
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.home_outlined),
-                title: const Text('На главную'),
-                onTap: () => Navigator.pop(context, _PartyAction.home),
-              ),
-              ListTile(
-                leading: const Icon(Icons.replay_rounded),
-                title: const Text('Начать заново'),
-                enabled: _game.bridgeCount > 0,
-                onTap: () => Navigator.pop(context, _PartyAction.restart),
-              ),
-              ListTile(
-                leading: const Icon(Icons.close_rounded),
-                title: const Text('Вернуться к игре'),
-                onTap: () => Navigator.pop(context),
-              ),
-            ],
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+        constraints: const BoxConstraints.tightFor(width: 320),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage('assets/controls/pause-sand.webp'),
+              fit: BoxFit.fill,
+            ),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 46, 16, 50),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  header: true,
+                  child: const Text(
+                    'Пауза',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xff193f41),
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _PartyButton(
+                      onPressed: () => Navigator.pop(context),
+                      tooltip: 'Вернуться к игре',
+                      asset: 'assets/controls/stone-resume.webp',
+                    ),
+                    _PartyButton(
+                      onPressed: () =>
+                          Navigator.pop(context, _PartyAction.home),
+                      tooltip: 'На главную',
+                      asset: 'assets/controls/stone-home.webp',
+                    ),
+                    _PartyButton(
+                      onPressed: _game.bridgeCount > 0
+                          ? () => Navigator.pop(context, _PartyAction.restart)
+                          : null,
+                      tooltip: 'Начать заново',
+                      asset: 'assets/controls/stone-restart.webp',
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -412,15 +462,15 @@ class _GameScreenState extends State<_GameScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        IconButton.filledTonal(
+                        _PartyButton(
                           onPressed: _game.canUndo ? _undo : null,
                           tooltip: 'Отменить ход',
-                          icon: const Icon(Icons.undo_rounded),
+                          asset: 'assets/controls/nautilus-undo.webp',
                         ),
-                        IconButton.filledTonal(
+                        _PartyButton(
                           onPressed: _showMenu,
                           tooltip: 'Меню партии',
-                          icon: const Icon(Icons.menu_rounded),
+                          asset: 'assets/controls/scallop-pause.webp',
                         ),
                       ],
                     ),
@@ -429,6 +479,40 @@ class _GameScreenState extends State<_GameScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PartyButton extends StatelessWidget {
+  const _PartyButton({
+    required this.onPressed,
+    required this.tooltip,
+    required this.asset,
+  });
+
+  final VoidCallback? onPressed;
+  final String tooltip;
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      style: IconButton.styleFrom(
+        fixedSize: const Size(71, 65),
+        padding: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      icon: Opacity(
+        opacity: onPressed == null ? .5 : 1,
+        child: Image.asset(
+          asset,
+          width: 71,
+          height: 65,
+          excludeFromSemantics: true,
         ),
       ),
     );

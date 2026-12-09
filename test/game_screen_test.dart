@@ -36,12 +36,12 @@ Future<void> tapControl(WidgetTester tester, String tooltip) async {
 
 Future<void> goHome(WidgetTester tester) async {
   await tapControl(tester, 'Меню партии');
-  await press(tester, 'На главную');
+  await tapControl(tester, 'На главную');
 }
 
 Future<void> chooseField(WidgetTester tester, String title) async {
   if (find.byType(OceanBoard).evaluate().isNotEmpty) await goHome(tester);
-  await press(tester, 'Выбрать пак');
+  await press(tester, 'Уровни');
   final number = int.parse(title.split(' ').last);
   await press(tester, LevelPack.forLevel(number - 1).title);
   await press(tester, title);
@@ -136,7 +136,7 @@ void main() {
     await tester.tap(jelly(2));
     await tester.pumpAndSettle();
     await goHome(tester);
-    await press(tester, 'Как играть');
+    await press(tester, 'Правила');
     await press(tester, 'Пройти обучение');
     expect(find.text('Первые щупальца'), findsOneWidget);
     await press(tester, 'Пропустить');
@@ -158,11 +158,11 @@ void main() {
 
     expect(find.text('Играть'), findsOneWidget);
     expect(find.byType(OceanBoard), findsNothing);
-    await press(tester, 'Как играть');
+    await press(tester, 'Правила');
     expect(find.textContaining('В океанских бухтах'), findsOneWidget);
     await tester.tap(find.byTooltip('Закрыть'));
     await tester.pumpAndSettle();
-    await press(tester, 'Выбрать пак');
+    await press(tester, 'Уровни');
     expect(find.text('Песчаная бухта'), findsOneWidget);
     expect(find.text('Стеклянное мелководье'), findsOneWidget);
     expect(find.text('Коралловый сад'), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await startApp(tester);
-    await press(tester, 'Как играть');
+    await press(tester, 'Правила');
 
     const illustrations = [
       'bay-before.jpg',
@@ -226,7 +226,7 @@ void main() {
     'просмотр правил сохраняет первое открытие урока через «Играть»',
     (tester) async {
       await startApp(tester);
-      await press(tester, 'Как играть');
+      await press(tester, 'Правила');
       await press(tester, 'Дальше');
       final close = find.byTooltip('Закрыть');
       await tester.ensureVisible(close);
@@ -260,7 +260,7 @@ void main() {
     expect(first.game.bridgeCount, 1);
 
     await goHome(tester);
-    await press(tester, 'Выбрать пак');
+    await press(tester, 'Уровни');
     await press(tester, 'Песчаная бухта');
     expect(find.text('Начато'), findsOneWidget);
     await tapControl(tester, 'Назад');
@@ -352,6 +352,24 @@ void main() {
     await startApp(tester);
     await skipTutorial(tester);
 
+    Finder shellImage(String label, String asset) => find.descendant(
+      of: find.byTooltip(label),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image == AssetImage('assets/controls/$asset'),
+      ),
+    );
+
+    final nautilus = shellImage('Отменить ход', 'nautilus-undo.webp');
+    final scallop = shellImage('Меню партии', 'scallop-pause.webp');
+    expect(tester.getSize(nautilus), const Size(71, 65));
+    expect(tester.getSize(scallop), const Size(71, 65));
+    expect(
+      tester.getCenter(nautilus).dx,
+      lessThan(tester.getCenter(scallop).dx),
+    );
+
     await tester.tap(jelly(7));
     await tester.pumpAndSettle();
     expect(tester.widget<OceanBoard>(find.byType(OceanBoard)).selected, 6);
@@ -383,11 +401,50 @@ void main() {
       findsOneWidget,
     );
     await tapControl(tester, 'Меню партии');
-    await press(tester, 'Начать заново');
+    await tapControl(tester, 'Начать заново');
     expect(bridge, findsNothing);
     await tapControl(tester, 'Отменить ход');
     expect(bridge, findsOneWidget);
     expect(tester.takeException(), isNull);
+  }, variant: desktop);
+
+  testWidgets('недоступная медуза со свободным щупальцем перехватывает выбор', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await skipTutorial(tester);
+
+    OceanBoard board() => tester.widget<OceanBoard>(find.byType(OceanBoard));
+
+    Future<void> tapJelly(int number) async {
+      await tester.tap(jelly(number));
+      await tester.pumpAndSettle();
+    }
+
+    await tapJelly(1);
+    await tapJelly(7);
+    expect(board().selected, 6);
+    expect(board().game.bridges, isEmpty);
+    expect(board().game.canUndo, isFalse);
+
+    for (var connection = 0; connection < 2; connection++) {
+      if (board().selected == null) await tapJelly(7);
+      await tapJelly(8);
+      expect(board().selected, isNull);
+    }
+    await tapJelly(7);
+    await tapJelly(8);
+    expect(board().selected, 7);
+    expect(board().game.bridges, {(from: 6, to: 7): 2});
+    await tapJelly(9);
+    expect(board().selected, isNull);
+    expect(board().game.bridges, {(from: 6, to: 7): 2, (from: 7, to: 8): 1});
+
+    await tapJelly(2);
+    await tapJelly(1);
+    await tapJelly(4);
+    await tapJelly(1);
+    expect(board().selected, 3);
   }, variant: desktop);
 
   testWidgets(
@@ -490,7 +547,7 @@ void main() {
     expect(game.bridgeCount, 1);
 
     await tapControl(tester, 'Меню партии');
-    await press(tester, 'Вернуться к игре');
+    await tapControl(tester, 'Вернуться к игре');
     expect(tester.widget<OceanBoard>(board).game, same(game));
     expect(tester.takeException(), isNull);
   }, variant: const TargetPlatformVariant({TargetPlatform.android}));

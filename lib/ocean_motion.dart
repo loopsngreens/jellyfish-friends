@@ -128,16 +128,24 @@ class _JellySprite extends StatelessWidget {
                       top: 13,
                       left: _domeLeft + _domeWidth * backdrop._numberX - 26,
                       width: 52,
-                      child: Text(
-                        '$number',
-                        textAlign: TextAlign.center,
-                        textScaler: TextScaler.noScaling,
-                        style: const TextStyle(
-                          color: Color(0xff183e46),
-                          fontFamily: 'Nunito',
-                          fontSize: 41,
-                          fontWeight: FontWeight.w900,
-                          height: 1,
+                      child: Transform.rotate(
+                        angle: -.105,
+                        child: Text(
+                          '$number',
+                          textAlign: TextAlign.center,
+                          textScaler: TextScaler.noScaling,
+                          style: const TextStyle(
+                            color: Color(0xff30473f),
+                            fontFamily: 'Bree Serif',
+                            fontSize: 39,
+                            height: 1,
+                            shadows: [
+                              Shadow(
+                                color: Color(0xbff4fff2),
+                                offset: Offset(.7, 1),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -196,7 +204,7 @@ class _JellyEffects extends CustomPainter {
     final color = backdrop._glow;
     if (isGlow) {
       final breath = .5 + .5 * math.sin(t * 2 * math.pi / 4.6);
-      final opacity = .31 + .12 * breath;
+      final opacity = 2 * (.31 + .12 * breath);
       canvas.drawOval(
         const Rect.fromLTWH(-18, -17, 136, 117),
         Paint()
@@ -243,7 +251,7 @@ class _JellyEffects extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            color.withValues(alpha: opacity * .27),
+            color.withValues(alpha: opacity * .54),
             color.withValues(alpha: 0),
           ],
         ).createShader(aura),

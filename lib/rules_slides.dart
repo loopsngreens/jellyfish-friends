@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'brush_icon.dart';
+
 Future<bool?> showRulesSlides(BuildContext context) =>
     showDialog<bool>(context: context, builder: (_) => const _RulesSlides());
 
@@ -111,7 +113,7 @@ class _RulesSlidesState extends State<_RulesSlides> {
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
                         tooltip: 'Закрыть',
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const BrushIcon('close'),
                       ),
                     ],
                   ),

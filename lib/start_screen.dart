@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import 'brush_icon.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
@@ -94,37 +97,13 @@ class StartScreen extends StatelessWidget {
                             const SizedBox(height: 12),
                             const _MeetingScene(),
                             const SizedBox(height: 12),
-                            FilledButton(
+                            _StartButton(
+                              prominent: true,
                               onPressed: onPlay,
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(54),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      resumeTitle == null
-                                          ? 'Играть'
-                                          : 'Продолжить',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 9),
-                                  const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 20,
-                                  ),
-                                ],
-                              ),
+                              label: resumeTitle == null
+                                  ? 'Играть'
+                                  : 'Продолжить',
+                              mark: 'forward',
                             ),
                             if (resumeTitle != null) ...[
                               const SizedBox(height: 7),
@@ -136,20 +115,17 @@ class StartScreen extends StatelessWidget {
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 6),
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: 4,
-                              children: [
-                                TextButton(
-                                  onPressed: onChooseField,
-                                  child: const Text('Выбрать пак'),
-                                ),
-                                TextButton(
-                                  onPressed: onRules,
-                                  child: const Text('Как играть'),
-                                ),
-                              ],
+                            const SizedBox(height: 5),
+                            _StartButton(
+                              onPressed: onChooseField,
+                              label: 'Уровни',
+                              mark: 'levels',
+                            ),
+                            const SizedBox(height: 3),
+                            _StartButton(
+                              onPressed: onRules,
+                              label: 'Правила',
+                              mark: 'rules',
                             ),
                           ],
                         ),
@@ -166,12 +142,99 @@ class StartScreen extends StatelessWidget {
   }
 }
 
+class _StartButton extends StatelessWidget {
+  const _StartButton({
+    required this.onPressed,
+    required this.label,
+    required this.mark,
+    this.prominent = false,
+  });
+
+  static const _ink = Color(0xff193f41);
+
+  final VoidCallback onPressed;
+  final String label;
+  final String mark;
+  final bool prominent;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = BrushIcon(mark, size: prominent ? 23 : 22, color: _ink);
+    const gap = SizedBox(width: 7);
+    return Align(
+      child: SizedBox(
+        width: prominent ? 330 : 260,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage(
+                prominent
+                    ? 'assets/controls/home-glass.webp'
+                    : 'assets/controls/home-sand.webp',
+              ),
+              fit: BoxFit.fill,
+            ),
+          ),
+          child: TextButton(
+            onPressed: onPressed,
+            style: TextButton.styleFrom(
+              foregroundColor: _ink,
+              minimumSize: Size.fromHeight(prominent ? 65 : 54),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontSize: prominent ? 20 : 16,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (!prominent) ...[icon, gap],
+                Flexible(child: Text(label, textAlign: TextAlign.center)),
+                if (prominent) ...[gap, icon],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _MeetingScene extends StatelessWidget {
   const _MeetingScene();
 
   static const _blue = Alignment(-.27, -.28);
   static const _pink = Alignment(.57, -.28);
   static const _violet = Alignment(-.27, .61);
+
+  Widget _link({
+    required OceanBackdrop backdrop,
+    required Offset root,
+    required Offset clasp,
+  }) {
+    // Match the painted root and curl on each sprite to the two anchors.
+    final (rootX, tipX, tipY) = switch (backdrop) {
+      OceanBackdrop.sunnyCove => (.70, .39, .85),
+      OceanBackdrop.seaGlass => (.61, .52, .86),
+      OceanBackdrop.coralGarden => (.68, .81, .85),
+    };
+    final span = clasp - root;
+    final width = span.distance * .48;
+    final tipShift = (tipX - rootX) * width;
+    final tipDepth = math.sqrt(span.distanceSquared - tipShift * tipShift);
+    return Positioned(
+      left: root.dx - rootX * width,
+      top: root.dy,
+      width: width,
+      height: tipDepth / tipY,
+      child: Transform.rotate(
+        angle: span.direction - math.atan2(tipDepth, tipShift),
+        alignment: Alignment(rootX * 2 - 1, -1),
+        child: Image(image: backdrop.tentacle, fit: BoxFit.fill),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -182,81 +245,64 @@ class _MeetingScene extends StatelessWidget {
           builder: (context, bounds) {
             final width = bounds.maxWidth;
             final size = Size(width, bounds.maxHeight);
-            return CustomPaint(
-              painter: const _MeetingLinks(),
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(
-                        gradient: RadialGradient(
-                          radius: .57,
-                          colors: [Color(0x85f4fff0), Color(0x00f4fff0)],
-                        ),
+            final pinkClasp = const Alignment(.30, .13).alongSize(size);
+            final violetClasp = const Alignment(-.70, .32).alongSize(size);
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: RadialGradient(
+                        radius: .57,
+                        colors: [Color(0x85f4fff0), Color(0x00f4fff0)],
                       ),
                     ),
                   ),
-                  for (final (center, scale, backdrop, tilt) in const [
-                    (_violet, .24, OceanBackdrop.coralGarden, -.18),
-                    (_pink, .31, OceanBackdrop.seaGlass, .17),
-                    (_blue, .44, OceanBackdrop.sunnyCove, -.12),
-                  ])
-                    Positioned(
-                      left: center.alongSize(size).dx - width * scale / 2,
-                      top: center.alongSize(size).dy - width * scale / 2,
-                      child: Transform.rotate(
-                        angle: tilt,
-                        child: JellyMark(
-                          size: width * scale,
-                          backdrop: backdrop,
-                          free: 2,
-                        ),
+                ),
+                _link(
+                  backdrop: OceanBackdrop.sunnyCove,
+                  root: _blue.alongSize(size) + Offset(.14, .05) * width,
+                  clasp: pinkClasp,
+                ),
+                _link(
+                  backdrop: OceanBackdrop.seaGlass,
+                  root: _pink.alongSize(size) + Offset(-.085, .05) * width,
+                  clasp: pinkClasp,
+                ),
+                _link(
+                  backdrop: OceanBackdrop.coralGarden,
+                  root: _violet.alongSize(size) + Offset(-.035, .035) * width,
+                  clasp: violetClasp,
+                ),
+                _link(
+                  backdrop: OceanBackdrop.sunnyCove,
+                  root: _blue.alongSize(size) + Offset(-.08, .085) * width,
+                  clasp: violetClasp,
+                ),
+                for (final (center, scale, backdrop, tilt) in const [
+                  (_violet, .24, OceanBackdrop.coralGarden, -.18),
+                  (_pink, .31, OceanBackdrop.seaGlass, .17),
+                  (_blue, .44, OceanBackdrop.sunnyCove, -.12),
+                ])
+                  Positioned(
+                    left: center.alongSize(size).dx - width * scale / 2,
+                    top: center.alongSize(size).dy - width * scale / 2,
+                    child: Transform.rotate(
+                      angle: tilt,
+                      child: JellyMark(
+                        size: width * scale,
+                        backdrop: backdrop,
+                        free: 2,
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             );
           },
         ),
       ),
     );
   }
-}
-
-class _MeetingLinks extends CustomPainter {
-  const _MeetingLinks();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final blue = _MeetingScene._blue.alongSize(size);
-    final links = Path()
-      ..moveTo(
-        _MeetingScene._pink.alongSize(size).dx,
-        _MeetingScene._pink.alongSize(size).dy,
-      )
-      ..lineTo(blue.dx, blue.dy)
-      ..lineTo(
-        _MeetingScene._violet.alongSize(size).dx,
-        _MeetingScene._violet.alongSize(size).dy,
-      );
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xff246b64);
-    canvas.drawPath(
-      links,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 9
-        ..color = const Color(0xaaf8fff3)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-    );
-    canvas.drawPath(links, stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MeetingLinks oldDelegate) => false;
 }
 
 Future<int?> pickField(BuildContext context, {required List<Game> games}) {
@@ -341,7 +387,7 @@ class _PackPicker extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right, size: 20),
+                  const BrushIcon('chevron', size: 20),
                 ],
               ),
             ),
@@ -377,11 +423,7 @@ class _FieldPicker extends StatelessWidget {
                       ? 'Пройдено'
                       : (games[index].canUndo ? 'Начато' : 'Не начато'),
                 ),
-                trailing: Icon(
-                  games[index].won
-                      ? Icons.check_circle_outline_rounded
-                      : Icons.chevron_right,
-                ),
+                trailing: BrushIcon(games[index].won ? 'done' : 'chevron'),
                 onTap: () => Navigator.of(context).pop(index),
               ),
             ),
