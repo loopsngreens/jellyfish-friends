@@ -2,20 +2,20 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.bin.8507ca50.json",
-      "hash": "8507ca50",
-      "size": 3282,
+      "url": "assets/AssetManifest.bin.694ef21f.json",
+      "hash": "694ef21f",
+      "size": 2410,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.fd231bf5.bin",
-      "hash": "fd231bf5",
-      "size": 2458,
+      "url": "assets/AssetManifest.f15ba34d.bin",
+      "hash": "f15ba34d",
+      "size": 1806,
       "urlHashed": true
     },
     {
-      "url": "assets/FontManifest.a7ef385e.json",
-      "hash": "a7ef385e",
+      "url": "assets/FontManifest.bd14ba36.json",
+      "hash": "bd14ba36",
       "size": 251,
       "urlHashed": true
     },
@@ -26,21 +26,21 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/backgrounds/blue-lagoon.f3695b27.png",
-      "hash": "f3695b27",
-      "size": 1455496,
+      "url": "assets/assets/backgrounds/coral-garden.af2f6995.webp",
+      "hash": "af2f6995",
+      "size": 45996,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/backgrounds/coral-bay.c5848134.png",
-      "hash": "c5848134",
-      "size": 2327198,
+      "url": "assets/assets/backgrounds/sea-glass.ca464349.webp",
+      "hash": "ca464349",
+      "size": 34028,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/backgrounds/moon-reef.c9d5606b.png",
-      "hash": "c9d5606b",
-      "size": 1739019,
+      "url": "assets/assets/backgrounds/sunny-cove.55475c33.webp",
+      "hash": "55475c33",
+      "size": 33014,
       "urlHashed": true
     },
     {
@@ -53,54 +53,6 @@
       "url": "assets/assets/fonts/OFL.580df76c.txt",
       "hash": "580df76c",
       "size": 4385,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/01_blue.072251d6.png",
-      "hash": "072251d6",
-      "size": 138614,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/02_pink.cade8fda.png",
-      "hash": "cade8fda",
-      "size": 136195,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/03_purple.74d4aa70.png",
-      "hash": "74d4aa70",
-      "size": 139952,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/04_green.bbc1c945.png",
-      "hash": "bbc1c945",
-      "size": 147165,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/05_yellow.20c12968.png",
-      "hash": "20c12968",
-      "size": 143534,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/06_orange.7f4a3b29.png",
-      "hash": "7f4a3b29",
-      "size": 143848,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/07_red.e64b2452.png",
-      "hash": "e64b2452",
-      "size": 146356,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/08_turquoise.44d5da6a.png",
-      "hash": "44d5da6a",
-      "size": 144945,
       "urlHashed": true
     },
     {
@@ -152,15 +104,15 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/rules/bay-after.be3103db.jpg",
-      "hash": "be3103db",
-      "size": 18678,
+      "url": "assets/assets/rules/bay-after.610decc4.jpg",
+      "hash": "610decc4",
+      "size": 48724,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/rules/bay-before.8024f394.jpg",
-      "hash": "8024f394",
-      "size": 17310,
+      "url": "assets/assets/rules/bay-before.6c0cc70e.jpg",
+      "hash": "6c0cc70e",
+      "size": 44674,
       "urlHashed": true
     },
     {
@@ -194,9 +146,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/fonts/MaterialIcons-Regular.e48291b6.otf",
-      "hash": "e48291b6",
-      "size": 2992,
+      "url": "assets/fonts/MaterialIcons-Regular.c281c01f.otf",
+      "hash": "c281c01f",
+      "size": 2456,
       "urlHashed": true
     },
     {
@@ -303,32 +255,32 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "46b18152",
+      "hash": "4d2daa9d",
       "size": 15559,
       "urlHashed": false
     },
     {
       "url": "index.html",
-      "hash": "38b27524",
+      "hash": "155e0fe4",
       "size": 787,
       "urlHashed": false
     },
     {
-      "url": "main.dart.086f2690.mjs",
-      "hash": "086f2690",
-      "size": 30072,
+      "url": "main.dart.09e359ac.wasm",
+      "hash": "09e359ac",
+      "size": 1918397,
       "urlHashed": true
     },
     {
-      "url": "main.dart.d229c1af.js",
-      "hash": "d229c1af",
-      "size": 2534009,
+      "url": "main.dart.94ce649c.mjs",
+      "hash": "94ce649c",
+      "size": 29986,
       "urlHashed": true
     },
     {
-      "url": "main.dart.f15fd7e0.wasm",
-      "hash": "f15fd7e0",
-      "size": 1876946,
+      "url": "main.dart.99d46f73.js",
+      "hash": "99d46f73",
+      "size": 2573796,
       "urlHashed": true
     },
     {
