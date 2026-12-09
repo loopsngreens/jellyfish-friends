@@ -87,14 +87,6 @@ class _GameSession extends StatefulWidget {
 
 class _GameSessionState extends State<_GameSession> {
   final _games = levels.map(Game.new).toList();
-  final _random = Random();
-  late final _faces = [
-    for (final level in levels)
-      List.generate(
-        level.jellyfish.length,
-        (_) => _random.nextBool() ? JellyFace.boy : JellyFace.girl,
-      ),
-  ];
   final _visited = <int>[];
   bool _tutorialSeen = tutorialWasSeen();
 
@@ -112,7 +104,6 @@ class _GameSessionState extends State<_GameSession> {
       MaterialPageRoute(
         builder: (_) => _GameScreen(
           games: _games,
-          faces: _faces,
           initialLevel: level,
           onLevelOpened: _rememberLevel,
         ),
@@ -176,13 +167,11 @@ enum _PartyAction { home, restart }
 class _GameScreen extends StatefulWidget {
   const _GameScreen({
     required this.games,
-    required this.faces,
     required this.initialLevel,
     required this.onLevelOpened,
   });
 
   final List<Game> games;
-  final List<List<JellyFace>> faces;
   final int initialLevel;
   final ValueChanged<int> onLevelOpened;
 
@@ -196,14 +185,6 @@ class _GameScreenState extends State<_GameScreen> {
   String? _message;
 
   Game get _game => widget.games[_level];
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) precacheJellyFaces(context);
-    });
-  }
 
   void _cancel() {
     if (_selected == null && _message == null) return;
@@ -369,7 +350,6 @@ class _GameScreenState extends State<_GameScreen> {
                                   child: OceanBoard(
                                     game: _game,
                                     backdrop: backdrop,
-                                    faces: widget.faces[_level],
                                     selected: _selected,
                                     framed: false,
                                     onJellyfish: _tapJellyfish,

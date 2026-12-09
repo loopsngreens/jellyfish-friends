@@ -196,16 +196,10 @@ class _MeetingScene extends StatelessWidget {
                       ),
                     ),
                   ),
-                  for (final (center, scale, backdrop, tilt, face) in const [
-                    (
-                      _violet,
-                      .24,
-                      OceanBackdrop.coralGarden,
-                      -.18,
-                      JellyFace.boy,
-                    ),
-                    (_pink, .31, OceanBackdrop.seaGlass, .17, JellyFace.boy),
-                    (_blue, .44, OceanBackdrop.sunnyCove, -.12, JellyFace.girl),
+                  for (final (center, scale, backdrop, tilt) in const [
+                    (_violet, .24, OceanBackdrop.coralGarden, -.18),
+                    (_pink, .31, OceanBackdrop.seaGlass, .17),
+                    (_blue, .44, OceanBackdrop.sunnyCove, -.12),
                   ])
                     Positioned(
                       left: center.alongSize(size).dx - width * scale / 2,
@@ -216,7 +210,6 @@ class _MeetingScene extends StatelessWidget {
                           size: width * scale,
                           backdrop: backdrop,
                           free: 2,
-                          face: face,
                         ),
                       ),
                     ),

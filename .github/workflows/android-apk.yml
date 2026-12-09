@@ -1,0 +1,39 @@
+name: Android test APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up Flutter and Java
+        run: |
+          git clone --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Prepare Android SDK packages
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+      - name: Build test APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+          mkdir -p build/android-test
+          cp build/app/outputs/flutter-apk/app-release.apk build/android-test/jellyfish-friends-android-test.apk
+      - name: Verify installable package
+        run: |
+          apk=build/android-test/jellyfish-friends-android-test.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -E '^(package:|sdkVersion:|native-code:)'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: jellyfish-friends-android-test
+          path: build/android-test/jellyfish-friends-android-test.apk
+          if-no-files-found: error
+          retention-days: 30

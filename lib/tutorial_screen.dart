@@ -247,13 +247,6 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         OceanBoard(
                           game: _game,
                           backdrop: OceanBackdrop.sunnyCove,
-                          faces: const [
-                            JellyFace.girl,
-                            JellyFace.boy,
-                            JellyFace.boy,
-                            JellyFace.girl,
-                            JellyFace.boy,
-                          ],
                           selected: _selected,
                           highlighted: _highlighted,
                           onJellyfish: _tapJellyfish,

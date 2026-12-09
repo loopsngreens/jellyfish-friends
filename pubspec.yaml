@@ -1,7 +1,7 @@
 name: jellyfish_friends
 description: Подводная головоломка по правилам Хашивокакеро.
 publish_to: none
-version: 0.1.0
+version: 0.2.0+1
 
 environment:
   sdk: '>=3.14.2 <4.0.0'
@@ -21,14 +21,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/OFL.txt
-    - assets/jellyfish/m_01_sad.png
-    - assets/jellyfish/m_02_calm.png
-    - assets/jellyfish/m_03_joyful.png
-    - assets/jellyfish/m_04_confused.png
-    - assets/jellyfish/f_05_sad.png
-    - assets/jellyfish/f_06_calm.png
-    - assets/jellyfish/f_07_joyful.png
-    - assets/jellyfish/f_08_confused.png
     - assets/jellyfish/sunny-cove-dome.webp
     - assets/jellyfish/sunny-cove-tentacle.webp
     - assets/jellyfish/sea-glass-dome.webp

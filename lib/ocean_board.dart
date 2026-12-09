@@ -1,17 +1,47 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 
 import 'puzzle.dart';
+
+part 'ocean_motion.dart';
 
 const _boardCornerRadius = 18.0;
 
 const _assetRoot = 'assets/jellyfish/';
 
 enum OceanBackdrop {
-  sunnyCove('sunny-cove', 75, .56, .54, .70, .72),
-  seaGlass('sea-glass', 75, .50, .50, .61, .88),
-  coralGarden('coral-garden', 72, .50, .50, .68, .53);
+  sunnyCove(
+    'sunny-cove',
+    75,
+    .56,
+    .54,
+    .70,
+    .72,
+    Color(0xffdafff0),
+    Color(0xff4f948a),
+  ),
+  seaGlass(
+    'sea-glass',
+    75,
+    .50,
+    .50,
+    .61,
+    .88,
+    Color(0xfff4f7ff),
+    Color(0xff788da9),
+  ),
+  coralGarden(
+    'coral-garden',
+    72,
+    .50,
+    .50,
+    .68,
+    .53,
+    Color(0xffffe7bf),
+    Color(0xffaa826c),
+  );
 
   const OceanBackdrop(
     this._asset,
@@ -20,6 +50,8 @@ enum OceanBackdrop {
     this._faceX,
     this._tentacleRoot,
     this._tentacleAspect,
+    this._glow,
+    this._bubbleEdge,
   );
 
   final String _asset;
@@ -28,6 +60,8 @@ enum OceanBackdrop {
   final double _faceX;
   final double _tentacleRoot;
   final double _tentacleAspect;
+  final Color _glow;
+  final Color _bubbleEdge;
 
   String get file => '$_asset.webp';
   AssetImage get image => AssetImage('assets/backgrounds/$file');
@@ -35,37 +69,11 @@ enum OceanBackdrop {
   AssetImage get tentacle => AssetImage('$_assetRoot$_asset-tentacle.webp');
 }
 
-enum JellyFace { boy, girl }
-
-const _faces = {
-  JellyFace.boy: {
-    JellyEmotion.sad: AssetImage('${_assetRoot}m_01_sad.png'),
-    JellyEmotion.calm: AssetImage('${_assetRoot}m_02_calm.png'),
-    JellyEmotion.joyful: AssetImage('${_assetRoot}m_03_joyful.png'),
-    JellyEmotion.confused: AssetImage('${_assetRoot}m_04_confused.png'),
-  },
-  JellyFace.girl: {
-    JellyEmotion.sad: AssetImage('${_assetRoot}f_05_sad.png'),
-    JellyEmotion.calm: AssetImage('${_assetRoot}f_06_calm.png'),
-    JellyEmotion.joyful: AssetImage('${_assetRoot}f_07_joyful.png'),
-    JellyEmotion.confused: AssetImage('${_assetRoot}f_08_confused.png'),
-  },
-};
-
-void precacheJellyFaces(BuildContext context) {
-  for (final variants in _faces.values) {
-    for (final face in variants.values) {
-      precacheImage(face, context);
-    }
-  }
-}
-
-class OceanBoard extends StatelessWidget {
+class OceanBoard extends StatefulWidget {
   const OceanBoard({
     super.key,
     required this.game,
     required this.backdrop,
-    required this.faces,
     required this.selected,
     required this.onJellyfish,
     required this.onBridge,
@@ -76,7 +84,6 @@ class OceanBoard extends StatelessWidget {
 
   final Game game;
   final OceanBackdrop backdrop;
-  final List<JellyFace> faces;
   final int? selected;
   final ValueChanged<int> onJellyfish;
   final ValueChanged<Bridge> onBridge;
@@ -87,8 +94,46 @@ class OceanBoard extends StatelessWidget {
   static const tutorialRatio = 1.5;
 
   @override
+  State<OceanBoard> createState() => _OceanBoardState();
+}
+
+class _OceanBoardState extends State<OceanBoard>
+    with SingleTickerProviderStateMixin {
+  final _seconds = ValueNotifier<double>(0);
+  late final _ticker = createTicker((elapsed) {
+    _seconds.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+  });
+  bool _reduceMotion = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.reduceMotionOf(context);
+    if (_reduceMotion || !TickerMode.valuesOf(context).enabled) {
+      if (_ticker.isActive) _ticker.stop();
+      _seconds.value = 0;
+    } else if (!_ticker.isActive) {
+      _ticker.start();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _seconds.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final motion = MediaQuery.disableAnimationsOf(context)
+    final game = widget.game;
+    final backdrop = widget.backdrop;
+    final selected = widget.selected;
+    final framed = widget.framed;
+    final highlighted = widget.highlighted;
+    final motion = _reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 240);
     final emotions = game.emotions;
@@ -110,7 +155,7 @@ class OceanBoard extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: GestureDetector(
-                    onTap: onBackground,
+                    onTap: widget.onBackground,
                     excludeFromSemantics: true,
                     behavior: HitTestBehavior.opaque,
                     child: const SizedBox.expand(),
@@ -154,7 +199,7 @@ class OceanBoard extends StatelessWidget {
                         JellyEmotion.confused => 'В замешательстве',
                       },
                       selected: selected == index,
-                      onTap: () => onJellyfish(index),
+                      onTap: () => widget.onJellyfish(index),
                       builder: (context, focused) =>
                           TweenAnimationBuilder<double>(
                             tween: Tween(
@@ -168,7 +213,9 @@ class OceanBoard extends StatelessWidget {
                                   backdrop: backdrop,
                                   number: jelly.tentacles,
                                   free: game.freeTentacles(index),
-                                  face: faces[index],
+                                  index: index,
+                                  seconds: _seconds,
+                                  reduceMotion: _reduceMotion,
                                   emotion: emotions[index],
                                   extension: extension,
                                   selected: selected == index,
@@ -176,7 +223,7 @@ class OceanBoard extends StatelessWidget {
                                   target: highlighted != null
                                       ? highlighted == index
                                       : selected != null &&
-                                            game.canConnect(selected!, index) ==
+                                            game.canConnect(selected, index) ==
                                                 BridgeResult.allowed,
                                 ),
                           ),
@@ -189,7 +236,7 @@ class OceanBoard extends StatelessWidget {
                     child: _BoardButton(
                       label:
                           'Связь между медузами ${bridge.from + 1} и ${bridge.to + 1}. Убрать одно соединение',
-                      onTap: () => onBridge(bridge),
+                      onTap: () => widget.onBridge(bridge),
                       builder: (context, focused) => DecoratedBox(
                         decoration: BoxDecoration(
                           color: focused ? const Color(0x334c9584) : null,
@@ -208,7 +255,7 @@ class OceanBoard extends StatelessWidget {
       ),
     );
     return framed
-        ? AspectRatio(aspectRatio: tutorialRatio, child: board)
+        ? AspectRatio(aspectRatio: OceanBoard.tutorialRatio, child: board)
         : board;
   }
 }
@@ -219,13 +266,11 @@ class JellyMark extends StatelessWidget {
     this.size = 54,
     this.backdrop = OceanBackdrop.sunnyCove,
     this.free = 3,
-    this.face = JellyFace.girl,
   });
 
   final double size;
   final OceanBackdrop backdrop;
   final int free;
-  final JellyFace face;
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +280,6 @@ class JellyMark extends StatelessWidget {
         backdrop: backdrop,
         number: 3,
         free: free,
-        face: face,
         emotion: JellyEmotion.joyful,
         mark: true,
       ),
@@ -435,172 +479,4 @@ class _BridgePainter extends CustomPainter {
       oldDelegate.first != first ||
       oldDelegate.second != second ||
       oldDelegate.grid.size != grid.size;
-}
-
-class _JellySprite extends StatelessWidget {
-  const _JellySprite({
-    required this.backdrop,
-    required this.number,
-    required this.free,
-    required this.face,
-    required this.emotion,
-    this.extension = 0,
-    this.selected = false,
-    this.focused = false,
-    this.target = false,
-    this.mark = false,
-  });
-
-  final OceanBackdrop backdrop;
-  final int number;
-  final int free;
-  final JellyFace face;
-  final JellyEmotion emotion;
-  final double extension;
-  final bool selected;
-  final bool focused;
-  final bool target;
-  final bool mark;
-
-  static const _domeWidth = 96.0;
-  static const _domeLeft = 2.0;
-  static const _domeTop = 8.0;
-
-  Widget _freeTentacle(int index) {
-    final spacing = math.min(.237, .84 / free);
-    final position = .5 + (index - (free - 1) / 2) * spacing;
-    final mirror = position > .5;
-    final baseHeight = (mark ? 43.0 : 37.0) - math.max(0, free - 3) * 1.4;
-    final stretch = index == free ~/ 2 ? extension * 10 : 0.0;
-    final width = math.min(
-      baseHeight * backdrop._tentacleAspect,
-      _domeWidth * spacing * .91,
-    );
-    final root = mirror ? 1 - backdrop._tentacleRoot : backdrop._tentacleRoot;
-    return Positioned(
-      left: _domeLeft + _domeWidth * position - width * root,
-      top:
-          _domeTop +
-          backdrop._domeHeight * (.865 - (position - .5).abs() * .22),
-      width: width,
-      height: baseHeight + stretch,
-      child: Transform.flip(
-        flipX: mirror,
-        child: Image(image: backdrop.tentacle, fit: BoxFit.fill),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final faceWidth = mark ? 45.0 : 43.0;
-    final warmLight = const Color(0xfffff7cc)
-        .withValues(alpha: selected ? .28 : 0);
-    return ExcludeSemantics(
-      child: FittedBox(
-        child: SizedBox.square(
-          dimension: 100,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              if (selected)
-                Positioned(
-                  top: 8,
-                  left: 5,
-                  width: 90,
-                  height: 78,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(45),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0xeafffbc8),
-                          blurRadius: 12,
-                          spreadRadius: 3,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              for (var i = 0; i < free; i++) _freeTentacle(i),
-              Positioned(
-                top: _domeTop,
-                left: _domeLeft,
-                width: _domeWidth,
-                height: backdrop._domeHeight,
-                child: Image(
-                  image: backdrop.dome,
-                  fit: BoxFit.fill,
-                  color: warmLight,
-                  colorBlendMode: BlendMode.srcATop,
-                ),
-              ),
-              if (!mark)
-                Positioned(
-                  top: 13,
-                  left: _domeLeft + _domeWidth * backdrop._numberX - 26,
-                  width: 52,
-                  child: Text(
-                    '$number',
-                    textAlign: TextAlign.center,
-                    textScaler: TextScaler.noScaling,
-                    style: const TextStyle(
-                      color: Color(0xff183e46),
-                      fontFamily: 'Nunito',
-                      fontSize: 41,
-                      fontWeight: FontWeight.w900,
-                      height: 1,
-                    ),
-                  ),
-                ),
-              Positioned(
-                top: _domeTop + backdrop._domeHeight * (mark ? .41 : .60),
-                left: _domeLeft + _domeWidth * backdrop._faceX - faceWidth / 2,
-                width: faceWidth,
-                height: mark ? 34 : 26,
-                child: Image(
-                  image: _faces[face]![emotion]!,
-                  fit: BoxFit.contain,
-                  gaplessPlayback: true,
-                ),
-              ),
-              if (target)
-                for (final (left, top, diameter) in const [
-                  (83.0, 11.0, 10.0),
-                  (93.0, 3.0, 6.0),
-                ])
-                  Positioned(
-                    left: left,
-                    top: top,
-                    width: diameter,
-                    height: diameter,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xffecfff9),
-                        border: Border.all(
-                          color: const Color(0xff437f78),
-                          width: 1.8,
-                        ),
-                      ),
-                    ),
-                  ),
-              if (focused)
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: const Color(0xff235e58),
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -18,6 +18,14 @@
 
 Откройте [игру на GitHub Pages](https://loopsngreens.github.io/jellyfish-friends/) в Chrome на телефоне и держите телефон вертикально.
 
+Для установки приложения скачайте тестовый APK из задачи [Android test APK](https://github.com/loopsngreens/jellyfish-friends/actions/workflows/android-apk.yml). Распакуйте ZIP, откройте `jellyfish-friends-android-test.apk` на Android и подтвердите установку. Если появится запрос разрешения на установку для источника файла, используйте браузер или файловый менеджер, в котором открыли APK.
+
+С установленным Android SDK тестовый APK можно также собрать локально.
+
+```sh
+flutter build apk --release
+```
+
 ## Запуск
 
 Нужен Flutter **3.50.2** с Dart **3.14.2** или более свежий совместимый Flutter.
