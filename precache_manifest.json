@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.bin.6ac59e2e.json",
-      "hash": "6ac59e2e",
-      "size": 3234,
+      "url": "assets/AssetManifest.6c21bdd5.bin",
+      "hash": "6c21bdd5",
+      "size": 1730,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.d67f9a1d.bin",
-      "hash": "d67f9a1d",
-      "size": 2422,
+      "url": "assets/AssetManifest.bin.d9511a72.json",
+      "hash": "d9511a72",
+      "size": 2310,
       "urlHashed": true
     },
     {
@@ -68,54 +68,6 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/jellyfish/f_05_sad.3bd103a0.png",
-      "hash": "3bd103a0",
-      "size": 25133,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/f_06_calm.6b061ebc.png",
-      "hash": "6b061ebc",
-      "size": 23335,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/f_07_joyful.d93982a3.png",
-      "hash": "d93982a3",
-      "size": 32523,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/f_08_confused.68c8e1ad.png",
-      "hash": "68c8e1ad",
-      "size": 26403,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/m_01_sad.bc3ec732.png",
-      "hash": "bc3ec732",
-      "size": 22519,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/m_02_calm.39a8b5db.png",
-      "hash": "39a8b5db",
-      "size": 22214,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/m_03_joyful.081ba364.png",
-      "hash": "081ba364",
-      "size": 30794,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/jellyfish/m_04_confused.ae9ad213.png",
-      "hash": "ae9ad213",
-      "size": 22830,
-      "urlHashed": true
-    },
-    {
       "url": "assets/assets/jellyfish/sea-glass-dome.cece98ac.webp",
       "hash": "cece98ac",
       "size": 10586,
@@ -140,15 +92,15 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/rules/bay-after.754c4b3e.jpg",
-      "hash": "754c4b3e",
-      "size": 83719,
+      "url": "assets/assets/rules/bay-after.55e53352.jpg",
+      "hash": "55e53352",
+      "size": 82146,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/rules/bay-before.8fb019b5.jpg",
-      "hash": "8fb019b5",
-      "size": 91707,
+      "url": "assets/assets/rules/bay-before.6b8ec5b1.jpg",
+      "hash": "6b8ec5b1",
+      "size": 89841,
       "urlHashed": true
     },
     {
@@ -291,7 +243,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "15d75fd9",
+      "hash": "39b21fcd",
       "size": 15559,
       "urlHashed": false
     },
@@ -302,15 +254,9 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.5bb52b26.js",
-      "hash": "5bb52b26",
-      "size": 2577020,
-      "urlHashed": true
-    },
-    {
-      "url": "main.dart.6368ca9d.wasm",
-      "hash": "6368ca9d",
-      "size": 1939533,
+      "url": "main.dart.33a7da77.wasm",
+      "hash": "33a7da77",
+      "size": 1940135,
       "urlHashed": true
     },
     {
@@ -320,9 +266,15 @@
       "urlHashed": true
     },
     {
+      "url": "main.dart.f180dbdd.js",
+      "hash": "f180dbdd",
+      "size": 2578455,
+      "urlHashed": true
+    },
+    {
       "url": "version.json",
-      "hash": "131f707b",
-      "size": 85,
+      "hash": "9a7fd206",
+      "size": 104,
       "urlHashed": false
     }
   ]
