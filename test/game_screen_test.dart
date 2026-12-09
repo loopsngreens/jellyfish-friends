@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart'
     show AssetImage, CustomPaint, Image, Transform;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jellyfish_friends/lagoon_button.dart';
 import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/main.dart';
 import 'package:jellyfish_friends/ocean_board.dart';
@@ -39,12 +40,28 @@ Future<void> goHome(WidgetTester tester) async {
   await tapControl(tester, 'На главную');
 }
 
+Finder cove(LevelPack pack) => find.bySemanticsLabel(
+  '${pack.title}. Уровни ${pack.firstLevel + 1}–${pack.endLevel}',
+);
+
+Finder levelChoice(int number) =>
+    find.bySemanticsLabel(RegExp('^Уровень $number\\. '));
+
+Future<void> tapChoice(WidgetTester tester, Finder choice) async {
+  await tester.ensureVisible(choice);
+  await tester.tap(choice);
+  await tester.pumpAndSettle();
+}
+
 Future<void> chooseField(WidgetTester tester, String title) async {
   if (find.byType(OceanBoard).evaluate().isNotEmpty) await goHome(tester);
   await press(tester, 'Уровни');
   final number = int.parse(title.split(' ').last);
-  await press(tester, LevelPack.forLevel(number - 1).title);
-  await press(tester, title);
+  await tapChoice(tester, cove(LevelPack.forLevel(number - 1)));
+  await press(tester, 'Выбрать');
+  await tapChoice(tester, levelChoice(number));
+  final started = find.text('Продолжить').evaluate().isNotEmpty;
+  await press(tester, started ? 'Продолжить' : 'Играть');
 }
 
 Future<void> skipTutorial(WidgetTester tester) async {
@@ -147,7 +164,7 @@ void main() {
     );
   }, variant: desktop);
 
-  testWidgets('старт, правила и карточки доступны на узком экране', (
+  testWidgets('старт, правила, бухты и ракушки доступны на узком экране', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 640);
@@ -163,15 +180,44 @@ void main() {
     await tester.tap(find.byTooltip('Закрыть'));
     await tester.pumpAndSettle();
     await press(tester, 'Уровни');
-    expect(find.text('Песчаная бухта'), findsOneWidget);
-    expect(find.text('Стеклянное мелководье'), findsOneWidget);
+    expect(find.text('Выбрать бухту'), findsOneWidget);
+    expect(find.text('Песчаная бухта'), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image ==
+                const AssetImage('assets/level_picker/porthole-sand.webp'),
+      ),
+      findsNWidgets(3),
+    );
+    expect(
+      tester.widget<LagoonButton>(find.byType(LagoonButton)).glass,
+      isTrue,
+    );
+    final windows = LevelPack.values.map(cove).map(tester.getCenter).toList();
+    expect(windows[0].dy, windows[1].dy);
+    expect(windows[0].dx, lessThan(windows[1].dx));
+    expect(windows[2].dy, greaterThan(windows[0].dy));
+    expect(windows[2].dx, closeTo((windows[0].dx + windows[1].dx) / 2, .5));
+    await tapChoice(tester, cove(LevelPack.coralGarden));
+    expect(find.text('Выбрать бухту'), findsOneWidget);
+    expect(find.text('Коралловый сад'), findsNothing);
+    await press(tester, 'Выбрать');
     expect(find.text('Коралловый сад'), findsOneWidget);
-    await press(tester, 'Коралловый сад');
-    expect(find.text('Не начато'), findsNWidgets(10));
-    expect(find.text('Уровень 21'), findsOneWidget);
-    expect(find.text('Уровень 30'), findsOneWidget);
+    expect(find.text('Не начат'), findsNothing);
+    expect(find.bySemanticsLabel('Уровень 21. Не начат'), findsOneWidget);
+    Finder shellArt(int number) =>
+        find.descendant(of: levelChoice(number), matching: find.byType(Image));
+    expect(
+      tester.getRect(shellArt(22)).left - tester.getRect(shellArt(21)).right,
+      greaterThanOrEqualTo(12),
+    );
+    await tapChoice(tester, levelChoice(30));
+    expect(find.byType(OceanBoard), findsNothing);
+    expect(find.text('30'), findsOneWidget);
     await tapControl(tester, 'Назад');
-    expect(find.text('Выбрать пак'), findsOneWidget);
+    expect(find.text('Выбрать бухту'), findsOneWidget);
     await tester.tap(find.byTooltip('Назад'));
     await tester.pumpAndSettle();
     expect(find.text('Играть'), findsOneWidget);
@@ -244,7 +290,7 @@ void main() {
     variant: desktop,
   );
 
-  testWidgets('карточки и продолжение используют историю текущей сессии', (
+  testWidgets('ракушки и продолжение используют историю текущей сессии', (
     tester,
   ) async {
     await startApp(tester);
@@ -261,8 +307,12 @@ void main() {
 
     await goHome(tester);
     await press(tester, 'Уровни');
-    await press(tester, 'Песчаная бухта');
-    expect(find.text('Начато'), findsOneWidget);
+    await tapChoice(tester, cove(LevelPack.sandyCove));
+    await press(tester, 'Выбрать');
+    expect(find.bySemanticsLabel('Уровень 1. Начат'), findsOneWidget);
+    expect(find.text('Продолжить'), findsOneWidget);
+    await tapChoice(tester, levelChoice(2));
+    expect(find.text('Играть'), findsOneWidget);
     await tapControl(tester, 'Назад');
     await tapControl(tester, 'Назад');
     expect(find.text('Продолжить'), findsOneWidget);

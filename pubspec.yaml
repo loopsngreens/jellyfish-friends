@@ -24,6 +24,7 @@ flutter:
     - assets/fonts/BreeSerif-OFL.txt
     - assets/controls/
     - assets/icons/
+    - assets/level_picker/
     - assets/jellyfish/sunny-cove-dome.webp
     - assets/jellyfish/sunny-cove-tentacle.webp
     - assets/jellyfish/sea-glass-dome.webp

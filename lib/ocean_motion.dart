@@ -128,26 +128,7 @@ class _JellySprite extends StatelessWidget {
                       top: 13,
                       left: _domeLeft + _domeWidth * backdrop._numberX - 26,
                       width: 52,
-                      child: Transform.rotate(
-                        angle: -.105,
-                        child: Text(
-                          '$number',
-                          textAlign: TextAlign.center,
-                          textScaler: TextScaler.noScaling,
-                          style: const TextStyle(
-                            color: Color(0xff30473f),
-                            fontFamily: 'Bree Serif',
-                            fontSize: 39,
-                            height: 1,
-                            shadows: [
-                              Shadow(
-                                color: Color(0xbff4fff2),
-                                offset: Offset(.7, 1),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      child: CeramicStamp('$number', size: 39),
                     ),
                   Positioned(
                     top:

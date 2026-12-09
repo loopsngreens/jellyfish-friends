@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 
+import 'ceramic_stamp.dart';
 import 'puzzle.dart';
 
 part 'ocean_motion.dart';
@@ -67,6 +68,7 @@ enum OceanBackdrop {
   AssetImage get image => AssetImage('assets/backgrounds/$file');
   AssetImage get dome => AssetImage('$_assetRoot$_asset-dome.webp');
   AssetImage get tentacle => AssetImage('$_assetRoot$_asset-tentacle.webp');
+  Color get selectionGlow => _glow;
 }
 
 class OceanBoard extends StatefulWidget {
