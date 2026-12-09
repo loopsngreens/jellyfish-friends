@@ -2,21 +2,21 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.6c21bdd5.bin",
-      "hash": "6c21bdd5",
-      "size": 1730,
+      "url": "assets/AssetManifest.bin.9d2b94a0.json",
+      "hash": "9d2b94a0",
+      "size": 4330,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.d9511a72.json",
-      "hash": "d9511a72",
-      "size": 2310,
+      "url": "assets/AssetManifest.edaf82a4.bin",
+      "hash": "edaf82a4",
+      "size": 3244,
       "urlHashed": true
     },
     {
-      "url": "assets/FontManifest.bd14ba36.json",
-      "hash": "bd14ba36",
-      "size": 251,
+      "url": "assets/FontManifest.500e0b29.json",
+      "hash": "500e0b29",
+      "size": 341,
       "urlHashed": true
     },
     {
@@ -44,6 +44,66 @@
       "urlHashed": true
     },
     {
+      "url": "assets/assets/controls/home-glass.eba5c1dc.webp",
+      "hash": "eba5c1dc",
+      "size": 22862,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/home-sand.8f105282.webp",
+      "hash": "8f105282",
+      "size": 23374,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/nautilus-undo.76da4014.webp",
+      "hash": "76da4014",
+      "size": 18498,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-sand.4c052090.webp",
+      "hash": "4c052090",
+      "size": 99236,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/scallop-pause.30451413.webp",
+      "hash": "30451413",
+      "size": 16640,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/stone-home.747e016a.webp",
+      "hash": "747e016a",
+      "size": 15940,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/stone-restart.c968a5c3.webp",
+      "hash": "c968a5c3",
+      "size": 16540,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/stone-resume.0abbf467.webp",
+      "hash": "0abbf467",
+      "size": 15852,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/BreeSerif-OFL.fbe0442a.txt",
+      "hash": "fbe0442a",
+      "size": 4411,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/BreeSerif-Regular.fd080582.ttf",
+      "hash": "fd080582",
+      "size": 46572,
+      "urlHashed": true
+    },
+    {
       "url": "assets/assets/fonts/Nunito.bb55a5ca.ttf",
       "hash": "bb55a5ca",
       "size": 276932,
@@ -53,6 +113,60 @@
       "url": "assets/assets/fonts/OFL.580df76c.txt",
       "hash": "580df76c",
       "size": 4385,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/back-ios.40027d1d.png",
+      "hash": "40027d1d",
+      "size": 9397,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/back.92e85e14.png",
+      "hash": "92e85e14",
+      "size": 10333,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/chevron.dad1033e.png",
+      "hash": "dad1033e",
+      "size": 9559,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/close.51decf74.png",
+      "hash": "51decf74",
+      "size": 11631,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/done.7718dddc.png",
+      "hash": "7718dddc",
+      "size": 20937,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/forward.ec688620.png",
+      "hash": "ec688620",
+      "size": 10089,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/levels.4b805994.png",
+      "hash": "4b805994",
+      "size": 7881,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/portrait.2ab9db91.png",
+      "hash": "2ab9db91",
+      "size": 8796,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/rules.b052632c.png",
+      "hash": "b052632c",
+      "size": 5957,
       "urlHashed": true
     },
     {
@@ -134,9 +248,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/fonts/MaterialIcons-Regular.c281c01f.otf",
-      "hash": "c281c01f",
-      "size": 2456,
+      "url": "assets/fonts/MaterialIcons-Regular.39e6b167.otf",
+      "hash": "39e6b167",
+      "size": 1336,
       "urlHashed": true
     },
     {
@@ -243,7 +357,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "39b21fcd",
+      "hash": "96941c41",
       "size": 15559,
       "urlHashed": false
     },
@@ -254,21 +368,21 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.33a7da77.wasm",
-      "hash": "33a7da77",
-      "size": 1940135,
-      "urlHashed": true
-    },
-    {
-      "url": "main.dart.94ce649c.mjs",
-      "hash": "94ce649c",
+      "url": "main.dart.31230aa7.mjs",
+      "hash": "31230aa7",
       "size": 29986,
       "urlHashed": true
     },
     {
-      "url": "main.dart.f180dbdd.js",
-      "hash": "f180dbdd",
-      "size": 2578455,
+      "url": "main.dart.4cc5b75c.js",
+      "hash": "4cc5b75c",
+      "size": 2548903,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.76e34541.wasm",
+      "hash": "76e34541",
+      "size": 1918592,
       "urlHashed": true
     },
     {
