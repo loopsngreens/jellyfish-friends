@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,11 +12,6 @@ import 'start_screen.dart';
 import 'tutorial_progress.dart';
 import 'tutorial_screen.dart';
 
-const _ink = Color(0xffedf8ff);
-const _muted = Color(0xffadc6d9);
-const _mint = Color(0xff94f0dc);
-const _panel = Color(0xff132a3e);
-
 void main() => runApp(const JellyfishFriends());
 
 class JellyfishFriends extends StatelessWidget {
@@ -24,11 +20,10 @@ class JellyfishFriends extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: _mint,
-      brightness: Brightness.dark,
-      primary: _mint,
-      surface: _panel,
-      onSurface: _ink,
+      seedColor: const Color(0xff246b64),
+      primary: const Color(0xff246b64),
+      surface: const Color(0xfff1faf0),
+      onSurface: const Color(0xff183e46),
     );
     return MaterialApp(
       title: 'Jellyfish Friends',
@@ -36,11 +31,48 @@ class JellyfishFriends extends StatelessWidget {
       locale: const Locale('ru'),
       supportedLocales: const [Locale('ru')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        fontFamily: 'Nunito',
-        colorScheme: scheme,
-        scaffoldBackgroundColor: const Color(0xff091a2b),
-      ),
+      theme: ThemeData(fontFamily: 'Nunito', colorScheme: scheme),
+      builder: (context, child) {
+        final mobile =
+            defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS;
+        final rotated =
+            mobile &&
+            MediaQuery.orientationOf(context) == Orientation.landscape;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Offstage(
+              offstage: rotated,
+              child: ExcludeFocus(
+                excluding: rotated,
+                child: TickerMode(enabled: !rotated, child: child!),
+              ),
+            ),
+            if (rotated)
+              const Scaffold(
+                body: SafeArea(
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(18),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.stay_current_portrait_rounded, size: 38),
+                          SizedBox(height: 10),
+                          Text(
+                            'Поверни телефон вертикально, чтобы продолжить',
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
       home: const _GameSession(),
     );
   }
@@ -85,7 +117,6 @@ class _GameSessionState extends State<_GameSession> {
           faces: _faces,
           initialLevel: level,
           onLevelOpened: _rememberLevel,
-          onRules: _showRules,
         ),
       ),
     );
@@ -146,6 +177,8 @@ class _GameSessionState extends State<_GameSession> {
   }
 }
 
+enum _PartyAction { home, restart }
+
 class _GameScreen extends StatefulWidget {
   const _GameScreen({
     required this.games,
@@ -153,7 +186,6 @@ class _GameScreen extends StatefulWidget {
     required this.faces,
     required this.initialLevel,
     required this.onLevelOpened,
-    required this.onRules,
   });
 
   final List<Game> games;
@@ -161,14 +193,12 @@ class _GameScreen extends StatefulWidget {
   final List<List<JellyFace>> faces;
   final int initialLevel;
   final ValueChanged<int> onLevelOpened;
-  final VoidCallback onRules;
 
   @override
   State<_GameScreen> createState() => _GameScreenState();
 }
 
 class _GameScreenState extends State<_GameScreen> {
-  final _scrollController = ScrollController();
   late int _level = widget.initialLevel;
   int? _selected;
   String? _message;
@@ -181,12 +211,6 @@ class _GameScreenState extends State<_GameScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) precacheJellyFaces(context);
     });
-  }
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
   }
 
   void _cancel() {
@@ -258,309 +282,180 @@ class _GameScreenState extends State<_GameScreen> {
       _selected = null;
       _message = null;
     });
-    if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
-  Future<void> _chooseField() async {
-    final level = await pickField(
-      context,
-      games: widget.games,
-      backdrops: widget.backdrops,
-      currentLevel: _level,
+  Future<void> _showMenu() async {
+    final action = await showModalBottomSheet<_PartyAction>(
+      context: context,
+      useSafeArea: true,
+      constraints: const BoxConstraints(maxWidth: 460),
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.home_outlined),
+                title: const Text('На главную'),
+                onTap: () => Navigator.pop(context, _PartyAction.home),
+              ),
+              ListTile(
+                leading: const Icon(Icons.replay_rounded),
+                title: const Text('Начать заново'),
+                enabled: _game.bridgeCount > 0,
+                onTap: () => Navigator.pop(context, _PartyAction.restart),
+              ),
+              ListTile(
+                leading: const Icon(Icons.close_rounded),
+                title: const Text('Вернуться к игре'),
+                onTap: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
-    if (mounted && level != null) _openLevel(level);
+    if (!mounted) return;
+    switch (action) {
+      case _PartyAction.home:
+        Navigator.of(context).pop();
+      case _PartyAction.restart:
+        _reset();
+      case null:
+        return;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final total = _game.puzzle.jellyfish.length;
-    final complete = _game.completeJellyfish;
     final won = _game.won;
-    final status =
-        _message ??
-        (won
-            ? 'Все медузы держатся за руки.'
-            : complete == total
-            ? 'Получилось несколько компаний. Соедини всех в одну.'
-            : _selected != null
-            ? 'Теперь нажми на соседнюю медузу.'
-            : 'Нажми на медузу, чтобы вытянуть щупальце.');
-    final board = OceanBoard(
-      game: _game,
-      backdrop: widget.backdrops[_level % widget.backdrops.length],
-      faces: widget.faces[_level],
-      selected: _selected,
-      onJellyfish: _tapJellyfish,
-      onBridge: _removeBridge,
-      onBackground: _cancel,
-    );
-    final actions = Wrap(
-      spacing: 10,
-      runSpacing: 8,
-      children: [
-        OutlinedButton.icon(
-          onPressed: _game.canUndo ? _undo : null,
-          icon: const Icon(Icons.undo_rounded, size: 19),
-          label: const Text('Отменить'),
-        ),
-        OutlinedButton.icon(
-          onPressed: _game.bridgeCount > 0 ? _reset : null,
-          icon: const Icon(Icons.replay_rounded, size: 19),
-          label: const Text('Сначала'),
-        ),
-      ],
-    );
+    final separated =
+        !won && _game.completeJellyfish == _game.puzzle.jellyfish.length;
+    final status = won
+        ? 'Компания собрана!'
+        : _message ??
+              (separated
+                  ? 'Получилось несколько компаний. Освободи щупальца и соедини группы.'
+                  : null);
+    final backdrop = widget.backdrops[_level % widget.backdrops.length];
+    final colors = Theme.of(context).colorScheme;
 
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): _cancel},
       child: Scaffold(
         body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(-.68, -.72),
-              radius: 1.12,
-              colors: [Color(0xff163647), Color(0xff091a2b)],
-            ),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            image: DecorationImage(image: backdrop.image, fit: BoxFit.cover),
           ),
           child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 860;
-                final compact = constraints.maxWidth < 470;
-                return SingleChildScrollView(
-                  controller: _scrollController,
-                  padding: EdgeInsets.fromLTRB(
-                    compact ? 14 : 28,
-                    compact ? 15 : 26,
-                    compact ? 14 : 28,
-                    28,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1136),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _Header(
-                            compact: compact,
-                            onHome: () => Navigator.of(context).pop(),
-                            onRules: widget.onRules,
-                          ),
-                          SizedBox(height: compact ? 16 : 26),
-                          if (wide)
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, viewport) {
+                      final innerWidth = max(0.0, viewport.maxWidth - 12);
+                      final maxBoardWidth = min(
+                        620.0,
+                        max(
+                          180.0,
+                          (viewport.maxHeight - 112) * OceanBoard.ratio,
+                        ),
+                      );
+                      final boardWidth = min(innerWidth, maxBoardWidth);
+                      return Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: SizedBox(
+                            width: boardWidth,
+                            child: Column(
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _LevelTitle(title: _game.puzzle.title),
-                                      const SizedBox(height: 14),
-                                      board,
-                                      const SizedBox(height: 14),
-                                      actions,
-                                    ],
+                                OceanBoard(
+                                  game: _game,
+                                  backdrop: backdrop,
+                                  faces: widget.faces[_level],
+                                  selected: _selected,
+                                  framed: false,
+                                  onJellyfish: _tapJellyfish,
+                                  onBridge: _removeBridge,
+                                  onBackground: _cancel,
+                                ),
+                                SizedBox(
+                                  height: 92,
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                      children: [
+                                        if (status != null)
+                                          Semantics(
+                                            liveRegion: true,
+                                            child: DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                color: colors.surface,
+                                                borderRadius:
+                                                    BorderRadius.circular(16),
+                                              ),
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 7,
+                                                    ),
+                                                child: Text(
+                                                  status,
+                                                  textAlign: TextAlign.center,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        if (won &&
+                                            _level + 1 < widget.games.length)
+                                          FilledButton(
+                                            onPressed: () =>
+                                                _openLevel(_level + 1),
+                                            child: const Text(
+                                              'Следующий уровень',
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(width: 22),
-                                SizedBox(
-                                  width: 302,
-                                  child: _sidebar(complete, total, status, won),
-                                ),
                               ],
-                            )
-                          else ...[
-                            _LevelTitle(title: _game.puzzle.title),
-                            const SizedBox(height: 9),
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                won
-                                    ? 'Дружная компания собрана! $status'
-                                    : status,
-                                style: const TextStyle(
-                                  color: _mint,
-                                  height: 1.35,
-                                ),
-                              ),
                             ),
-                            const SizedBox(height: 12),
-                            board,
-                            const SizedBox(height: 12),
-                            actions,
-                            const SizedBox(height: 16),
-                            _sidebar(complete, total, null, won),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _sidebar(int complete, int total, String? status, bool won) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: _panel,
-        border: Border.all(color: const Color(0xff29475b)),
-        borderRadius: BorderRadius.circular(26),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 39,
-                  height: 39,
-                  decoration: const BoxDecoration(
-                    color: Color(0xff204753),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    won ? Icons.celebration_rounded : Icons.favorite_rounded,
-                    color: _mint,
-                    size: 20,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    won ? 'Компания собрана!' : 'Дружная компания',
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton.filledTonal(
+                          onPressed: _game.canUndo ? _undo : null,
+                          tooltip: 'Отменить ход',
+                          icon: const Icon(Icons.undo_rounded),
+                        ),
+                        IconButton.filledTonal(
+                          onPressed: _showMenu,
+                          tooltip: 'Меню партии',
+                          icon: const Icon(Icons.menu_rounded),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 17),
-            Semantics(
-              label: 'Медуз без свободных щупалец',
-              value: '$complete из $total',
-              excludeSemantics: true,
-              child: Text(
-                '$complete из $total медуз готовы',
-                style: const TextStyle(color: _muted, fontSize: 14),
-              ),
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: complete / total,
-              minHeight: 7,
-              borderRadius: BorderRadius.circular(99),
-              backgroundColor: const Color(0xff29465a),
-              color: _mint,
-            ),
-            if (status != null) ...[
-              const SizedBox(height: 15),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  status,
-                  style: const TextStyle(
-                    color: _ink,
-                    height: 1.4,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 18),
-            if (won && _level + 1 < widget.games.length) ...[
-              FilledButton.icon(
-                onPressed: () => _openLevel(_level + 1),
-                icon: const Icon(Icons.arrow_forward_rounded),
-                label: const Text('Следующее поле'),
-              ),
-              const SizedBox(height: 14),
-            ],
-            OutlinedButton.icon(
-              onPressed: _chooseField,
-              icon: const Icon(Icons.map_outlined, size: 19),
-              label: const Text('Выбрать поле'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.compact,
-    required this.onHome,
-    required this.onRules,
-  });
-
-  final bool compact;
-  final VoidCallback onHome;
-  final VoidCallback onRules;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton.outlined(
-          onPressed: onHome,
-          tooltip: 'На главную',
-          icon: const Icon(Icons.home_outlined),
-        ),
-        SizedBox(width: compact ? 9 : 14),
-        Expanded(
-          child: Text(
-            'Jellyfish Friends',
-            style: TextStyle(
-              fontSize: compact ? 24 : 36,
-              height: 1.1,
-              fontWeight: FontWeight.w800,
-              letterSpacing: compact ? -.7 : -1.2,
-            ),
           ),
         ),
-        if (compact)
-          IconButton.outlined(
-            onPressed: onRules,
-            tooltip: 'Правила',
-            icon: const Icon(Icons.help_outline_rounded),
-          )
-        else
-          OutlinedButton.icon(
-            onPressed: onRules,
-            icon: const Icon(Icons.help_outline_rounded, size: 19),
-            label: const Text('Правила'),
-          ),
-      ],
-    );
-  }
-}
-
-class _LevelTitle extends StatelessWidget {
-  const _LevelTitle({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 27,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -.5,
-        height: 1.2,
       ),
     );
   }

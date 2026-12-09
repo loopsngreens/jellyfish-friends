@@ -195,7 +195,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
             gradient: RadialGradient(
               center: Alignment.topLeft,
               radius: 1.12,
-              colors: [Color(0xff1b4957), Color(0xff091e30)],
+              colors: [Color(0xffe7f6e4), Color(0xffc2ebe4)],
             ),
           ),
           child: SizedBox.expand(
@@ -246,7 +246,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         ),
                         OceanBoard(
                           game: _game,
-                          backdrop: OceanBackdrop.coralBay,
+                          backdrop: OceanBackdrop.sunnyCove,
                           faces: const [
                             JellyFace.girl,
                             JellyFace.boy,
@@ -263,7 +263,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         const SizedBox(height: 10),
                         Text(
                           '$ready из ${_puzzle.jellyfish.length} медуз готовы',
-                          style: const TextStyle(color: Color(0xffbfdae8)),
+                          style: TextStyle(color: colors.onSurfaceVariant),
                         ),
                         const SizedBox(height: 8),
                         Wrap(
@@ -286,7 +286,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                                 onPressed: () =>
                                     Navigator.of(context).pop(true),
                                 child: Text(
-                                  widget.firstPlay ? 'К Тихой бухте' : 'Готово',
+                                  widget.firstPlay ? 'К уровню 1' : 'Готово',
                                 ),
                               )
                             else

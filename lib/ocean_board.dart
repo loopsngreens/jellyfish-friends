@@ -4,31 +4,30 @@ import 'package:flutter/widgets.dart';
 
 import 'puzzle.dart';
 
-const _boardCornerRadius = 28.0;
+const _boardCornerRadius = 18.0;
 
 enum OceanBackdrop {
-  coralBay('coral-bay.png', Color(0x0010263e)),
-  blueLagoon('blue-lagoon.png', Color(0x8c10263e)),
-  moonReef('moon-reef.png', Color(0x1910263e));
+  sunnyCove('sunny-cove.webp'),
+  seaGlass('sea-glass.webp'),
+  coralGarden('coral-garden.webp');
 
-  const OceanBackdrop(this.file, this.shade);
+  const OceanBackdrop(this.file);
 
   final String file;
-  final Color shade;
 
   AssetImage get image => AssetImage('assets/backgrounds/$file');
 }
 
 const _assetRoot = 'assets/jellyfish/';
 const _domes = [
-  (art: AssetImage('${_assetRoot}01_blue.png'), tint: Color(0xff83d3fb)),
-  (art: AssetImage('${_assetRoot}02_pink.png'), tint: Color(0xfff1a4e6)),
-  (art: AssetImage('${_assetRoot}03_purple.png'), tint: Color(0xffb59afd)),
-  (art: AssetImage('${_assetRoot}04_green.png'), tint: Color(0xff68e9ad)),
-  (art: AssetImage('${_assetRoot}05_yellow.png'), tint: Color(0xffffda72)),
-  (art: AssetImage('${_assetRoot}06_orange.png'), tint: Color(0xffffad80)),
-  (art: AssetImage('${_assetRoot}07_red.png'), tint: Color(0xffff9292)),
-  (art: AssetImage('${_assetRoot}08_turquoise.png'), tint: Color(0xff46e6dc)),
+  Color(0xffa9ddeb),
+  Color(0xffedb3c1),
+  Color(0xffc7b4ea),
+  Color(0xffabd8b7),
+  Color(0xfff2d88d),
+  Color(0xffefc28d),
+  Color(0xffecada7),
+  Color(0xff8dd5cc),
 ];
 
 enum JellyFace { boy, girl }
@@ -67,6 +66,7 @@ class OceanBoard extends StatelessWidget {
     required this.onBridge,
     required this.onBackground,
     this.highlighted,
+    this.framed = true,
   });
 
   final Game game;
@@ -77,6 +77,9 @@ class OceanBoard extends StatelessWidget {
   final ValueChanged<Bridge> onBridge;
   final VoidCallback onBackground;
   final int? highlighted;
+  final bool framed;
+
+  static const ratio = 7.55 / 6.55;
 
   @override
   Widget build(BuildContext context) {
@@ -85,23 +88,14 @@ class OceanBoard extends StatelessWidget {
         : const Duration(milliseconds: 240);
     final emotions = game.emotions;
     return AspectRatio(
-      aspectRatio: 1.23,
+      aspectRatio: ratio,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(_boardCornerRadius),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xff164d60), Color(0xff10364c), Color(0xff10263e)],
-            ),
-            image: DecorationImage(
-              image: backdrop.image,
-              fit: BoxFit.cover,
-              colorFilter: ColorFilter.mode(backdrop.shade, BlendMode.srcATop),
-            ),
-            border: Border.all(color: const Color(0xff316070)),
-            borderRadius: BorderRadius.circular(_boardCornerRadius),
+            image: framed
+                ? DecorationImage(image: backdrop.image, fit: BoxFit.fill)
+                : null,
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -116,9 +110,7 @@ class OceanBoard extends StatelessWidget {
                       onTap: onBackground,
                       excludeFromSemantics: true,
                       behavior: HitTestBehavior.opaque,
-                      child: RepaintBoundary(
-                        child: CustomPaint(painter: _GridPainter(grid)),
-                      ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                   for (final MapEntry(key: bridge, value: count)
@@ -175,6 +167,7 @@ class OceanBoard extends StatelessWidget {
                                     face: faces[index],
                                     emotion: emotions[index],
                                     extension: extension,
+                                    selected: selected == index,
                                     focused: focused,
                                     target: highlighted != null
                                         ? highlighted == index
@@ -201,10 +194,10 @@ class OceanBoard extends StatelessWidget {
                         onTap: () => onBridge(bridge),
                         builder: (context, focused) => DecoratedBox(
                           decoration: BoxDecoration(
-                            color: focused ? const Color(0x18ffffff) : null,
+                            color: focused ? const Color(0x334c9584) : null,
                             borderRadius: BorderRadius.circular(10),
                             border: focused
-                                ? Border.all(color: const Color(0xffe7fff9))
+                                ? Border.all(color: const Color(0xff235e58))
                                 : null,
                           ),
                         ),
@@ -277,7 +270,7 @@ class _Grid {
   final Size size;
   final double step;
   late final double jellySize;
-  double get bridgeWidth => math.max(2.2, math.min(step * .96, 86) * .07125);
+  double get bridgeWidth => math.max(2.4, math.min(step * .96, 86) * .068);
 
   Offset at(int column, int row) => Offset(
     size.width / 2 + (column - (Puzzle.columns - 1) / 2) * step,
@@ -288,8 +281,8 @@ class _Grid {
     final a = at(first.column, first.row);
     final b = at(second.column, second.row);
     final middle = Offset.lerp(a, b, .5)!;
-    final length = math.max((b - a).distance - jellySize * .90, step * .20);
-    final thickness = math.min(jellySize, 34.0);
+    final length = math.max((b - a).distance - jellySize, step * .16);
+    final thickness = math.min(step * .84, 44.0);
     final horizontal = a.dy == b.dy;
     return Rect.fromCenter(
       center: middle,
@@ -351,26 +344,6 @@ class _BoardButtonState extends State<_BoardButton> {
   }
 }
 
-class _GridPainter extends CustomPainter {
-  const _GridPainter(this.grid);
-
-  final _Grid grid;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final dots = Paint()..color = const Color(0x4d8bd4dc);
-    for (var y = 0; y < Puzzle.rows; y++) {
-      for (var x = 0; x < Puzzle.columns; x++) {
-        canvas.drawCircle(grid.at(x, y), 1.7, dots);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _GridPainter oldDelegate) =>
-      oldDelegate.grid.size != grid.size;
-}
-
 class _BridgePainter extends CustomPainter {
   const _BridgePainter({
     required this.grid,
@@ -392,38 +365,32 @@ class _BridgePainter extends CustomPainter {
     final width = grid.bridgeWidth;
     final a = grid.at(first.column, first.row);
     final b = grid.at(second.column, second.row);
-    final horizontal = a.dy == b.dy;
-    final normal = horizontal ? const Offset(0, 1) : const Offset(1, 0);
-    final offset = normal * (lane * width * .91);
+    final normal = a.dy == b.dy ? const Offset(0, 1) : const Offset(1, 0);
+    final offset = normal * (lane * width * 1.1);
     final start = a + offset;
     final end = b + offset;
-    final middle = Offset.lerp(start, end, .5)!;
-    final leftTip = Offset.lerp(start, middle, progress)!;
-    final rightTip = Offset.lerp(end, middle, progress)!;
-    const clasp = Color(0xfff2ffef);
+    final middle = (start + end) / 2;
+    final bend = normal * (width * .65);
     final brush = Paint()
+      ..color = const Color(0xff246b64)
+      ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = width * 2.35
-      ..color = const Color(0x4813253e);
-    canvas.drawLine(start, leftTip, brush);
-    canvas.drawLine(end, rightTip, brush);
-    brush
-      ..strokeWidth = width
-      ..color = const Color(0xe8ffffff)
-      ..shader = LinearGradient(
-        begin: horizontal ? Alignment.centerLeft : Alignment.topCenter,
-        end: horizontal ? Alignment.centerRight : Alignment.bottomCenter,
-        colors: [
-          _domes[first.tentacles - 1].tint,
-          clasp,
-          _domes[second.tentacles - 1].tint,
-        ],
-      ).createShader(Rect.fromPoints(start, end).inflate(.1));
-    canvas.drawLine(start, leftTip, brush);
-    canvas.drawLine(end, rightTip, brush);
-    if (progress == 1) {
-      canvas.drawCircle(middle, width * .77, Paint()..color = clasp);
+      ..strokeWidth = width;
+
+    void drawTentacle(Offset root, Offset curl) {
+      final tip = Offset.lerp(root, middle, progress)!;
+      final near = Offset.lerp(root, tip, .25)! + curl;
+      final far = Offset.lerp(root, tip, .6)!;
+      canvas.drawPath(
+        Path()
+          ..moveTo(root.dx, root.dy)
+          ..cubicTo(near.dx, near.dy, far.dx, far.dy, tip.dx, tip.dy),
+        brush,
+      );
     }
+
+    drawTentacle(start, bend);
+    drawTentacle(end, -bend);
   }
 
   @override
@@ -442,6 +409,7 @@ class _JellySprite extends StatelessWidget {
     required this.face,
     required this.emotion,
     this.extension = 0,
+    this.selected = false,
     this.focused = false,
     this.target = false,
     this.mark = false,
@@ -452,57 +420,51 @@ class _JellySprite extends StatelessWidget {
   final JellyFace face;
   final JellyEmotion emotion;
   final double extension;
+  final bool selected;
   final bool focused;
   final bool target;
   final bool mark;
 
   @override
   Widget build(BuildContext context) {
-    final dome = _domes[number - 1];
     return ExcludeSemantics(
       child: FittedBox(
         child: SizedBox.square(
           dimension: 100,
           child: CustomPaint(
-            painter: _TentaclePainter(
-              color: dome.tint,
+            painter: _JellyPainter(
+              color: _domes[number - 1],
               free: free,
               extension: extension,
+              selected: selected,
               focused: focused,
               target: target,
             ),
             child: Stack(
               children: [
-                Positioned.fill(
-                  left: 3,
-                  top: 3,
-                  right: 3,
-                  bottom: 3,
-                  child: Image(image: dome.art, fit: BoxFit.contain),
-                ),
                 if (!mark)
                   Positioned(
-                    top: 18,
-                    left: 17,
+                    top: 14,
+                    left: 0,
                     right: 0,
                     child: Text(
                       '$number',
                       textAlign: TextAlign.center,
                       textScaler: TextScaler.noScaling,
                       style: const TextStyle(
-                        color: Color(0xff21334e),
+                        color: Color(0xff183e46),
                         fontFamily: 'Nunito',
-                        fontSize: 38,
+                        fontSize: 40,
                         fontWeight: FontWeight.w900,
                         height: 1,
                       ),
                     ),
                   ),
                 Positioned(
-                  top: mark ? 32 : 53,
-                  left: mark ? 28 : 13,
-                  width: mark ? 44 : 46,
-                  height: mark ? 37 : 30,
+                  top: mark ? 38 : 55,
+                  left: mark ? 25 : 26,
+                  width: mark ? 50 : 48,
+                  height: mark ? 38 : 28,
                   child: Image(
                     image: _faces[face]![emotion]!,
                     fit: BoxFit.contain,
@@ -518,80 +480,126 @@ class _JellySprite extends StatelessWidget {
   }
 }
 
-class _TentaclePainter extends CustomPainter {
-  const _TentaclePainter({
+class _JellyPainter extends CustomPainter {
+  const _JellyPainter({
     required this.color,
     required this.free,
-    this.extension = 0,
-    this.focused = false,
-    this.target = false,
+    required this.extension,
+    required this.selected,
+    required this.focused,
+    required this.target,
   });
 
   final Color color;
   final int free;
   final double extension;
+  final bool selected;
   final bool focused;
   final bool target;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.scale(size.shortestSide / 100);
-    final dark = Color.lerp(color, const Color(0xff426791), .44)!;
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(0, 4), width: 86, height: 83),
-      Paint()..color = const Color(0x4e152743),
-    );
-    if (focused || target || extension > 0) {
-      canvas.drawCircle(
-        Offset.zero,
-        49,
+    final rim = Color.lerp(color, const Color(0xff254b58), .62)!;
+    final body = Path()
+      ..moveTo(5, 66)
+      ..cubicTo(10, 30, 23, 8, 47, 8)
+      ..cubicTo(70, 5, 86, 27, 95, 64)
+      ..cubicTo(100, 83, 83, 91, 72, 83)
+      ..cubicTo(62, 94, 51, 88, 46, 85)
+      ..cubicTo(35, 93, 23, 87, 20, 83)
+      ..cubicTo(8, 86, 1, 78, 5, 66)
+      ..close();
+    final stroke = Paint()
+      ..color = rim
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    final fill = Paint()..color = color;
+    for (var i = 0; i < free; i++) {
+      final x = 50 + (i - (free - 1) / 2) * math.min(16, 64 / free);
+      final rootY = 80 - (x - 50).abs() * .1;
+      final curl = x < 50 ? -4.0 : 4.0;
+      final stretch = i == free ~/ 2 ? extension * 11 : 0.0;
+      final tip = Path()
+        ..moveTo(x - 3, rootY)
+        ..quadraticBezierTo(x - 3, 99 + stretch, x + curl, 102 + stretch)
+        ..quadraticBezierTo(
+          x + curl + 4,
+          101 + stretch,
+          x + curl + 3,
+          97 + stretch,
+        )
+        ..quadraticBezierTo(x + 2, 94 + stretch, x + 3, rootY)
+        ..close();
+      canvas.drawPath(tip, fill);
+      canvas.drawPath(tip, stroke);
+    }
+    if (selected) {
+      canvas.drawPath(
+        body,
         Paint()
+          ..color = const Color(0xfffff7b9)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = focused || extension > 0 ? 2.4 : 1.7
-          ..color = (focused || extension > 0 ? const Color(0xffa6fff4) : color)
-              .withValues(
-                alpha: focused
-                    ? 1
-                    : target
-                    ? .43
-                    : extension * .86,
-              ),
+          ..strokeWidth = 9
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
       );
     }
-
-    final outline = Paint()
-      ..color = dark
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8.4
-      ..strokeCap = StrokeCap.round;
-    final fill = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5.8
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < free; i++) {
-      canvas.save();
-      canvas.rotate(math.pi / 4 + i * math.pi * 2 / free);
-      final stretch = i == 0 ? extension * 17 : 0.0;
-      final arm = Path()
-        ..moveTo(28, 0)
-        ..quadraticBezierTo(40 + stretch * .38, 3, 44 + stretch * .60, -4)
-        ..quadraticBezierTo(48 + stretch * .83, -10, 52 + stretch, -4);
-      canvas.drawPath(arm, outline);
-      canvas.drawPath(arm, fill);
-      canvas.restore();
+    final highlight = Color.lerp(
+      color,
+      const Color(0xfffffbe8),
+      selected ? .82 : .57,
+    )!;
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [highlight, color],
+        ).createShader(const Rect.fromLTWH(6, 8, 88, 79)),
+    );
+    canvas.drawPath(body, stroke);
+    canvas.drawPath(
+      Path()
+        ..moveTo(18, 43)
+        ..quadraticBezierTo(24, 27, 34, 25),
+      Paint()
+        ..color = const Color(0xaafffff5)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 3.8,
+    );
+    if (target) {
+      final water = Paint()..color = const Color(0xffe9fffa);
+      for (final (center, radius) in const [
+        (Offset(84, 20), 5.0),
+        (Offset(92, 10), 3.0),
+      ]) {
+        canvas.drawCircle(center, radius, water);
+        canvas.drawCircle(center, radius, stroke);
+      }
     }
-
-    canvas.restore();
+    if (focused) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(0, 1, 100, 100),
+          const Radius.circular(17),
+        ),
+        Paint()
+          ..color = const Color(0xff235e58)
+          ..strokeWidth = 3
+          ..style = PaintingStyle.stroke,
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _TentaclePainter oldDelegate) =>
+  bool shouldRepaint(covariant _JellyPainter oldDelegate) =>
       oldDelegate.color != color ||
       oldDelegate.free != free ||
       oldDelegate.extension != extension ||
+      oldDelegate.selected != selected ||
       oldDelegate.focused != focused ||
       oldDelegate.target != target;
 }

@@ -17,7 +17,7 @@ const _slides = <_Slide>[
     title: 'Если правильно соединить все их щупальца, получится большая дружная компания!',
     text: null,
     art: 'bay-after.jpg',
-    description: 'Та же «Тихая бухта» после победы. У всех девяти медуз заняты щупальца, и все улыбаются.',
+    description: 'Тот же уровень после победы. У всех девяти медуз заняты щупальца, и все улыбаются.',
   ),
   (
     title: 'Число на куполе',
@@ -76,7 +76,7 @@ class _RulesSlidesState extends State<_RulesSlides> {
     final colors = Theme.of(context).colorScheme;
     final slide = _slides[_index];
     return Dialog(
-      backgroundColor: const Color(0xff102b40),
+      backgroundColor: colors.surface,
       insetPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       child: CallbackShortcuts(
         bindings: {
@@ -137,8 +137,8 @@ class _RulesSlidesState extends State<_RulesSlides> {
                                 const SizedBox(height: 5),
                                 Text(
                                   text,
-                                  style: const TextStyle(
-                                    color: Color(0xffbed6e3),
+                                  style: TextStyle(
+                                    color: colors.onSurfaceVariant,
                                     fontSize: 15,
                                   ),
                                 ),

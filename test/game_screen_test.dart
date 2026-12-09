@@ -1,5 +1,6 @@
 import 'dart:ui' show Size;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AssetImage, Image;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfish_friends/main.dart';
@@ -21,7 +22,20 @@ Future<void> press(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> tapControl(WidgetTester tester, String tooltip) async {
+  final button = find.byTooltip(tooltip);
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
+Future<void> goHome(WidgetTester tester) async {
+  await tapControl(tester, 'Меню партии');
+  await press(tester, 'На главную');
+}
+
 Future<void> chooseField(WidgetTester tester, String title) async {
+  if (find.byType(OceanBoard).evaluate().isNotEmpty) await goHome(tester);
   await press(tester, 'Выбрать поле');
   await press(tester, title);
 }
@@ -32,6 +46,7 @@ Future<void> skipTutorial(WidgetTester tester) async {
 }
 
 void main() {
+  const desktop = TargetPlatformVariant({TargetPlatform.windows});
   testWidgets('обучение проводит через двойные связи, отмену и победу', (
     tester,
   ) async {
@@ -85,7 +100,7 @@ void main() {
       findsOneWidget,
     );
     expect(faceAsset(tester, 2), endsWith('_confused.png'));
-    expect(find.text('К Тихой бухте'), findsNothing);
+    expect(find.text('К уровню 1'), findsNothing);
 
     await remove(3, 5);
     await remove(2, 4);
@@ -94,29 +109,36 @@ void main() {
     expect(find.text('5 из 5 медуз готовы'), findsOneWidget);
     expect(find.text('Компания собрана!'), findsOneWidget);
     expect(faceAsset(tester, 2), endsWith('_joyful.png'));
-    await press(tester, 'К Тихой бухте');
-    expect(find.text('Тихая бухта'), findsOneWidget);
-  });
+    await press(tester, 'К уровню 1');
+    expect(
+      tester.widget<OceanBoard>(find.byType(OceanBoard)).game.puzzle.title,
+      'Уровень 1',
+    );
+  }, variant: desktop);
 
   testWidgets('пропуск запоминается, а правила запускают повтор обучения', (
     tester,
   ) async {
     await tester.pumpWidget(const JellyfishFriends());
     await skipTutorial(tester);
-    await tester.tap(find.byTooltip('На главную'));
-    await tester.pumpAndSettle();
+    await goHome(tester);
     await press(tester, 'Играть');
     expect(find.text('Первые щупальца'), findsNothing);
     final board = tester.widget<OceanBoard>(find.byType(OceanBoard));
-    await press(tester, 'Правила');
+    await tester.tap(jelly(1));
+    await tester.tap(jelly(2));
+    await tester.pumpAndSettle();
+    await goHome(tester);
+    await press(tester, 'Как играть');
     await press(tester, 'Пройти обучение');
     expect(find.text('Первые щупальца'), findsOneWidget);
     await press(tester, 'Пропустить');
+    await press(tester, 'Продолжить');
     expect(
       tester.widget<OceanBoard>(find.byType(OceanBoard)).game,
       same(board.game),
     );
-  });
+  }, variant: desktop);
 
   testWidgets('старт, правила и карточки доступны на узком экране', (
     tester,
@@ -139,11 +161,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Играть'), findsOneWidget);
 
-    await chooseField(tester, 'Сад пузырьков');
+    await chooseField(tester, 'Уровень 2');
     expect(find.byType(OceanBoard), findsOneWidget);
-    expect(find.text('Сад пузырьков'), findsOneWidget);
+    expect(find.text('Уровень 2'), findsNothing);
     expect(tester.takeException(), isNull);
-  });
+  }, variant: desktop);
 
   testWidgets('правила листаются и показывают семь иллюстраций', (
     tester,
@@ -183,7 +205,7 @@ void main() {
     await press(tester, 'Готово');
     expect(find.text('Играть'), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
+  }, variant: desktop);
 
   testWidgets(
     'просмотр правил сохраняет первое открытие урока через «Играть»',
@@ -199,8 +221,12 @@ void main() {
       await press(tester, 'Играть');
       expect(find.text('Первые щупальца'), findsOneWidget);
       await press(tester, 'Пропустить');
-      expect(find.text('Тихая бухта'), findsOneWidget);
+      expect(
+        tester.widget<OceanBoard>(find.byType(OceanBoard)).game.puzzle.title,
+        'Уровень 1',
+      );
     },
+    variant: desktop,
   );
 
   testWidgets('карточки и продолжение используют историю текущей сессии', (
@@ -210,7 +236,7 @@ void main() {
     await skipTutorial(tester);
     final board = find.byType(OceanBoard);
     final first = tester.widget<OceanBoard>(board);
-    expect(first.game.puzzle.title, 'Тихая бухта');
+    expect(first.game.puzzle.title, 'Уровень 1');
 
     await tester.tap(jelly(1));
     await tester.pumpAndSettle();
@@ -218,6 +244,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(first.game.bridgeCount, 1);
 
+    await goHome(tester);
     await press(tester, 'Выбрать поле');
     final thumbnail = find.byWidgetPredicate(
       (widget) =>
@@ -229,21 +256,21 @@ void main() {
     expect(find.text('Начато'), findsOneWidget);
     await tester.tap(find.byTooltip('Назад'));
     await tester.pumpAndSettle();
-    expect(tester.widget<OceanBoard>(board).game, same(first.game));
-
-    await chooseField(tester, 'Лунный риф');
-    expect(tester.widget<OceanBoard>(board).game.puzzle.title, 'Лунный риф');
-    await tester.tap(find.byTooltip('На главную'));
-    await tester.pumpAndSettle();
     expect(find.text('Продолжить'), findsOneWidget);
-    expect(find.text('Тихая бухта'), findsOneWidget);
+    expect(find.byType(OceanBoard), findsNothing);
+
+    await chooseField(tester, 'Уровень 3');
+    expect(tester.widget<OceanBoard>(board).game.puzzle.title, 'Уровень 3');
+    await goHome(tester);
+    expect(find.text('Продолжить'), findsOneWidget);
+    expect(find.text('Уровень 1'), findsOneWidget);
     await press(tester, 'Продолжить');
     expect(tester.widget<OceanBoard>(board).game, same(first.game));
     expect(tester.widget<OceanBoard>(board).backdrop, first.backdrop);
     expect(first.game.bridgeCount, 1);
-    await press(tester, 'Отменить');
+    await tapControl(tester, 'Отменить ход');
     expect(first.game.bridgeCount, 0);
-  });
+  }, variant: desktop);
 
   testWidgets('размер учитывает свободное место на плотном поле', (
     tester,
@@ -256,13 +283,13 @@ void main() {
     await skipTutorial(tester);
     final spaciousSize = tester.getSize(jelly(1)).width;
 
-    await chooseField(tester, 'Лунный риф');
+    await chooseField(tester, 'Уровень 3');
     final size = tester.getSize(jelly(4)).width;
     final distance =
         (tester.getCenter(jelly(2)) - tester.getCenter(jelly(5))).distance;
     expect(size, lessThan(spaciousSize));
     expect(size * 1.14, lessThan(distance));
-  });
+  }, variant: desktop);
 
   testWidgets('три фона распределяются по полям и сохраняются при возврате', (
     tester,
@@ -278,15 +305,15 @@ void main() {
         tester.widget<OceanBoard>(find.byType(OceanBoard)).backdrop;
     final first = currentBackdrop();
 
-    await chooseField(tester, 'Сад пузырьков');
+    await chooseField(tester, 'Уровень 2');
     final second = currentBackdrop();
-    await chooseField(tester, 'Лунный риф');
+    await chooseField(tester, 'Уровень 3');
     final third = currentBackdrop();
     expect({first, second, third}, equals(OceanBackdrop.values.toSet()));
 
-    await chooseField(tester, 'Тихая бухта');
+    await chooseField(tester, 'Уровень 1');
     expect(currentBackdrop(), first);
-  });
+  }, variant: desktop);
 
   testWidgets('выбор, отмена выбора, двойная связь и удаление на телефоне', (
     tester,
@@ -300,12 +327,13 @@ void main() {
 
     await tester.tap(jelly(7));
     await tester.pumpAndSettle();
-    expect(find.text('Теперь нажми на соседнюю медузу.'), findsOneWidget);
+    expect(tester.widget<OceanBoard>(find.byType(OceanBoard)).selected, 6);
+    expect(find.text('Теперь нажми на соседнюю медузу.'), findsNothing);
     await tester.tap(jelly(7));
     await tester.pumpAndSettle();
     expect(
       find.text('Нажми на медузу, чтобы вытянуть щупальце.'),
-      findsOneWidget,
+      findsNothing,
     );
 
     for (var connection = 0; connection < 2; connection++) {
@@ -327,14 +355,13 @@ void main() {
       find.bySemanticsLabel('Медуза 7. Число 3. Свободных щупалец 2'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Сначала'));
-    await tester.pumpAndSettle();
+    await tapControl(tester, 'Меню партии');
+    await press(tester, 'Начать заново');
     expect(bridge, findsNothing);
-    await tester.tap(find.text('Отменить'));
-    await tester.pumpAndSettle();
+    await tapControl(tester, 'Отменить ход');
     expect(bridge, findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
+  }, variant: desktop);
 
   testWidgets('лица следуют за состоянием поля и сохраняют выбранный вариант', (
     tester,
@@ -376,17 +403,60 @@ void main() {
       await connect(first, second);
     }
     expect(
-      find.text('Получилось несколько компаний. Соедини всех в одну.'),
+      find.text(
+        'Получилось несколько компаний. Освободи щупальца и соедини группы.',
+      ),
       findsOneWidget,
     );
+    expect(find.textContaining('медуз готовы'), findsNothing);
     for (var number = 1; number <= 9; number++) {
       final asset = faceAsset(tester, number);
       expect(asset, startsWith('${variants[number - 1]}_'));
       expect(asset, endsWith('_confused.png'));
     }
-    await tester.tap(find.text('Отменить'));
-    await tester.pumpAndSettle();
+    await tapControl(tester, 'Отменить ход');
     expect(faceAsset(tester, 1), endsWith('_joyful.png'));
     expect(faceAsset(tester, 8), endsWith('_calm.png'));
-  });
+  }, variant: desktop);
+  testWidgets('узкий Android сохраняет короткую двойную связь при повороте', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const JellyfishFriends());
+
+    await chooseField(tester, 'Уровень 3');
+    final board = find.byType(OceanBoard);
+    final game = tester.widget<OceanBoard>(board).game;
+    expect(tester.getSize(board).width, 308);
+    for (var lane = 0; lane < 2; lane++) {
+      await tester.tap(jelly(2));
+      await tester.tap(jelly(5));
+      await tester.pumpAndSettle();
+    }
+    expect(game.bridgeCount, 2);
+
+    tester.view.physicalSize = const Size(568, 320);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Поверни телефон'), findsOneWidget);
+    expect(board, findsNothing);
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    expect(tester.widget<OceanBoard>(board).game, same(game));
+    expect(game.bridgeCount, 2);
+    await tester.tap(
+      find.bySemanticsLabel(
+        'Связь между медузами 2 и 5. Убрать одно соединение',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(game.bridgeCount, 1);
+
+    await tapControl(tester, 'Меню партии');
+    await press(tester, 'Вернуться к игре');
+    expect(tester.widget<OceanBoard>(board).game, same(game));
+    expect(tester.takeException(), isNull);
+  }, variant: const TargetPlatformVariant({TargetPlatform.android}));
 }

@@ -1,7 +1,7 @@
 import 'puzzle.dart';
 
 final levels = [
-  Puzzle('Тихая бухта', const [
+  Puzzle('Уровень 1', const [
     Jellyfish(0, 0, 1),
     Jellyfish(3, 0, 3),
     Jellyfish(6, 0, 2),
@@ -12,7 +12,7 @@ final levels = [
     Jellyfish(3, 5, 5),
     Jellyfish(6, 5, 3),
   ]),
-  Puzzle('Сад пузырьков', const [
+  Puzzle('Уровень 2', const [
     Jellyfish(0, 0, 2),
     Jellyfish(2, 0, 3),
     Jellyfish(5, 0, 2),
@@ -27,7 +27,7 @@ final levels = [
     Jellyfish(5, 5, 1),
     Jellyfish(6, 5, 3),
   ]),
-  Puzzle('Лунный риф', const [
+  Puzzle('Уровень 3', const [
     Jellyfish(1, 0, 1),
     Jellyfish(3, 0, 4),
     Jellyfish(6, 0, 2),
