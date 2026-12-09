@@ -88,7 +88,6 @@ class _GameSession extends StatefulWidget {
 class _GameSessionState extends State<_GameSession> {
   final _games = levels.map(Game.new).toList();
   final _random = Random();
-  late final _backdrops = OceanBackdrop.values.toList()..shuffle(_random);
   late final _faces = [
     for (final level in levels)
       List.generate(
@@ -113,7 +112,6 @@ class _GameSessionState extends State<_GameSession> {
       MaterialPageRoute(
         builder: (_) => _GameScreen(
           games: _games,
-          backdrops: _backdrops,
           faces: _faces,
           initialLevel: level,
           onLevelOpened: _rememberLevel,
@@ -152,11 +150,7 @@ class _GameSessionState extends State<_GameSession> {
   }
 
   Future<void> _chooseField() async {
-    final level = await pickField(
-      context,
-      games: _games,
-      backdrops: _backdrops,
-    );
+    final level = await pickField(context, games: _games);
     if (mounted && level != null) await _play(level);
   }
 
@@ -182,14 +176,12 @@ enum _PartyAction { home, restart }
 class _GameScreen extends StatefulWidget {
   const _GameScreen({
     required this.games,
-    required this.backdrops,
     required this.faces,
     required this.initialLevel,
     required this.onLevelOpened,
   });
 
   final List<Game> games;
-  final List<OceanBackdrop> backdrops;
   final List<List<JellyFace>> faces;
   final int initialLevel;
   final ValueChanged<int> onLevelOpened;
@@ -340,7 +332,7 @@ class _GameScreenState extends State<_GameScreen> {
               (separated
                   ? 'Получилось несколько компаний. Освободи щупальца и соедини группы.'
                   : null);
-    final backdrop = widget.backdrops[_level % widget.backdrops.length];
+    final backdrop = LevelPack.forLevel(_level).backdrop;
     final colors = Theme.of(context).colorScheme;
 
     return CallbackShortcuts(
@@ -352,20 +344,19 @@ class _GameScreenState extends State<_GameScreen> {
             image: DecorationImage(image: backdrop.image, fit: BoxFit.cover),
           ),
           child: SafeArea(
+            minimum: const EdgeInsets.only(top: 12, bottom: 8),
             child: Column(
               children: [
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, viewport) {
                       final innerWidth = max(0.0, viewport.maxWidth - 12);
-                      final maxBoardWidth = min(
-                        620.0,
-                        max(
-                          180.0,
-                          (viewport.maxHeight - 112) * OceanBoard.ratio,
-                        ),
+                      const statusHeight = 92.0;
+                      final boardWidth = min(innerWidth, 620.0);
+                      final boardHeight = max(
+                        140.0,
+                        viewport.maxHeight - statusHeight - 16,
                       );
-                      final boardWidth = min(innerWidth, maxBoardWidth);
                       return Center(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -373,18 +364,21 @@ class _GameScreenState extends State<_GameScreen> {
                             width: boardWidth,
                             child: Column(
                               children: [
-                                OceanBoard(
-                                  game: _game,
-                                  backdrop: backdrop,
-                                  faces: widget.faces[_level],
-                                  selected: _selected,
-                                  framed: false,
-                                  onJellyfish: _tapJellyfish,
-                                  onBridge: _removeBridge,
-                                  onBackground: _cancel,
+                                SizedBox(
+                                  height: boardHeight,
+                                  child: OceanBoard(
+                                    game: _game,
+                                    backdrop: backdrop,
+                                    faces: widget.faces[_level],
+                                    selected: _selected,
+                                    framed: false,
+                                    onJellyfish: _tapJellyfish,
+                                    onBridge: _removeBridge,
+                                    onBackground: _cancel,
+                                  ),
                                 ),
                                 SizedBox(
-                                  height: 92,
+                                  height: statusHeight,
                                   child: SingleChildScrollView(
                                     child: Column(
                                       children: [

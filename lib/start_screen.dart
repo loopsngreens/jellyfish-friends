@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'levels.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
 
@@ -142,7 +143,7 @@ class StartScreen extends StatelessWidget {
                               children: [
                                 TextButton(
                                   onPressed: onChooseField,
-                                  child: const Text('Выбрать поле'),
+                                  child: const Text('Выбрать пак'),
                                 ),
                                 TextButton(
                                   onPressed: onRules,
@@ -195,10 +196,16 @@ class _MeetingScene extends StatelessWidget {
                       ),
                     ),
                   ),
-                  for (final (center, scale, number, tilt, face) in const [
-                    (_violet, .24, 3, -.18, JellyFace.boy),
-                    (_pink, .31, 2, .17, JellyFace.boy),
-                    (_blue, .44, 1, -.12, JellyFace.girl),
+                  for (final (center, scale, backdrop, tilt, face) in const [
+                    (
+                      _violet,
+                      .24,
+                      OceanBackdrop.coralGarden,
+                      -.18,
+                      JellyFace.boy,
+                    ),
+                    (_pink, .31, OceanBackdrop.seaGlass, .17, JellyFace.boy),
+                    (_blue, .44, OceanBackdrop.sunnyCove, -.12, JellyFace.girl),
                   ])
                     Positioned(
                       left: center.alongSize(size).dx - width * scale / 2,
@@ -207,8 +214,8 @@ class _MeetingScene extends StatelessWidget {
                         angle: tilt,
                         child: JellyMark(
                           size: width * scale,
-                          number: number,
-                          free: 0,
+                          backdrop: backdrop,
+                          free: 2,
                           face: face,
                         ),
                       ),
@@ -259,130 +266,178 @@ class _MeetingLinks extends CustomPainter {
   bool shouldRepaint(covariant _MeetingLinks oldDelegate) => false;
 }
 
-Future<int?> pickField(
-  BuildContext context, {
-  required List<Game> games,
-  required List<OceanBackdrop> backdrops,
-}) {
-  return Navigator.of(context).push<int>(
-    MaterialPageRoute(
-      builder: (context) => _FieldPicker(games: games, backdrops: backdrops),
-    ),
-  );
+Future<int?> pickField(BuildContext context, {required List<Game> games}) {
+  return Navigator.of(context)
+      .push<int>(MaterialPageRoute(builder: (_) => _PackPicker(games: games)));
 }
 
-class _FieldPicker extends StatelessWidget {
-  const _FieldPicker({required this.games, required this.backdrops});
+class _PackPicker extends StatelessWidget {
+  const _PackPicker({required this.games});
 
   final List<Game> games;
-  final List<OceanBackdrop> backdrops;
+
+  Future<void> _choosePack(BuildContext context, LevelPack pack) async {
+    final navigator = Navigator.of(context);
+    final level = await navigator.push<int>(
+      MaterialPageRoute(
+        builder: (_) => _FieldPicker(games: games, pack: pack),
+      ),
+    );
+    if (context.mounted && level != null) navigator.pop(level);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Выбрать поле')),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.topLeft,
-            radius: 1.12,
-            colors: [Color(0xffe7f6e4), Color(0xffc2ebe4)],
+    final colors = Theme.of(context).colorScheme;
+    return _PickerPage(
+      title: 'Выбрать пак',
+      children: [
+        for (final pack in LevelPack.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: OutlinedButton(
+              onPressed: () => _choosePack(context, pack),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colors.onSurface,
+                backgroundColor: colors.surface,
+                side: BorderSide(color: colors.outlineVariant),
+                padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox(
+                      width: 86,
+                      height: 78,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                            image: pack.backdrop.image,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        child: Center(
+                          child: JellyMark(size: 53, backdrop: pack.backdrop),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          pack.title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          'Уровни ${pack.firstLevel + 1}–${pack.endLevel}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, size: 20),
+                ],
+              ),
+            ),
           ),
+      ],
+    );
+  }
+}
+
+class _FieldPicker extends StatelessWidget {
+  const _FieldPicker({required this.games, required this.pack});
+
+  final List<Game> games;
+  final LevelPack pack;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return _PickerPage(
+      title: pack.title,
+      backdrop: pack.backdrop,
+      children: [
+        for (var index = pack.firstLevel; index < pack.endLevel; index++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Card(
+              margin: EdgeInsets.zero,
+              color: colors.surface,
+              child: ListTile(
+                title: Text(games[index].puzzle.title),
+                subtitle: Text(
+                  games[index].won
+                      ? 'Пройдено'
+                      : (games[index].canUndo ? 'Начато' : 'Не начато'),
+                ),
+                trailing: Icon(
+                  games[index].won
+                      ? Icons.check_circle_outline_rounded
+                      : Icons.chevron_right,
+                ),
+                onTap: () => Navigator.of(context).pop(index),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _PickerPage extends StatelessWidget {
+  const _PickerPage({
+    required this.title,
+    required this.children,
+    this.backdrop,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final OceanBackdrop? backdrop;
+
+  @override
+  Widget build(BuildContext context) {
+    final backdrop = this.backdrop;
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xffdaf2e7),
+          image: backdrop == null
+              ? null
+              : DecorationImage(image: backdrop.image, fit: BoxFit.cover),
         ),
         child: SizedBox.expand(
           child: SafeArea(
+            top: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
                   child: Column(
-                    children: [
-                      for (final (index, game) in games.indexed)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _FieldCard(
-                            game: game,
-                            backdrop: backdrops[index % backdrops.length],
-                            onPressed: () => Navigator.of(context).pop(index),
-                          ),
-                        ),
-                    ],
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: children,
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FieldCard extends StatelessWidget {
-  const _FieldCard({
-    required this.game,
-    required this.backdrop,
-    required this.onPressed,
-  });
-
-  final Game game;
-  final OceanBackdrop backdrop;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final won = game.won;
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: colors.onSurface,
-        backgroundColor: colors.surface,
-        side: BorderSide(color: colors.outlineVariant),
-        padding: const EdgeInsets.fromLTRB(7, 7, 12, 7),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(9),
-            child: Image(
-              image: backdrop.image,
-              width: 76,
-              height: 56,
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  game.puzzle.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  won ? 'Пройдено' : (game.canUndo ? 'Начато' : 'Не начато'),
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: won ? colors.primary : colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            won ? Icons.check_circle_outline_rounded : Icons.chevron_right,
-            size: 21,
-            color: won ? colors.primary : colors.onSurface,
-          ),
-        ],
       ),
     );
   }

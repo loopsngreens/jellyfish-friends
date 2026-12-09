@@ -3,6 +3,7 @@ import 'dart:ui' show Size;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AssetImage, Image;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/main.dart';
 import 'package:jellyfish_friends/ocean_board.dart';
 
@@ -36,7 +37,9 @@ Future<void> goHome(WidgetTester tester) async {
 
 Future<void> chooseField(WidgetTester tester, String title) async {
   if (find.byType(OceanBoard).evaluate().isNotEmpty) await goHome(tester);
-  await press(tester, 'Выбрать поле');
+  await press(tester, 'Выбрать пак');
+  final number = int.parse(title.split(' ').last);
+  await press(tester, LevelPack.forLevel(number - 1).title);
   await press(tester, title);
 }
 
@@ -155,8 +158,16 @@ void main() {
     expect(find.textContaining('В океанских бухтах'), findsOneWidget);
     await tester.tap(find.byTooltip('Закрыть'));
     await tester.pumpAndSettle();
-    await press(tester, 'Выбрать поле');
-    expect(find.text('Не начато'), findsNWidgets(3));
+    await press(tester, 'Выбрать пак');
+    expect(find.text('Песчаная бухта'), findsOneWidget);
+    expect(find.text('Стеклянное мелководье'), findsOneWidget);
+    expect(find.text('Коралловый сад'), findsOneWidget);
+    await press(tester, 'Коралловый сад');
+    expect(find.text('Не начато'), findsNWidgets(10));
+    expect(find.text('Уровень 21'), findsOneWidget);
+    expect(find.text('Уровень 30'), findsOneWidget);
+    await tapControl(tester, 'Назад');
+    expect(find.text('Выбрать пак'), findsOneWidget);
     await tester.tap(find.byTooltip('Назад'));
     await tester.pumpAndSettle();
     expect(find.text('Играть'), findsOneWidget);
@@ -245,17 +256,11 @@ void main() {
     expect(first.game.bridgeCount, 1);
 
     await goHome(tester);
-    await press(tester, 'Выбрать поле');
-    final thumbnail = find.byWidgetPredicate(
-      (widget) =>
-          widget is Image &&
-          widget.image is AssetImage &&
-          (widget.image as AssetImage).assetName.endsWith(first.backdrop.file),
-    );
-    expect(thumbnail, findsOneWidget);
+    await press(tester, 'Выбрать пак');
+    await press(tester, 'Песчаная бухта');
     expect(find.text('Начато'), findsOneWidget);
-    await tester.tap(find.byTooltip('Назад'));
-    await tester.pumpAndSettle();
+    await tapControl(tester, 'Назад');
+    await tapControl(tester, 'Назад');
     expect(find.text('Продолжить'), findsOneWidget);
     expect(find.byType(OceanBoard), findsNothing);
 
@@ -291,7 +296,7 @@ void main() {
     expect(size * 1.14, lessThan(distance));
   }, variant: desktop);
 
-  testWidgets('три фона распределяются по полям и сохраняются при возврате', (
+  testWidgets('уровни паков используют фиксированные фоны и персонажей', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1400, 900);
@@ -305,11 +310,29 @@ void main() {
         tester.widget<OceanBoard>(find.byType(OceanBoard)).backdrop;
     final first = currentBackdrop();
 
-    await chooseField(tester, 'Уровень 2');
-    final second = currentBackdrop();
-    await chooseField(tester, 'Уровень 3');
-    final third = currentBackdrop();
-    expect({first, second, third}, equals(OceanBackdrop.values.toSet()));
+    await chooseField(tester, 'Уровень 10');
+    expect(currentBackdrop(), OceanBackdrop.sunnyCove);
+    await chooseField(tester, 'Уровень 11');
+    expect(currentBackdrop(), OceanBackdrop.seaGlass);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image && widget.image == OceanBackdrop.seaGlass.dome,
+      ),
+      findsWidgets,
+    );
+    await chooseField(tester, 'Уровень 21');
+    expect(currentBackdrop(), OceanBackdrop.coralGarden);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image == OceanBackdrop.coralGarden.tentacle,
+      ),
+      findsWidgets,
+    );
+    await chooseField(tester, 'Уровень 30');
+    expect(currentBackdrop(), OceanBackdrop.coralGarden);
 
     await chooseField(tester, 'Уровень 1');
     expect(currentBackdrop(), first);
@@ -431,6 +454,18 @@ void main() {
     final board = find.byType(OceanBoard);
     final game = tester.widget<OceanBoard>(board).game;
     expect(tester.getSize(board).width, 308);
+    final size = tester.getSize(jelly(2)).width;
+    final stepX = tester.getCenter(jelly(2)).dx - tester.getCenter(jelly(1)).dx;
+    final stepY = tester.getCenter(jelly(5)).dy - tester.getCenter(jelly(2)).dy;
+    expect(stepX, closeTo(308 / 5.55, .1));
+    expect(stepY, greaterThan(stepX));
+    expect(
+      tester.getCenter(jelly(14)).dy - tester.getCenter(jelly(10)).dy,
+      closeTo(stepY, .1),
+    );
+    expect(size, greaterThan(43));
+    expect(stepX - size, greaterThanOrEqualTo(11.9));
+
     for (var lane = 0; lane < 2; lane++) {
       await tester.tap(jelly(2));
       await tester.tap(jelly(5));

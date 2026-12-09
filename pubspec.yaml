@@ -29,6 +29,12 @@ flutter:
     - assets/jellyfish/f_06_calm.png
     - assets/jellyfish/f_07_joyful.png
     - assets/jellyfish/f_08_confused.png
+    - assets/jellyfish/sunny-cove-dome.webp
+    - assets/jellyfish/sunny-cove-tentacle.webp
+    - assets/jellyfish/sea-glass-dome.webp
+    - assets/jellyfish/sea-glass-tentacle.webp
+    - assets/jellyfish/coral-garden-dome.webp
+    - assets/jellyfish/coral-garden-tentacle.webp
     - assets/backgrounds/sunny-cove.webp
     - assets/backgrounds/sea-glass.webp
     - assets/backgrounds/coral-garden.webp
