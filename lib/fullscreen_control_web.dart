@@ -4,6 +4,8 @@ import 'dart:js_interop_unsafe';
 import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
+import 'button_feedback.dart';
+
 class FullscreenControl extends StatefulWidget {
   const FullscreenControl({super.key});
 
@@ -51,13 +53,16 @@ class _FullscreenControlState extends State<FullscreenControl> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TextButton(
-          onPressed: _toggle,
-          child: Text(
-            web.document.fullscreenElement == null
-                ? 'На весь экран'
-                : 'Выйти из полноэкранного режима',
-            textAlign: TextAlign.center,
+        ButtonFeedback(
+          builder: (states) => TextButton(
+            statesController: states,
+            onPressed: _toggle,
+            child: Text(
+              web.document.fullscreenElement == null
+                  ? 'На весь экран'
+                  : 'Выйти из полноэкранного режима',
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
         if (_failed)

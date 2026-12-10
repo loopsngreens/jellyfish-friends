@@ -1,4 +1,4 @@
-import 'dart:ui' show Size;
+import 'dart:ui' show PointerDeviceKind, SemanticsAction, Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart'
@@ -38,8 +38,8 @@ Future<void> press(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> tapControl(WidgetTester tester, String tooltip) async {
-  final button = find.byTooltip(tooltip);
+Future<void> tapControl(WidgetTester tester, String label) async {
+  final button = find.bySemanticsLabel(label);
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pumpAndSettle();
@@ -85,6 +85,54 @@ Future<void> skipTutorial(WidgetTester tester) async {
 void main() {
   const desktop = TargetPlatformVariant({TargetPlatform.windows});
 
+  testWidgets('значок меню сохраняет доступное имя без подсказки', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await skipTutorial(tester);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures();
+    await tester.pump();
+
+    final menu = find.bySemanticsLabel('Меню партии');
+    expect(
+      tester
+          .getSemantics(menu)
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
+      isTrue,
+    );
+    final at = tester.getCenter(menu);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: at);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Меню партии'), findsNothing);
+    await mouse.removePointer();
+
+    final touch = await tester.startGesture(at);
+    await tester.pump(const Duration(milliseconds: 140));
+    await tester.pump(const Duration(seconds: 2));
+    final scale = find.ancestor(
+      of: menu,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Transform && !widget.transformHitTests,
+      ),
+    );
+    expect(
+      tester.widget<Transform>(scale).transform.storage[0],
+      closeTo(.96, .001),
+    );
+    expect(find.text('Меню партии'), findsNothing);
+    expect(find.text('Пауза'), findsNothing);
+    await touch.cancel();
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pump();
+    expect(scale, findsNothing);
+    await tapControl(tester, 'Меню партии');
+    expect(find.bySemanticsLabel('Вернуться к игре'), findsOneWidget);
+  }, variant: desktop);
+
   testWidgets('правила открываются над полем и сохраняют ход и выбор', (
     tester,
   ) async {
@@ -95,7 +143,7 @@ void main() {
     await startApp(tester);
     await skipTutorial(tester);
 
-    final rules = find.byTooltip('Правила');
+    final rules = find.bySemanticsLabel('Правила');
     final button = tester.getRect(rules);
     expect(button.right, closeTo(346, .1));
     expect(tester.getTopLeft(jelly(1)).dy - button.bottom, closeTo(50, .1));
@@ -297,7 +345,7 @@ void main() {
     expect(find.text('30'), findsOneWidget);
     await tapControl(tester, 'Назад');
     expect(find.text('Выбрать бухту'), findsOneWidget);
-    await tester.tap(find.byTooltip('Назад'));
+    await tester.tap(find.bySemanticsLabel('Назад'));
     await tester.pumpAndSettle();
     expect(find.text('Играть'), findsOneWidget);
 
@@ -480,7 +528,7 @@ void main() {
     await skipTutorial(tester);
 
     Finder shellImage(String label, String asset) => find.descendant(
-      of: find.byTooltip(label),
+      of: find.bySemanticsLabel(label),
       matching: find.byWidgetPredicate(
         (widget) =>
             widget is Image &&
@@ -789,10 +837,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 30));
     expect(face(JellyEmotion.joyful), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Отменить ход'));
+    await tester.tap(find.bySemanticsLabel('Отменить ход'));
     await tester.pump();
     await connect();
-    await tester.tap(find.byTooltip('Отменить ход'));
+    await tester.tap(find.bySemanticsLabel('Отменить ход'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 740));
     expect(face(JellyEmotion.sad), findsOneWidget);
@@ -925,7 +973,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 40));
       expect(victory, findsOneWidget);
 
-      await tester.tap(find.byTooltip('Отменить ход'));
+      await tester.tap(find.bySemanticsLabel('Отменить ход'));
       await tester.pump();
       expect(victory, findsNothing);
       tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -958,7 +1006,7 @@ void main() {
               matching: find.byType(Transform),
             ),
           )
-          .first
+          .firstWhere((transform) => transform.transformHitTests)
           .transform
           .storage[13];
 
@@ -1035,7 +1083,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(progress(second), lessThan(halfway));
 
-      final undo = find.byTooltip('Отменить ход');
+      final undo = find.bySemanticsLabel('Отменить ход');
       final tiltedNautilus = find.descendant(
         of: undo,
         matching: find.byWidgetPredicate(

@@ -6,6 +6,7 @@ import 'dart:ui'
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 
+import 'button_feedback.dart' show ButtonScale;
 import 'ceramic_stamp.dart';
 import 'puzzle.dart';
 
@@ -768,6 +769,7 @@ class _BoardButton extends StatefulWidget {
 
 class _BoardButtonState extends State<_BoardButton> {
   bool _focused = false;
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -790,9 +792,15 @@ class _BoardButtonState extends State<_BoardButton> {
         },
         child: GestureDetector(
           onTap: widget.onTap,
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTapCancel: () => setState(() => _pressed = false),
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
-          child: widget.builder(context, _focused),
+          child: ButtonScale(
+            pressed: _pressed,
+            child: widget.builder(context, _focused),
+          ),
         ),
       ),
     );

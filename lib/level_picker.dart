@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'button_feedback.dart';
 import 'ceramic_stamp.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
@@ -82,42 +83,50 @@ class _CoveWindow extends StatelessWidget {
     return Semantics(
       label: '${pack.title}. Уровни $range',
       button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: ExcludeSemantics(
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: LayoutBuilder(
-              builder: (context, bounds) {
-                final width = bounds.maxWidth;
-                final inset = width * .12;
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(inset),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(width * .12),
-                        child: Image.asset(
-                          '$_art${pack.name}-window.webp',
-                          fit: BoxFit.cover,
+      child: ButtonFeedback(
+        builder: (states) => InkWell(
+          statesController: states,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: ExcludeSemantics(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: LayoutBuilder(
+                builder: (context, bounds) {
+                  final width = bounds.maxWidth;
+                  final inset = width * .12;
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.all(inset),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(width * .12),
+                          child: Image.asset(
+                            '$_art${pack.name}-window.webp',
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
-                    ),
-                    Image.asset('${_art}porthole-sand.webp', fit: BoxFit.fill),
-                    Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: width * .21),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: CeramicStamp(range, size: width * .26),
+                      Image.asset(
+                        '${_art}porthole-sand.webp',
+                        fit: BoxFit.fill,
+                      ),
+                      Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: width * .21,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: CeramicStamp(range, size: width * .26),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -215,28 +224,31 @@ class _LevelShell extends StatelessWidget {
     return Semantics(
       label: 'Уровень $number. ${progress.label}',
       button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: ExcludeSemantics(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Center(
-                child: FractionallySizedBox(
-                  widthFactor: .86,
-                  heightFactor: .90,
-                  child: Image.asset(
-                    '$_art${pack.name}-${progress.name}.webp',
-                    fit: BoxFit.contain,
+      child: ButtonFeedback(
+        builder: (states) => InkWell(
+          statesController: states,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: ExcludeSemantics(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: FractionallySizedBox(
+                    widthFactor: .86,
+                    heightFactor: .90,
+                    child: Image.asset(
+                      '$_art${pack.name}-${progress.name}.webp',
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
-              ),
-              Align(
-                alignment: Alignment(0, numberPosition),
-                child: CeramicStamp('$number', size: 23),
-              ),
-            ],
+                Align(
+                  alignment: Alignment(0, numberPosition),
+                  child: CeramicStamp('$number', size: 23),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -259,7 +271,20 @@ class _PickerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final backdrop = this.backdrop;
     return Scaffold(
-      appBar: AppBar(title: Text(title), centerTitle: true),
+      appBar: AppBar(
+        title: Text(title),
+        centerTitle: true,
+        leading: ButtonFeedback(
+          builder: (states) => IconButton(
+            statesController: states,
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Semantics(
+              label: MaterialLocalizations.of(context).backButtonTooltip,
+              child: const BackButtonIcon(),
+            ),
+          ),
+        ),
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [

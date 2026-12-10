@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'brush_icon.dart';
+import 'button_feedback.dart';
 import 'fullscreen_control.dart';
 import 'game_rules_button.dart';
 import 'level_picker.dart';
@@ -31,6 +32,19 @@ class JellyfishFriends extends StatelessWidget {
       surface: const Color(0xfff1faf0),
       onSurface: const Color(0xff183e46),
     );
+    const hoverLight = Color(0x20ffffff);
+    const pressLight = Color(0x34ffffff);
+    final buttonFeedback = ButtonStyle(
+      overlayColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return Colors.transparent;
+        if (states.contains(WidgetState.pressed)) return pressLight;
+        if (states.contains(WidgetState.hovered)) return hoverLight;
+        if (states.contains(WidgetState.focused)) {
+          return scheme.primary.withValues(alpha: .20);
+        }
+        return Colors.transparent;
+      }),
+    );
     return MaterialApp(
       title: 'Jellyfish Friends',
       debugShowCheckedModeBanner: false,
@@ -40,6 +54,11 @@ class JellyfishFriends extends StatelessWidget {
       theme: ThemeData(
         fontFamily: 'Nunito',
         colorScheme: scheme,
+        hoverColor: hoverLight,
+        highlightColor: pressLight,
+        splashFactory: NoSplash.splashFactory,
+        iconButtonTheme: IconButtonThemeData(style: buttonFeedback),
+        textButtonTheme: TextButtonThemeData(style: buttonFeedback),
         actionIconTheme: ActionIconThemeData(
           backButtonIconBuilder: (context) {
             final platform = Theme.of(context).platform;
@@ -331,20 +350,20 @@ class _GameScreenState extends State<_GameScreen> {
                   children: [
                     _PartyButton(
                       onPressed: () => Navigator.pop(context),
-                      tooltip: 'Вернуться к игре',
+                      label: 'Вернуться к игре',
                       asset: 'assets/controls/stone-resume.webp',
                     ),
                     _PartyButton(
                       onPressed: () =>
                           Navigator.pop(context, _PartyAction.home),
-                      tooltip: 'На главную',
+                      label: 'На главную',
                       asset: 'assets/controls/stone-home.webp',
                     ),
                     _PartyButton(
                       onPressed: _game.bridgeCount > 0
                           ? () => Navigator.pop(context, _PartyAction.restart)
                           : null,
-                      tooltip: 'Начать заново',
+                      label: 'Начать заново',
                       asset: 'assets/controls/stone-restart.webp',
                     ),
                   ],
@@ -489,13 +508,13 @@ class _GameScreenState extends State<_GameScreen> {
                       children: [
                         _PartyButton(
                           onPressed: _game.canUndo ? _undo : null,
-                          tooltip: 'Отменить ход',
+                          label: 'Отменить ход',
                           asset: 'assets/controls/nautilus-undo.webp',
                           turn: _undoTurns,
                         ),
                         _PartyButton(
                           onPressed: _showMenu,
-                          tooltip: 'Меню партии',
+                          label: 'Меню партии',
                           asset: 'assets/controls/scallop-pause.webp',
                         ),
                       ],
@@ -514,13 +533,13 @@ class _GameScreenState extends State<_GameScreen> {
 class _PartyButton extends StatelessWidget {
   const _PartyButton({
     required this.onPressed,
-    required this.tooltip,
+    required this.label,
     required this.asset,
     this.turn = 0,
   });
 
   final VoidCallback? onPressed;
-  final String tooltip;
+  final String label;
   final String asset;
   final int turn;
 
@@ -536,28 +555,35 @@ class _PartyButton extends StatelessWidget {
         turn > 0 &&
         !MediaQuery.disableAnimationsOf(context) &&
         !MediaQuery.reduceMotionOf(context);
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      style: IconButton.styleFrom(
-        fixedSize: const Size(71, 65),
-        padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      icon: Opacity(
-        opacity: onPressed == null ? .5 : 1,
-        child: animate
-            ? TweenAnimationBuilder<double>(
-                key: ValueKey(turn),
-                tween: Tween(begin: 0, end: 1),
-                duration: const Duration(milliseconds: 370),
-                child: icon,
-                builder: (context, progress, child) => Transform.rotate(
-                  angle: -.95 * progress * (1 - progress),
-                  child: child,
-                ),
-              )
-            : icon,
+    return ButtonFeedback(
+      builder: (states) => IconButton(
+        statesController: states,
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          fixedSize: const Size(71, 65),
+          padding: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        icon: Semantics(
+          label: label,
+          child: Opacity(
+            opacity: onPressed == null ? .5 : 1,
+            child: animate
+                ? TweenAnimationBuilder<double>(
+                    key: ValueKey(turn),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 370),
+                    child: icon,
+                    builder: (context, progress, child) => Transform.rotate(
+                      angle: -.95 * progress * (1 - progress),
+                      child: child,
+                    ),
+                  )
+                : icon,
+          ),
+        ),
       ),
     );
   }

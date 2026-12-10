@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'brush_icon.dart';
+import 'button_feedback.dart';
 import 'lagoon_button.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
@@ -248,14 +249,17 @@ class _TutorialLessonState extends State<TutorialLesson> {
                               ),
                             ),
                           ),
-                          TextButton.icon(
-                            onPressed: () => showRulesSheet(context),
-                            icon: BrushIcon(
-                              'rules',
-                              size: 19,
-                              color: colors.primary,
+                          ButtonFeedback(
+                            builder: (states) => TextButton.icon(
+                              statesController: states,
+                              onPressed: () => showRulesSheet(context),
+                              icon: BrushIcon(
+                                'rules',
+                                size: 19,
+                                color: colors.primary,
+                              ),
+                              label: const Text('Правила'),
                             ),
-                            label: const Text('Правила'),
                           ),
                         ],
                       ),
@@ -295,16 +299,21 @@ class _TutorialLessonState extends State<TutorialLesson> {
                       ),
                       Row(
                         children: [
-                          IconButton(
-                            onPressed: _moves == 0 ? null : _undo,
-                            tooltip: 'Отменить ход',
-                            icon: Opacity(
-                              opacity: _moves == 0 ? .45 : 1,
-                              child: Image.asset(
-                                'assets/controls/nautilus-undo.webp',
-                                width: 39,
-                                height: 39,
-                                excludeFromSemantics: true,
+                          ButtonFeedback(
+                            builder: (states) => IconButton(
+                              statesController: states,
+                              onPressed: _moves == 0 ? null : _undo,
+                              icon: Semantics(
+                                label: 'Отменить ход',
+                                child: Opacity(
+                                  opacity: _moves == 0 ? .45 : 1,
+                                  child: Image.asset(
+                                    'assets/controls/nautilus-undo.webp',
+                                    width: 39,
+                                    height: 39,
+                                    excludeFromSemantics: true,
+                                  ),
+                                ),
                               ),
                             ),
                           ),

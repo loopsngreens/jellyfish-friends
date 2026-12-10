@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'button_feedback.dart';
+
 class LagoonButton extends StatelessWidget {
   const LagoonButton({
     super.key,
@@ -24,33 +26,49 @@ class LagoonButton extends StatelessWidget {
       widthFactor: compact ? 1 : null,
       child: SizedBox(
         width: compact ? 178 : (glass ? 330 : 260),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(
-                glass
-                    ? 'assets/controls/home-glass.webp'
-                    : 'assets/controls/home-sand.webp',
-              ),
-              fit: BoxFit.fill,
-              opacity: enabled ? 1 : .48,
-            ),
-          ),
-          child: TextButton(
-            onPressed: onPressed,
-            style: TextButton.styleFrom(
-              foregroundColor: _ink,
-              disabledForegroundColor: disabledInk,
-              minimumSize: Size.fromHeight(compact ? 48 : (glass ? 65 : 54)),
-              padding: compact
-                  ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
-                  : const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontSize: compact ? 15 : (glass ? 20 : 16),
-                fontWeight: FontWeight.w900,
+        child: ButtonFeedback(
+          builder: (states) => DecoratedBox(
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage(
+                  glass
+                      ? 'assets/controls/home-glass.webp'
+                      : 'assets/controls/home-sand.webp',
+                ),
+                fit: BoxFit.fill,
+                opacity: enabled ? 1 : .48,
               ),
             ),
-            child: Text(label, textAlign: TextAlign.center),
+            child: TextButton(
+              statesController: states,
+              onPressed: onPressed,
+              style:
+                  TextButton.styleFrom(
+                    foregroundColor: _ink,
+                    disabledForegroundColor: disabledInk,
+                    minimumSize: Size.fromHeight(
+                      compact ? 48 : (glass ? 65 : 54),
+                    ),
+                    padding: compact
+                        ? const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          )
+                        : const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                    textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: compact ? 15 : (glass ? 20 : 16),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ).copyWith(
+                    overlayColor: TextButtonTheme.of(context)
+                        .style
+                        ?.overlayColor,
+                  ),
+              child: Text(label, textAlign: TextAlign.center),
+            ),
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'brush_icon.dart';
+import 'button_feedback.dart';
 import 'lagoon_button.dart';
 
 const _reference = [
@@ -55,10 +56,15 @@ Future<bool?> showRulesSheet(
                       ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    tooltip: 'Закрыть правила',
-                    icon: const BrushIcon('close'),
+                  ButtonFeedback(
+                    builder: (states) => IconButton(
+                      statesController: states,
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Semantics(
+                        label: 'Закрыть правила',
+                        child: const BrushIcon('close'),
+                      ),
+                    ),
                   ),
                 ],
               ),
