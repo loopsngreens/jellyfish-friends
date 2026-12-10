@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui show Image, ImageShader, VertexMode, Vertices;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
@@ -114,11 +115,18 @@ class _OceanBoardState extends State<OceanBoard>
     _seconds.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
   });
   bool _reduceMotion = false;
+  ImageStream? _tentacleStream;
+  ImageInfo? _tentacleImage;
+  late final _tentacleListener = ImageStreamListener((info, synchronous) {
+    _tentacleImage?.dispose();
+    _tentacleImage = info;
+    if (!synchronous) setState(() {});
+  });
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _precacheFaces();
+    _prepareSprites();
     _reduceMotion =
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.reduceMotionOf(context);
@@ -133,17 +141,27 @@ class _OceanBoardState extends State<OceanBoard>
   @override
   void didUpdateWidget(covariant OceanBoard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.backdrop != widget.backdrop) _precacheFaces();
+    if (oldWidget.backdrop != widget.backdrop) _prepareSprites();
   }
 
-  void _precacheFaces() {
+  void _prepareSprites() {
     for (final emotion in JellyEmotion.values) {
       precacheImage(widget.backdrop._faceStyle.image(emotion), context);
     }
+    final stream = widget.backdrop.tentacle.resolve(
+      createLocalImageConfiguration(context),
+    );
+    if (stream.key == _tentacleStream?.key) return;
+    _tentacleStream?.removeListener(_tentacleListener);
+    _tentacleImage?.dispose();
+    _tentacleImage = null;
+    _tentacleStream = stream..addListener(_tentacleListener);
   }
 
   @override
   void dispose() {
+    _tentacleStream?.removeListener(_tentacleListener);
+    _tentacleImage?.dispose();
     _ticker.dispose();
     _seconds.dispose();
     super.dispose();
@@ -156,9 +174,12 @@ class _OceanBoardState extends State<OceanBoard>
     final selected = widget.selected;
     final framed = widget.framed;
     final highlighted = widget.highlighted;
-    final motion = _reduceMotion
+    final reachDuration = _reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 240);
+        : const Duration(milliseconds: 350);
+    final linkDuration = _reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 570);
     final emotions = game.emotions;
     final board = ClipRRect(
       borderRadius: BorderRadius.circular(_boardCornerRadius),
@@ -186,19 +207,19 @@ class _OceanBoardState extends State<OceanBoard>
                 ),
                 for (final MapEntry(key: bridge, value: count)
                     in game.bridges.entries)
-                  for (var lane = 0; lane < count; lane++)
+                  for (var strand = 0; strand < count; strand++)
                     TweenAnimationBuilder<double>(
-                      key: ValueKey((bridge, lane)),
+                      key: ValueKey((game.puzzle, bridge, strand)),
                       tween: Tween(begin: 0, end: 1),
-                      duration: motion,
-                      curve: Curves.easeOutCubic,
+                      duration: linkDuration,
                       builder: (context, progress, child) => IgnorePointer(
                         child: CustomPaint(
                           painter: _BridgePainter(
+                            backdrop: backdrop,
                             grid: grid,
                             first: fish[bridge.from],
                             second: fish[bridge.to],
-                            lane: count == 1 ? 0 : (lane == 0 ? -1 : 1),
+                            lane: count == 1 ? 0 : (strand == 0 ? -1 : 1),
                             progress: progress,
                           ),
                         ),
@@ -229,8 +250,8 @@ class _OceanBoardState extends State<OceanBoard>
                               begin: 0,
                               end: selected == index ? 1.0 : 0.0,
                             ),
-                            duration: motion,
-                            curve: Curves.easeOutCubic,
+                            duration: reachDuration,
+                            curve: Curves.easeInOutCubic,
                             builder: (context, extension, child) =>
                                 _JellySprite(
                                   backdrop: backdrop,
@@ -241,6 +262,7 @@ class _OceanBoardState extends State<OceanBoard>
                                   reduceMotion: _reduceMotion,
                                   emotion: emotions[index],
                                   extension: extension,
+                                  tentacleImage: _tentacleImage?.image,
                                   selected: selected == index,
                                   focused: focused,
                                   target: highlighted != null
@@ -448,6 +470,7 @@ class _BoardButtonState extends State<_BoardButton> {
 
 class _BridgePainter extends CustomPainter {
   const _BridgePainter({
+    required this.backdrop,
     required this.grid,
     required this.first,
     required this.second,
@@ -455,6 +478,7 @@ class _BridgePainter extends CustomPainter {
     required this.progress,
   });
 
+  final OceanBackdrop backdrop;
   final _Grid grid;
   final Jellyfish first;
   final Jellyfish second;
@@ -472,31 +496,60 @@ class _BridgePainter extends CustomPainter {
     final start = a + offset;
     final end = b + offset;
     final middle = (start + end) / 2;
-    final bend = normal * (width * .65);
-    final brush = Paint()
-      ..color = const Color(0xff246b64)
+    final halfLength = (middle - start).distance;
+    final reach = Curves.easeInOut.transform((progress / .77).clamp(0.0, 1.0));
+    final swing = math.sin(math.pi * reach);
+    final settle = ((progress - .77) / .23).clamp(0.0, 1.0);
+    final curl = width * (.35 + swing * 1.7);
+    final rim = Paint()
+      ..color = Color.lerp(backdrop._bubbleEdge, const Color(0xff124b4a), .68)!
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = width;
+    final body = Paint()
+      ..color = backdrop._bubbleEdge
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = width * .65;
+    final reflection = Paint()
+      ..color = backdrop._glow.withValues(alpha: .88)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = width * .22;
 
-    void drawTentacle(Offset root, Offset curl) {
-      final tip = Offset.lerp(root, middle, progress)!;
-      final near = Offset.lerp(root, tip, .25)! + curl;
-      final far = Offset.lerp(root, tip, .6)!;
-      canvas.drawPath(
-        Path()
-          ..moveTo(root.dx, root.dy)
-          ..cubicTo(near.dx, near.dy, far.dx, far.dy, tip.dx, tip.dy),
-        brush,
-      );
+    void drawTentacle(Offset root, double direction) {
+      final startReach = math.min(.88, grid.jellySize * .38 / halfLength);
+      final tip = Offset.lerp(
+        root,
+        middle,
+        startReach + (1 - startReach) * reach,
+      )!;
+      final bend = normal * (curl * direction);
+      final near = Offset.lerp(root, tip, .32)! + bend;
+      final far = Offset.lerp(root, tip, .76)! - bend * swing * .66;
+      final path = Path()
+        ..moveTo(root.dx, root.dy)
+        ..cubicTo(near.dx, near.dy, far.dx, far.dy, tip.dx, tip.dy);
+      canvas.drawPath(path, rim);
+      canvas.drawPath(path, body);
+      canvas.drawPath(path.shift(-normal * width * .16), reflection);
     }
 
-    drawTentacle(start, bend);
-    drawTentacle(end, -bend);
+    drawTentacle(start, 1);
+    drawTentacle(end, -1);
+    if (settle > 0 && settle < 1) {
+      final clasp = math.sin(math.pi * settle);
+      canvas.drawCircle(
+        middle,
+        width * (.44 + .48 * settle),
+        Paint()..color = backdrop._glow.withValues(alpha: .84 * clasp),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant _BridgePainter oldDelegate) =>
+      oldDelegate.backdrop != backdrop ||
       oldDelegate.progress != progress ||
       oldDelegate.lane != lane ||
       oldDelegate.first != first ||

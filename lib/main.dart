@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'brush_icon.dart';
+import 'fullscreen_control.dart';
 import 'level_picker.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
@@ -336,6 +337,7 @@ class _GameScreenState extends State<_GameScreen> {
                     ),
                   ],
                 ),
+                const FullscreenControl(),
               ],
             ),
           ),

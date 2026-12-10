@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'fullscreen_control.dart';
 import 'lagoon_button.dart';
 import 'ocean_board.dart';
 
@@ -125,6 +126,7 @@ class StartScreen extends StatelessWidget {
                               label: 'Правила',
                               mark: 'rules',
                             ),
+                            const FullscreenControl(),
                           ],
                         ),
                       ),

@@ -10,6 +10,7 @@ class _JellySprite extends StatelessWidget {
     this.seconds,
     this.reduceMotion = false,
     this.extension = 0,
+    this.tentacleImage,
     this.selected = false,
     this.focused = false,
     this.target = false,
@@ -24,6 +25,7 @@ class _JellySprite extends StatelessWidget {
   final ValueListenable<double>? seconds;
   final bool reduceMotion;
   final double extension;
+  final ui.Image? tentacleImage;
   final bool selected;
   final bool focused;
   final bool target;
@@ -38,22 +40,27 @@ class _JellySprite extends StatelessWidget {
     final position = .5 + (index - (free - 1) / 2) * spacing;
     final mirror = position > .5;
     final baseHeight = (mark ? 43.0 : 37.0) - math.max(0, free - 3) * 1.4;
-    final stretch = index == free ~/ 2 ? extension * 10 : 0.0;
     final width = math.min(
       baseHeight * backdrop._tentacleAspect,
       _domeWidth * spacing * .91,
     );
     final root = mirror ? 1 - backdrop._tentacleRoot : backdrop._tentacleRoot;
+    final image = tentacleImage;
+    final reaches = index == free ~/ 2 && extension > 0 && image != null;
     return Positioned(
       left: _domeLeft + _domeWidth * position - width * root,
       top:
           _domeTop +
           backdrop._domeHeight * (.865 - (position - .5).abs() * .22),
       width: width,
-      height: baseHeight + stretch,
+      height: baseHeight,
       child: Transform.flip(
         flipX: mirror,
-        child: Image(image: backdrop.tentacle, fit: BoxFit.fill),
+        child: reaches
+            ? CustomPaint(
+                painter: _TentacleReachPainter(backdrop, image, extension),
+              )
+            : Image(image: backdrop.tentacle, fit: BoxFit.fill),
       ),
     );
   }
@@ -167,6 +174,73 @@ class _JellySprite extends StatelessWidget {
   }
 }
 
+class _TentacleReachPainter extends CustomPainter {
+  const _TentacleReachPainter(this.backdrop, this.image, this.extension);
+
+  final OceanBackdrop backdrop;
+  final ui.Image image;
+  final double extension;
+
+  static final _identity = Matrix4.identity().storage;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Horizontal centers sampled from the painted curl, from root to tip.
+    final centers = switch (backdrop) {
+      OceanBackdrop.sunnyCove => const [.70, .74, .76, .51, .43, .39],
+      OceanBackdrop.seaGlass => const [.61, .61, .58, .49, .50, .49],
+      OceanBackdrop.coralGarden => const [.68, .72, .42, .35, .79, .80],
+    };
+    const rows = 15;
+    final positions = <Offset>[];
+    final texture = <Offset>[];
+    for (var row = 0; row <= rows; row++) {
+      final fraction = row / rows;
+      final sample = fraction * (centers.length - 1);
+      final next = math.min(sample.floor() + 1, centers.length - 1);
+      final center =
+          centers[sample.floor()] +
+          (centers[next] - centers[sample.floor()]) * (sample % 1);
+      final tail = math.sin(math.pi * .6 * fraction);
+      final wave = math.sin(math.pi * extension - fraction * 2.2);
+      final straightening = (centers.first - center) * extension * .84;
+      final sway = tail * extension * (.17 * wave + .16);
+      final x = size.width * (straightening + sway);
+      final y = size.height * fraction + 10 * extension * fraction * fraction;
+      final sourceY = image.height * fraction;
+      positions.addAll([Offset(x, y), Offset(x + size.width, y)]);
+      texture.addAll([
+        Offset(0, sourceY),
+        Offset(image.width.toDouble(), sourceY),
+      ]);
+    }
+    final mesh = ui.Vertices(
+      ui.VertexMode.triangleStrip,
+      positions,
+      textureCoordinates: texture,
+    );
+    canvas.drawVertices(
+      mesh,
+      BlendMode.srcOver,
+      Paint()
+        ..shader = ui.ImageShader(
+          image,
+          TileMode.clamp,
+          TileMode.clamp,
+          _identity,
+          filterQuality: FilterQuality.low,
+        ),
+    );
+    mesh.dispose();
+  }
+
+  @override
+  bool shouldRepaint(covariant _TentacleReachPainter oldDelegate) =>
+      oldDelegate.backdrop != backdrop ||
+      oldDelegate.image != image ||
+      oldDelegate.extension != extension;
+}
+
 class _PearlToken extends StatelessWidget {
   const _PearlToken(this.number);
 
@@ -245,8 +319,8 @@ class _JellyEffects extends CustomPainter {
           : (t / (3.1 + (index % 3) * .22) + index * .143 + i * .51) % 1;
       final radius = (i == 0 ? 8.6 : 5.6) * (.91 + progress * .19);
       final center = Offset(
-        77 + i * 10.5 + math.sin(progress * math.pi * 1.35 + i) * 8.2,
-        30 - progress * 47.5,
+        37 + i * 10 + math.sin(progress * math.pi * 1.35 + i) * 8.2,
+        15 - progress * 42,
       );
       final opacity = reduceMotion
           ? .65
@@ -269,7 +343,7 @@ class _JellyEffects extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-              color.withValues(alpha: math.min(1, opacity * 1.08)),
+            color.withValues(alpha: math.min(1, opacity * 1.08)),
             color.withValues(alpha: 0),
           ],
         ).createShader(aura),
