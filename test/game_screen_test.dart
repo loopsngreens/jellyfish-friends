@@ -2,7 +2,15 @@ import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart'
-    show AssetImage, CustomPaint, Image, Transform;
+    show
+        AnimatedBuilder,
+        Animation,
+        AssetImage,
+        ClipPath,
+        CustomPaint,
+        Image,
+        Transform,
+        ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfish_friends/ceramic_stamp.dart';
 import 'package:jellyfish_friends/levels.dart';
@@ -662,6 +670,163 @@ void main() {
     expect(tester.widget<OceanBoard>(board).game, same(game));
     expect(tester.takeException(), isNull);
   }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
+  testWidgets('улыбка появляется на стыке, ход и отмена доступны сразу', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await chooseField(tester, 'Уровень 1');
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures();
+    await tester.pump();
+
+    Finder face(JellyEmotion emotion) => find.descendant(
+      of: jelly(1),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image ==
+                AssetImage('assets/faces/puppet-${emotion.name}.webp'),
+      ),
+    );
+    Future<void> connect() async {
+      await tester.tap(jelly(1));
+      await tester.pump();
+      await tester.tap(jelly(2));
+      await tester.pump();
+    }
+
+    await connect();
+    final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+    expect(game.emotions.first, JellyEmotion.joyful);
+    expect(game.canUndo, isTrue);
+    await tester.pump(const Duration(milliseconds: 550));
+    expect(face(JellyEmotion.sad), findsOneWidget);
+    expect(face(JellyEmotion.joyful), findsNothing);
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(face(JellyEmotion.joyful), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Отменить ход'));
+    await tester.pump();
+    await connect();
+    await tester.tap(find.byTooltip('Отменить ход'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 740));
+    expect(face(JellyEmotion.sad), findsOneWidget);
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pump();
+    await connect();
+    expect(face(JellyEmotion.joyful), findsOneWidget);
+  }, variant: desktop);
+
+  testWidgets(
+    'медузы моргают вразнобой и остаются статичными при уменьшении движения',
+    (tester) async {
+      await startApp(tester);
+      await chooseField(tester, 'Уровень 1');
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+      await tester.pump();
+
+      Finder eyes(int number) => find.descendant(
+        of: jelly(number),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ClipPath &&
+              widget.clipper.runtimeType.toString() == '_EyeClip',
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 990));
+      expect(eyes(2), findsNWidgets(3));
+      expect(eyes(1), findsNothing);
+      await tester.pump(const Duration(milliseconds: 2090));
+      expect(eyes(1), findsNWidgets(3));
+      expect(eyes(2), findsNothing);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pump();
+      expect(eyes(1), findsNothing);
+      expect(eyes(2), findsNothing);
+    },
+    variant: desktop,
+  );
+
+  testWidgets(
+    'снятая линия втягивается с текущего кадра, отмена доступна сразу',
+    (tester) async {
+      await startApp(tester);
+      await chooseField(tester, 'Уровень 3');
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+
+      const pair = (from: 1, to: 4);
+      final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+      final hitbox = find.bySemanticsLabel(
+        'Связь между медузами 2 и 5. Убрать одно соединение',
+      );
+      Future<void> connect() async {
+        await tester.tap(jelly(2));
+        await tester.pump();
+        await tester.tap(jelly(5));
+        await tester.pump();
+      }
+
+      Finder line(BridgeStrand strand) => find.byKey(ValueKey(strand));
+      double progress(BridgeStrand strand) {
+        final builder = tester.widget<AnimatedBuilder>(
+          find.descendant(
+            of: line(strand),
+            matching: find.byType(AnimatedBuilder),
+          ),
+        );
+        return (builder.animation as Animation<double>).value;
+      }
+
+      await connect();
+      await tester.pump(const Duration(milliseconds: 710));
+      await connect();
+      await tester.pump(const Duration(milliseconds: 400));
+      final (first, second) = (
+        game.strandsFor(pair).first,
+        game.strandsFor(pair).last,
+      );
+      final halfway = progress(second);
+      expect(halfway, inExclusiveRange(0, 1));
+      await tester.tap(hitbox);
+      await tester.pump();
+      expect(game.strandsFor(pair), [first]);
+      expect(progress(first), 1);
+      expect(progress(second), closeTo(halfway, .01));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(progress(second), lessThan(halfway));
+
+      await tester.tap(find.byTooltip('Отменить ход'));
+      await tester.pump();
+      expect(game.strandsFor(pair), [first, second]);
+      expect(progress(second), 1);
+
+      await tester.tap(hitbox);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 510));
+      await tester.pump();
+      expect(line(second), findsNothing);
+      await tester.tap(hitbox);
+      await tester.pump();
+      expect(hitbox, findsNothing);
+      expect(game.strandsFor(pair), isEmpty);
+      expect(line(first), findsOneWidget);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pump();
+      expect(line(first), findsNothing);
+    },
+    variant: desktop,
+  );
 
   testWidgets(
     'свечение и пузырьки различают выбранную медузу и доступных соседок',

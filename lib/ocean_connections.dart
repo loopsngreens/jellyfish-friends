@@ -1,6 +1,8 @@
 part of 'ocean_board.dart';
 
-class _BridgeTransition extends StatelessWidget {
+const _contactProgress = .81;
+
+class _BridgeTransition extends StatefulWidget {
   const _BridgeTransition({
     super.key,
     required this.backdrop,
@@ -10,8 +12,11 @@ class _BridgeTransition extends StatelessWidget {
     required this.strand,
     required this.lane,
     required this.play,
-    required this.duration,
+    required this.animate,
     required this.texture,
+    required this.onContact,
+    this.retraction,
+    this.onRetracted,
   });
 
   final OceanBackdrop backdrop;
@@ -21,30 +26,90 @@ class _BridgeTransition extends StatelessWidget {
   final BridgeStrand strand;
   final int lane;
   final bool play;
-  final Duration duration;
+  final bool animate;
   final _TentacleTexture? texture;
+  final VoidCallback onContact;
+  final ({int first, int second})? retraction;
+  final VoidCallback? onRetracted;
+
+  @override
+  State<_BridgeTransition> createState() => _BridgeTransitionState();
+}
+
+class _BridgeTransitionState extends State<_BridgeTransition>
+    with SingleTickerProviderStateMixin {
+  bool _waitingForContact = false;
+  late final _progress =
+      AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 710),
+          reverseDuration: const Duration(milliseconds: 500),
+        )
+        ..addListener(_notifyContact)
+        ..addStatusListener((status) {
+          final onRetracted = widget.onRetracted;
+          if (status == AnimationStatus.dismissed && onRetracted != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => onRetracted());
+          }
+        });
+
+  void _notifyContact() {
+    if (!_waitingForContact || _progress.value < _contactProgress) return;
+    _waitingForContact = false;
+    widget.onContact();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.play && widget.animate && widget.retraction == null) {
+      _waitingForContact = true;
+      _progress.forward();
+    } else {
+      _progress.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _BridgeTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.animate ||
+        (oldWidget.retraction != null && widget.retraction == null)) {
+      _waitingForContact = false;
+      _progress.value = 1;
+    } else if (oldWidget.retraction == null && widget.retraction != null) {
+      _waitingForContact = false;
+      _progress.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
-      tween: Tween(end: lane.toDouble()),
-      duration: duration == Duration.zero
-          ? Duration.zero
-          : const Duration(milliseconds: 160),
+      tween: Tween(end: widget.lane.toDouble()),
+      duration: widget.animate
+          ? const Duration(milliseconds: 160)
+          : Duration.zero,
       curve: Curves.easeOut,
-      builder: (context, offset, child) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: play && duration != Duration.zero ? 0 : 1, end: 1),
-        duration: duration,
-        builder: (context, progress, child) => CustomPaint(
+      builder: (context, offset, child) => AnimatedBuilder(
+        animation: _progress,
+        builder: (context, child) => CustomPaint(
           painter: _BridgePainter(
-            backdrop: backdrop,
-            grid: grid,
-            first: first,
-            second: second,
-            strand: strand,
-            lane: offset,
-            progress: duration == Duration.zero ? 1 : progress,
-            texture: texture,
+            backdrop: widget.backdrop,
+            grid: widget.grid,
+            first: widget.first,
+            second: widget.second,
+            strand: widget.strand,
+            lane: widget.animate ? offset : widget.lane.toDouble(),
+            progress: _progress.value,
+            texture: widget.texture,
+            retraction: widget.retraction,
           ),
         ),
       ),
@@ -67,6 +132,7 @@ class _BridgePainter extends CustomPainter {
     required this.lane,
     required this.progress,
     required this.texture,
+    this.retraction,
   });
 
   final OceanBackdrop backdrop;
@@ -77,6 +143,7 @@ class _BridgePainter extends CustomPainter {
   final double lane;
   final double progress;
   final _TentacleTexture? texture;
+  final ({int first, int second})? retraction;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -110,11 +177,24 @@ class _BridgePainter extends CustomPainter {
           (1 - lane.abs().clamp(0.0, 1.0) * .51) *
           (gap / (width * 3.8)).clamp(.58, 1.0),
     );
-    draw.arm(firstCenter, axis, strand.firstFree, progress, leading: true);
-    draw.arm(secondCenter, -axis, strand.secondFree, progress, leading: false);
+    draw.arm(
+      firstCenter,
+      axis,
+      retraction?.first ?? strand.firstFree,
+      progress,
+      leading: true,
+    );
+    draw.arm(
+      secondCenter,
+      -axis,
+      retraction?.second ?? strand.secondFree,
+      progress,
+      leading: false,
+    );
 
     final gleam =
-        _smoothStep(.73, .84, progress) * (1 - _smoothStep(.85, .99, progress));
+        _smoothStep(_contactProgress - .02, .84, progress) *
+        (1 - _smoothStep(.85, .99, progress));
     if (gleam > 0) {
       final radius = width * (.58 + .50 * settle);
       final light = Rect.fromCircle(center: joint, radius: radius);
@@ -141,6 +221,7 @@ class _BridgePainter extends CustomPainter {
       oldDelegate.strand != strand ||
       oldDelegate.lane != lane ||
       oldDelegate.progress != progress ||
+      oldDelegate.retraction != retraction ||
       oldDelegate.texture != texture;
 }
 
@@ -178,16 +259,12 @@ class _LinkDrawing {
     double progress, {
     required bool leading,
   }) {
-    final index = axis.dx > 0
-        ? free - 1
-        : axis.dx < 0 || axis.dy < 0
-        ? 0
-        : free ~/ 2;
+    final index = _FreeTentacleSlot.toward(free, axis);
     final slot = _FreeTentacleSlot(backdrop, free, index);
     final scale = unit / 100;
     final origin = center + (slot.root - const Offset(50, 50)) * scale;
     final turn = _smoothStep(leading ? 0 : .14, leading ? .24 : .42, progress);
-    final reach = _smoothStep(leading ? .04 : .20, .81, progress);
+    final reach = _smoothStep(leading ? .04 : .20, _contactProgress, progress);
     final side = leading ? 1.0 : -1.0;
     // Once extended, both lanes follow the same route with separate offsets.
     // The real free slot only determines where this particular pull begins.

@@ -40,6 +40,12 @@ class _TentacleTexture {
 }
 
 class _FreeTentacleSlot {
+  static int toward(int free, Offset axis) => axis.dx > 0
+      ? free - 1
+      : axis.dx < 0 || axis.dy < 0
+      ? 0
+      : free ~/ 2;
+
   factory _FreeTentacleSlot(
     OceanBackdrop backdrop,
     int free,
@@ -81,6 +87,7 @@ class _JellySprite extends StatelessWidget {
     this.seconds,
     this.reduceMotion = false,
     this.extension = 0,
+    this.retractingSlot,
     this.tentacleTexture,
     this.selected = false,
     this.focused = false,
@@ -96,6 +103,7 @@ class _JellySprite extends StatelessWidget {
   final ValueListenable<double>? seconds;
   final bool reduceMotion;
   final double extension;
+  final int? retractingSlot;
   final _TentacleTexture? tentacleTexture;
   final bool selected;
   final bool focused;
@@ -130,16 +138,33 @@ class _JellySprite extends StatelessWidget {
   }
 
   Widget _body() {
+    final facePosition = backdrop == OceanBackdrop.coralGarden ? .32 : .40;
     final body = Stack(
       clipBehavior: Clip.none,
       children: [
-        for (var i = 0; i < free; i++) _freeTentacle(i),
+        for (var i = 0; i < free; i++)
+          if (i != retractingSlot) _freeTentacle(i),
         Positioned(
           top: _domeTop,
           left: _domeLeft,
           width: _domeWidth,
           height: backdrop._domeHeight,
           child: Image(image: backdrop.dome, fit: BoxFit.fill),
+        ),
+        Positioned(
+          top: _domeTop + backdrop._domeHeight * facePosition,
+          left:
+              _domeLeft +
+              _domeWidth * backdrop._faceX -
+              _JellyFace.size.width / 2,
+          width: _JellyFace.size.width,
+          height: _JellyFace.size.height,
+          child: _JellyFace(
+            style: backdrop._faceStyle,
+            emotion: emotion,
+            index: index,
+            clock: reduceMotion ? null : seconds,
+          ),
         ),
       ],
     );
@@ -163,8 +188,6 @@ class _JellySprite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const faceWidth = 64.0;
-    final facePosition = backdrop == OceanBackdrop.coralGarden ? .32 : .40;
     return ExcludeSemantics(
       child: FittedBox(
         child: RepaintBoundary(
@@ -194,20 +217,6 @@ class _JellySprite extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   _body(),
-                  Positioned(
-                    top: _domeTop + backdrop._domeHeight * facePosition,
-                    left:
-                        _domeLeft +
-                        _domeWidth * backdrop._faceX -
-                        faceWidth / 2,
-                    width: faceWidth,
-                    height: 37,
-                    child: Image(
-                      image: backdrop._faceStyle.image(emotion),
-                      fit: BoxFit.contain,
-                      excludeFromSemantics: true,
-                    ),
-                  ),
                   if (!mark)
                     Positioned(
                       top: 7,
@@ -236,6 +245,148 @@ class _JellySprite extends StatelessWidget {
       ),
     );
   }
+}
+
+class _JellyFace extends StatelessWidget {
+  const _JellyFace({
+    required this.style,
+    required this.emotion,
+    required this.index,
+    this.clock,
+  });
+
+  static const size = Size(64, 37);
+  final _JellyFaceStyle style;
+  final JellyEmotion emotion;
+  final int index;
+  final ValueListenable<double>? clock;
+
+  // Eye bounds in the original face sprites. Only those regions compress.
+  (double, Rect, Rect)? get _eyeBounds => switch ((style, emotion)) {
+    (_JellyFaceStyle.puppet, JellyEmotion.calm) => (
+      123,
+      const Rect.fromLTRB(4, 34, 77, 98),
+      const Rect.fromLTRB(115, 34, 187, 98),
+    ),
+    (_JellyFaceStyle.puppet, JellyEmotion.sad) => (
+      126,
+      const Rect.fromLTRB(5, 40, 74, 106),
+      const Rect.fromLTRB(117, 41, 183, 106),
+    ),
+    (_JellyFaceStyle.puppet, JellyEmotion.confused) => (
+      133,
+      const Rect.fromLTRB(1, 52, 82, 110),
+      const Rect.fromLTRB(119, 34, 187, 105),
+    ),
+    (_JellyFaceStyle.glass, JellyEmotion.calm) => (
+      100,
+      const Rect.fromLTRB(6, 24, 83, 72),
+      const Rect.fromLTRB(109, 24, 187, 73),
+    ),
+    (_JellyFaceStyle.glass, JellyEmotion.sad) => (
+      115,
+      const Rect.fromLTRB(9, 36, 83, 91),
+      const Rect.fromLTRB(111, 36, 183, 86),
+    ),
+    (_JellyFaceStyle.glass, JellyEmotion.confused) => (
+      113,
+      const Rect.fromLTRB(9, 28, 84, 85),
+      const Rect.fromLTRB(108, 40, 189, 85),
+    ),
+    (_JellyFaceStyle.paper, JellyEmotion.calm) => (
+      107,
+      const Rect.fromLTRB(8, 26, 74, 70),
+      const Rect.fromLTRB(109, 26, 175, 69),
+    ),
+    (_JellyFaceStyle.paper, JellyEmotion.sad) => (
+      117,
+      const Rect.fromLTRB(5, 35, 70, 81),
+      const Rect.fromLTRB(112, 35, 179, 78),
+    ),
+    (_JellyFaceStyle.paper, JellyEmotion.confused) => (
+      131,
+      const Rect.fromLTRB(15, 33, 75, 83),
+      const Rect.fromLTRB(110, 48, 174, 84),
+    ),
+    (_JellyFaceStyle.paper, JellyEmotion.joyful) => (
+      132,
+      const Rect.fromLTRB(16, 37, 73, 82),
+      const Rect.fromLTRB(109, 31, 174, 69),
+    ),
+    // These sprites already have closed eyes.
+    (_, JellyEmotion.joyful) => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final art = Image(
+      image: style.image(emotion),
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+    );
+    final seconds = clock;
+    final bounds = _eyeBounds;
+    if (seconds == null || bounds == null) return art;
+
+    final (height, left, right) = bounds;
+    const width = 190.0;
+    final scale = math.min(size.width / width, size.height / height);
+    final origin = Offset(
+      (size.width - width * scale) / 2,
+      (size.height - height * scale) / 2,
+    );
+    final eyes = [
+      for (final eye in [left, right])
+        Rect.fromPoints(
+          origin + eye.topLeft * scale,
+          origin + eye.bottomRight * scale,
+        ),
+    ];
+    return AnimatedBuilder(
+      animation: seconds,
+      child: art,
+      builder: (context, child) {
+        const blinkDuration = .18;
+        final interval = 7.6 + (index % 7) * .73;
+        final phase = (seconds.value + index * 2.83 + 4.6) % interval;
+        if (phase >= blinkDuration) return child!;
+        final openness = 1 - .88 * math.sin(math.pi * phase / blinkDuration);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ClipPath(clipper: _EyeClip(eyes, outside: true), child: child),
+            for (final eye in eyes)
+              Transform.scale(
+                scaleY: openness,
+                alignment: Alignment(0, 2 * eye.center.dy / size.height - 1),
+                child: ClipPath(clipper: _EyeClip([eye]), child: child),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _EyeClip extends CustomClipper<Path> {
+  const _EyeClip(this.eyes, {this.outside = false});
+
+  final List<Rect> eyes;
+  final bool outside;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()..fillType = PathFillType.evenOdd;
+    if (outside) path.addRect(Offset.zero & size);
+    for (final eye in eyes) {
+      path.addRect(eye);
+    }
+    return path;
+  }
+
+  @override
+  bool shouldReclip(_EyeClip oldClipper) =>
+      outside != oldClipper.outside || eyes != oldClipper.eyes;
 }
 
 class _TentacleReachPainter extends CustomPainter {

@@ -123,6 +123,9 @@ class _OceanBoardState extends State<OceanBoard>
   _TentacleTexture? _tentacleTexture;
   BridgeStrand? _observedConnection;
   BridgeStrand? _newConnection;
+  ({BridgeStrand strand, int lane, Map<Bridge, int> position})? _retraction;
+  final _pendingSmiles = <int, ({BridgeStrand strand, JellyEmotion before})>{};
+  late List<JellyEmotion> _emotions;
 
   late final _tentacleListener = ImageStreamListener((info, synchronous) {
     _disposeTexture();
@@ -135,6 +138,7 @@ class _OceanBoardState extends State<OceanBoard>
   void initState() {
     super.initState();
     _observedConnection = widget.game.lastConnection;
+    _emotions = widget.game.emotions;
   }
 
   @override
@@ -144,6 +148,10 @@ class _OceanBoardState extends State<OceanBoard>
     _reduceMotion =
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.reduceMotionOf(context);
+    if (_reduceMotion) {
+      _retraction = null;
+      _pendingSmiles.clear();
+    }
     if (_reduceMotion || !TickerMode.valuesOf(context).enabled) {
       if (_ticker.isActive) _ticker.stop();
       _seconds.value = 0;
@@ -156,13 +164,64 @@ class _OceanBoardState extends State<OceanBoard>
   void didUpdateWidget(covariant OceanBoard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.backdrop != widget.backdrop) _prepareSprites();
-    final connection = widget.game.lastConnection;
+    final game = widget.game;
+    final connection = game.lastConnection;
+    final emotions = game.emotions;
     if (!identical(oldWidget.game, widget.game)) {
       _newConnection = null;
-    } else if (!identical(_observedConnection, connection)) {
-      _newConnection = connection;
+      _pendingSmiles.clear();
+    } else {
+      _pendingSmiles.removeWhere((index, pending) {
+        final strand = pending.strand;
+        return emotions[index] != JellyEmotion.joyful ||
+            !game
+                .strandsFor(bridgeBetween(strand.first, strand.second))
+                .contains(strand);
+      });
+      if (!identical(_observedConnection, connection)) {
+        _newConnection = connection;
+        if (!_reduceMotion && connection != null) {
+          for (final index in [connection.first, connection.second]) {
+            if (emotions[index] == JellyEmotion.joyful &&
+                _emotions[index] != JellyEmotion.joyful) {
+              _pendingSmiles[index] = (
+                strand: connection,
+                before: _emotions[index],
+              );
+            }
+          }
+        }
+      }
+    }
+    if (!identical(_retraction?.position, game.bridges)) {
+      _retraction = null;
     }
     _observedConnection = connection;
+    _emotions = emotions;
+  }
+
+  void _showSmiles(BridgeStrand strand) {
+    if (!_pendingSmiles.values.any((pending) => pending.strand == strand))
+      return;
+    setState(() {
+      _pendingSmiles.removeWhere((_, pending) => pending.strand == strand);
+    });
+  }
+
+  void _removeBridge(Bridge bridge) {
+    final game = widget.game;
+    final strands = game.strandsFor(bridge);
+    widget.onBridge(bridge);
+    if (_reduceMotion || game.strandsFor(bridge).length != strands.length - 1) {
+      return;
+    }
+    setState(() {
+      _retraction = (
+        strand: strands.last,
+        lane: strands.length == 2 ? 1 : 0,
+        position: game.bridges,
+      );
+    });
   }
 
   void _prepareSprites() {
@@ -204,10 +263,8 @@ class _OceanBoardState extends State<OceanBoard>
     final reachDuration = _reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 350);
-    final linkDuration = _reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 710);
-    final emotions = game.emotions;
+    final retraction = _retraction;
+    final emotions = _emotions;
     final board = ClipRRect(
       borderRadius: BorderRadius.circular(_boardCornerRadius),
       child: DecoratedBox(
@@ -220,6 +277,57 @@ class _OceanBoardState extends State<OceanBoard>
           builder: (context, constraints) {
             final fish = game.puzzle.jellyfish;
             final grid = _Grid(constraints.biggest, fish, stretch: !framed);
+            Widget drawStrand(
+              BridgeStrand strand,
+              int lane, {
+              bool retracting = false,
+            }) {
+              return _BridgeTransition(
+                key: ValueKey(strand),
+                backdrop: backdrop,
+                grid: grid,
+                first: fish[strand.first],
+                second: fish[strand.second],
+                strand: strand,
+                lane: lane,
+                play: identical(strand, _newConnection),
+                animate: !_reduceMotion,
+                texture: _tentacleTexture,
+                onContact: () => _showSmiles(strand),
+                retraction: retracting
+                    ? (
+                        first: game.freeTentacles(strand.first),
+                        second: game.freeTentacles(strand.second),
+                      )
+                    : null,
+                onRetracted: retracting
+                    ? () {
+                        if (mounted && _retraction == retraction) {
+                          setState(() => _retraction = null);
+                        }
+                      }
+                    : null,
+              );
+            }
+
+            int? retractingSlot(int index) {
+              if (retraction == null) return null;
+              final strand = retraction.strand;
+              final other = index == strand.first
+                  ? strand.second
+                  : index == strand.second
+                  ? strand.first
+                  : null;
+              if (other == null) return null;
+              return _FreeTentacleSlot.toward(
+                game.freeTentacles(index),
+                Offset(
+                  (fish[other].column - fish[index].column).toDouble(),
+                  (fish[other].row - fish[index].row).toDouble(),
+                ),
+              );
+            }
+
             return Stack(
               clipBehavior: Clip.none,
               fit: StackFit.expand,
@@ -241,20 +349,18 @@ class _OceanBoardState extends State<OceanBoard>
                           for (final bridge in game.bridges.keys)
                             for (final (lane, strand)
                                 in game.strandsFor(bridge).indexed)
-                              _BridgeTransition(
-                                key: ValueKey(strand),
-                                backdrop: backdrop,
-                                grid: grid,
-                                first: fish[strand.first],
-                                second: fish[strand.second],
-                                strand: strand,
-                                lane: game.bridges[bridge] == 1
+                              drawStrand(
+                                strand,
+                                game.bridges[bridge] == 1
                                     ? 0
                                     : (lane == 0 ? -1 : 1),
-                                play: identical(strand, _newConnection),
-                                duration: linkDuration,
-                                texture: _tentacleTexture,
                               ),
+                          if (retraction != null)
+                            drawStrand(
+                              retraction.strand,
+                              retraction.lane,
+                              retracting: true,
+                            ),
                         ],
                       ),
                     ),
@@ -292,10 +398,13 @@ class _OceanBoardState extends State<OceanBoard>
                                   backdrop: backdrop,
                                   number: jelly.tentacles,
                                   free: game.freeTentacles(index),
+                                  retractingSlot: retractingSlot(index),
                                   index: index,
                                   seconds: _seconds,
                                   reduceMotion: _reduceMotion,
-                                  emotion: emotions[index],
+                                  emotion:
+                                      _pendingSmiles[index]?.before ??
+                                      emotions[index],
                                   extension: extension,
                                   tentacleTexture: _tentacleTexture,
                                   selected: selected == index,
@@ -316,7 +425,7 @@ class _OceanBoardState extends State<OceanBoard>
                     child: _BoardButton(
                       label:
                           'Связь между медузами ${bridge.from + 1} и ${bridge.to + 1}. Убрать одно соединение',
-                      onTap: () => widget.onBridge(bridge),
+                      onTap: () => _removeBridge(bridge),
                       builder: (context, focused) => DecoratedBox(
                         decoration: BoxDecoration(
                           color: focused ? const Color(0x334c9584) : null,
