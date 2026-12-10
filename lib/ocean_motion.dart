@@ -218,19 +218,23 @@ class _JellyEffects extends CustomPainter {
     final color = backdrop._glow;
     if (isGlow) {
       final breath = .5 + .5 * math.sin(t * 2 * math.pi / 4.6);
-      final opacity = 2 * (.31 + .12 * breath);
+      final bounds = Rect.fromCenter(
+        center: const Offset(50, 42),
+        width: 192,
+        height: 166,
+      );
       canvas.drawOval(
-        const Rect.fromLTWH(-18, -17, 136, 117),
+        bounds,
         Paint()
           ..shader = RadialGradient(
-            radius: .49 + .025 * breath,
+            radius: .52 + .025 * breath,
             colors: [
-              color.withValues(alpha: opacity),
-              color.withValues(alpha: opacity * .76),
+              color.withValues(alpha: .95 + .05 * breath),
+              color.withValues(alpha: .57 + .14 * breath),
               color.withValues(alpha: 0),
             ],
-            stops: const [0, .63, 1],
-          ).createShader(const Rect.fromLTWH(-18, -17, 136, 117)),
+            stops: const [0, .48, 1],
+          ).createShader(bounds),
       );
       return;
     }
@@ -258,14 +262,14 @@ class _JellyEffects extends CustomPainter {
     Color color,
     double opacity,
   ) {
-    final aura = Rect.fromCircle(center: center, radius: radius * 1.65);
+    final aura = Rect.fromCircle(center: center, radius: radius * 1.82);
     canvas.drawCircle(
       center,
       aura.width / 2,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            color.withValues(alpha: opacity * .54),
+              color.withValues(alpha: math.min(1, opacity * 1.08)),
             color.withValues(alpha: 0),
           ],
         ).createShader(aura),
