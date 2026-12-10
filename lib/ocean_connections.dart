@@ -17,6 +17,7 @@ class _BridgeTransition extends StatefulWidget {
     required this.animate,
     required this.texture,
     required this.onContact,
+    this.formationSlots,
     this.retraction,
     this.onRetracted,
   });
@@ -31,6 +32,7 @@ class _BridgeTransition extends StatefulWidget {
   final bool animate;
   final _TentacleTexture? texture;
   final VoidCallback onContact;
+  final ({int first, int second})? formationSlots;
   final ({int first, int second})? retraction;
   final VoidCallback? onRetracted;
 
@@ -41,6 +43,7 @@ class _BridgeTransition extends StatefulWidget {
 class _BridgeTransitionState extends State<_BridgeTransition>
     with SingleTickerProviderStateMixin {
   bool _waitingForContact = false;
+  ({int first, int second})? _formationSlots;
   late final _progress =
       AnimationController(
           vsync: this,
@@ -62,6 +65,7 @@ class _BridgeTransitionState extends State<_BridgeTransition>
   }
 
   void _startFormation() {
+    _formationSlots = widget.formationSlots;
     _waitingForContact = true;
     _progress.forward();
     if (_progress.value >= _contactProgress) {
@@ -126,7 +130,7 @@ class _BridgeTransitionState extends State<_BridgeTransition>
             lane: widget.animate ? offset : widget.lane.toDouble(),
             progress: _progress.value,
             texture: widget.texture,
-            retraction: widget.retraction,
+            slots: widget.retraction ?? _formationSlots,
           ),
         ),
       ),
@@ -149,7 +153,7 @@ class _BridgePainter extends CustomPainter {
     required this.lane,
     required this.progress,
     required this.texture,
-    this.retraction,
+    this.slots,
   });
 
   final OceanBackdrop backdrop;
@@ -160,7 +164,7 @@ class _BridgePainter extends CustomPainter {
   final double lane;
   final double progress;
   final _TentacleTexture? texture;
-  final ({int first, int second})? retraction;
+  final ({int first, int second})? slots;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -180,7 +184,7 @@ class _BridgePainter extends CustomPainter {
       texture,
       firstCenter,
       draw.axis,
-      retraction?.first ?? strand.firstFree,
+      slots?.first ?? strand.firstFree,
       progress,
       leading: true,
     );
@@ -189,7 +193,7 @@ class _BridgePainter extends CustomPainter {
       texture,
       secondCenter,
       -draw.axis,
-      retraction?.second ?? strand.secondFree,
+      slots?.second ?? strand.secondFree,
       progress,
       leading: false,
     );
@@ -223,7 +227,7 @@ class _BridgePainter extends CustomPainter {
       oldDelegate.strand != strand ||
       oldDelegate.lane != lane ||
       oldDelegate.progress != progress ||
-      oldDelegate.retraction != retraction ||
+      oldDelegate.slots != slots ||
       oldDelegate.texture != texture;
 }
 

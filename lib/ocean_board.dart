@@ -411,6 +411,14 @@ class _OceanBoardState extends State<OceanBoard>
                 animate: !_reduceMotion,
                 texture: _tentacleTexture,
                 onContact: () => _onContact(strand),
+                formationSlots:
+                    identical(strand, _arrivingStrand) &&
+                        game.lastBridgeChange?.fromUndo == true
+                    ? (
+                        first: game.freeTentacles(strand.first) + 1,
+                        second: game.freeTentacles(strand.second) + 1,
+                      )
+                    : null,
                 retraction: retracting
                     ? (
                         first: game.freeTentacles(strand.first),
