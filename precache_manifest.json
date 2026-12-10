@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.bin.9495a632.json",
-      "hash": "9495a632",
-      "size": 6686,
+      "url": "assets/AssetManifest.2cb02d17.bin",
+      "hash": "2cb02d17",
+      "size": 5102,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.d2df0324.bin",
-      "hash": "d2df0324",
-      "size": 5012,
+      "url": "assets/AssetManifest.bin.ad93d5c5.json",
+      "hash": "ad93d5c5",
+      "size": 6806,
       "urlHashed": true
     },
     {
@@ -41,6 +41,12 @@
       "url": "assets/assets/backgrounds/sunny-cove.55475c33.webp",
       "hash": "55475c33",
       "size": 33014,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/abalone-rules.a4b919f4.png",
+      "hash": "a4b919f4",
+      "size": 39147,
       "urlHashed": true
     },
     {
@@ -465,7 +471,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "12c7d7e2",
+      "hash": "e964c8f1",
       "size": 15572,
       "urlHashed": false
     },
@@ -476,15 +482,15 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.93a75966.wasm",
-      "hash": "93a75966",
-      "size": 1934238,
+      "url": "main.dart.2b79b816.js",
+      "hash": "2b79b816",
+      "size": 2561565,
       "urlHashed": true
     },
     {
-      "url": "main.dart.ca003184.js",
-      "hash": "ca003184",
-      "size": 2559597,
+      "url": "main.dart.c5c9cba4.wasm",
+      "hash": "c5c9cba4",
+      "size": 1935813,
       "urlHashed": true
     },
     {
