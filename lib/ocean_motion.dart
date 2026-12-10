@@ -85,6 +85,7 @@ class _JellySprite extends StatelessWidget {
     required this.emotion,
     this.index = 0,
     this.seconds,
+    this.blink,
     this.reduceMotion = false,
     this.extension = 0,
     this.retractingSlot,
@@ -101,6 +102,7 @@ class _JellySprite extends StatelessWidget {
   final JellyEmotion emotion;
   final int index;
   final ValueListenable<double>? seconds;
+  final ValueListenable<_Blink?>? blink;
   final bool reduceMotion;
   final double extension;
   final int? retractingSlot;
@@ -163,7 +165,7 @@ class _JellySprite extends StatelessWidget {
             style: backdrop._faceStyle,
             emotion: emotion,
             index: index,
-            clock: reduceMotion ? null : seconds,
+            blink: reduceMotion ? null : blink,
           ),
         ),
       ],
@@ -252,14 +254,14 @@ class _JellyFace extends StatelessWidget {
     required this.style,
     required this.emotion,
     required this.index,
-    this.clock,
+    this.blink,
   });
 
   static const size = Size(64, 37);
   final _JellyFaceStyle style;
   final JellyEmotion emotion;
   final int index;
-  final ValueListenable<double>? clock;
+  final ValueListenable<_Blink?>? blink;
 
   // Eye bounds in the original face sprites. Only those regions compress.
   (double, Rect, Rect)? get _eyeBounds => switch ((style, emotion)) {
@@ -324,9 +326,9 @@ class _JellyFace extends StatelessWidget {
       fit: BoxFit.contain,
       excludeFromSemantics: true,
     );
-    final seconds = clock;
+    final animation = blink;
     final bounds = _eyeBounds;
-    if (seconds == null || bounds == null) return art;
+    if (animation == null || bounds == null) return art;
 
     final (height, left, right) = bounds;
     const width = 190.0;
@@ -342,22 +344,18 @@ class _JellyFace extends StatelessWidget {
           origin + eye.bottomRight * scale,
         ),
     ];
-    return AnimatedBuilder(
-      animation: seconds,
+    return ValueListenableBuilder<_Blink?>(
+      valueListenable: animation,
       child: art,
-      builder: (context, child) {
-        const blinkDuration = .18;
-        final interval = 1.9 + (index % 7) * .1825;
-        final phase = (seconds.value + index * .7075 + 1.15) % interval;
-        if (phase >= blinkDuration) return child!;
-        final openness = 1 - .88 * math.sin(math.pi * phase / blinkDuration);
+      builder: (context, frame, child) {
+        if (frame == null || frame.index != index) return child!;
         return Stack(
           fit: StackFit.expand,
           children: [
             ClipPath(clipper: _EyeClip(eyes, outside: true), child: child),
             for (final eye in eyes)
               Transform.scale(
-                scaleY: openness,
+                scaleY: frame.openness,
                 alignment: Alignment(0, 2 * eye.center.dy / size.height - 1),
                 child: ClipPath(clipper: _EyeClip([eye]), child: child),
               ),

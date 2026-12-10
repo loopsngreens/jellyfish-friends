@@ -721,42 +721,56 @@ void main() {
     expect(face(JellyEmotion.joyful), findsOneWidget);
   }, variant: desktop);
 
-  testWidgets(
-    'медузы моргают вразнобой и остаются статичными при уменьшении движения',
-    (tester) async {
-      await startApp(tester);
-      await chooseField(tester, 'Уровень 1');
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures();
-      await tester.pump();
-      await tester.pump();
+  testWidgets('на всём поле между морганиями проходит не меньше пяти секунд', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await chooseField(tester, 'Уровень 1');
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures();
+    await tester.pump();
+    await tester.pump();
 
-      Finder eyes(int number) => find.descendant(
-        of: jelly(number),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is ClipPath &&
-              widget.clipper.runtimeType.toString() == '_EyeClip',
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 315));
-      expect(eyes(2), findsNWidgets(3));
-      expect(eyes(1), findsNothing);
-      await tester.pump(const Duration(milliseconds: 525));
-      expect(eyes(1), findsNWidgets(3));
-      expect(eyes(2), findsNothing);
-      await tester.pump(const Duration(milliseconds: 1558));
-      expect(eyes(2), findsNWidgets(3));
-      expect(eyes(1), findsNothing);
+    Finder eyes(int number) => find.descendant(
+      of: jelly(number),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is ClipPath &&
+            widget.clipper.runtimeType.toString() == '_EyeClip',
+      ),
+    );
+    final count = tester
+        .widget<OceanBoard>(find.byType(OceanBoard))
+        .game
+        .puzzle
+        .jellyfish
+        .length;
+    List<int> blinking() => [
+      for (var number = 1; number <= count; number++)
+        if (eyes(number).evaluate().isNotEmpty) number,
+    ];
 
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      await tester.pump();
-      expect(eyes(1), findsNothing);
-      expect(eyes(2), findsNothing);
-    },
-    variant: desktop,
-  );
+    await tester.pump(const Duration(milliseconds: 4999));
+    expect(blinking(), isEmpty);
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump(const Duration(milliseconds: 90));
+    final first = blinking().single;
+    expect(eyes(first), findsNWidgets(3));
+    await tester.pump(const Duration(milliseconds: 91));
+    expect(blinking(), isEmpty);
+    await tester.pump(const Duration(milliseconds: 4999));
+    expect(blinking(), isEmpty);
+    await tester.pump(const Duration(milliseconds: 2));
+    await tester.pump(const Duration(milliseconds: 90));
+    expect(blinking().single, isNot(first));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await tester.pump();
+    expect(blinking(), isEmpty);
+    await tester.pump(const Duration(seconds: 10));
+    expect(blinking(), isEmpty);
+  }, variant: desktop);
 
   testWidgets(
     'снятая линия втягивается с текущего кадра, отмена доступна сразу',

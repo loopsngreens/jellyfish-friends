@@ -16,6 +16,8 @@ const _boardCornerRadius = 18.0;
 
 const _assetRoot = 'assets/jellyfish/';
 
+typedef _Blink = ({int index, double openness});
+
 enum _JellyFaceStyle {
   puppet,
   glass,
@@ -23,6 +25,9 @@ enum _JellyFaceStyle {
 
   AssetImage image(JellyEmotion emotion) =>
       AssetImage('assets/faces/$name-${emotion.name}.webp');
+
+  bool canBlink(JellyEmotion emotion) =>
+      emotion != JellyEmotion.joyful || this == paper;
 }
 
 enum OceanBackdrop {
@@ -113,9 +118,18 @@ class OceanBoard extends StatefulWidget {
 
 class _OceanBoardState extends State<OceanBoard>
     with SingleTickerProviderStateMixin {
+  static const _blinkDuration = .18;
+  static const _blinkGap = 5.0;
   final _seconds = ValueNotifier<double>(0);
+  final _blink = ValueNotifier<_Blink?>(null);
+  final _random = math.Random();
+  double _nextBlinkAt = _blinkGap;
+  late double _blinkStartedAt;
+  int? _lastBlink;
   late final _ticker = createTicker((elapsed) {
-    _seconds.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    final seconds = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    _seconds.value = seconds;
+    _updateBlink(seconds);
   });
   bool _reduceMotion = false;
   ImageStream? _tentacleStream;
@@ -155,6 +169,7 @@ class _OceanBoardState extends State<OceanBoard>
     if (_reduceMotion || !TickerMode.valuesOf(context).enabled) {
       if (_ticker.isActive) _ticker.stop();
       _seconds.value = 0;
+      _resetBlink(0);
     } else if (!_ticker.isActive) {
       _ticker.start();
     }
@@ -170,6 +185,7 @@ class _OceanBoardState extends State<OceanBoard>
     if (!identical(oldWidget.game, widget.game)) {
       _newConnection = null;
       _pendingSmiles.clear();
+      _resetBlink(_seconds.value);
     } else {
       _pendingSmiles.removeWhere((index, pending) {
         final strand = pending.strand;
@@ -198,6 +214,45 @@ class _OceanBoardState extends State<OceanBoard>
     }
     _observedConnection = connection;
     _emotions = emotions;
+  }
+
+  void _resetBlink(double now) {
+    _blink.value = null;
+    _lastBlink = null;
+    _nextBlinkAt = now + _blinkGap;
+  }
+
+  void _updateBlink(double now) {
+    final active = _blink.value;
+    if (active != null) {
+      final phase = (now - _blinkStartedAt) / _blinkDuration;
+      if (phase < 1) {
+        _blink.value = (
+          index: active.index,
+          openness: 1 - .88 * math.sin(math.pi * phase),
+        );
+      } else {
+        _blink.value = null;
+        _nextBlinkAt = now + _blinkGap;
+      }
+      return;
+    }
+    if (now < _nextBlinkAt) return;
+
+    final style = widget.backdrop._faceStyle;
+    final candidates = [
+      for (final (index, emotion) in _emotions.indexed)
+        if (style.canBlink(_pendingSmiles[index]?.before ?? emotion)) index,
+    ];
+    if (candidates.isEmpty) {
+      _nextBlinkAt = now + _blinkGap;
+      return;
+    }
+    if (candidates.length > 1) candidates.remove(_lastBlink);
+    final index = candidates[_random.nextInt(candidates.length)];
+    _lastBlink = index;
+    _blinkStartedAt = now;
+    _blink.value = (index: index, openness: 1);
   }
 
   void _showSmiles(BridgeStrand strand) {
@@ -250,6 +305,7 @@ class _OceanBoardState extends State<OceanBoard>
     _disposeTexture();
     _ticker.dispose();
     _seconds.dispose();
+    _blink.dispose();
     super.dispose();
   }
 
@@ -401,6 +457,7 @@ class _OceanBoardState extends State<OceanBoard>
                                   retractingSlot: retractingSlot(index),
                                   index: index,
                                   seconds: _seconds,
+                                  blink: _blink,
                                   reduceMotion: _reduceMotion,
                                   emotion:
                                       _pendingSmiles[index]?.before ??
