@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.2cb02d17.bin",
-      "hash": "2cb02d17",
-      "size": 5102,
+      "url": "assets/AssetManifest.3a19d5ba.bin",
+      "hash": "3a19d5ba",
+      "size": 5208,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.ad93d5c5.json",
-      "hash": "ad93d5c5",
-      "size": 6806,
+      "url": "assets/AssetManifest.bin.6cd72060.json",
+      "hash": "6cd72060",
+      "size": 6946,
       "urlHashed": true
     },
     {
@@ -95,6 +95,12 @@
       "url": "assets/assets/controls/stone-resume.0abbf467.webp",
       "hash": "0abbf467",
       "size": 15852,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/victory-carved-glass.5e9d12fb.webp",
+      "hash": "5e9d12fb",
+      "size": 104892,
       "urlHashed": true
     },
     {
@@ -471,7 +477,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "4af253dc",
+      "hash": "355b3c09",
       "size": 15572,
       "urlHashed": false
     },
@@ -482,15 +488,15 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.0c66d2d0.wasm",
-      "hash": "0c66d2d0",
-      "size": 1926320,
+      "url": "main.dart.0b04852b.wasm",
+      "hash": "0b04852b",
+      "size": 1933037,
       "urlHashed": true
     },
     {
-      "url": "main.dart.a8187c28.js",
-      "hash": "a8187c28",
-      "size": 2561139,
+      "url": "main.dart.ac4a9b9e.js",
+      "hash": "ac4a9b9e",
+      "size": 2562246,
       "urlHashed": true
     },
     {
