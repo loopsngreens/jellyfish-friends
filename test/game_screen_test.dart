@@ -905,7 +905,7 @@ void main() {
   }, variant: desktop);
 
   testWidgets(
-    'компании подсвечиваются на стыке, а победный блик не задерживает переход',
+    'компании подсвечиваются на стыке, окно открывается после победного блика',
     (tester) async {
       await startApp(tester);
       await skipTutorial(tester);
@@ -967,17 +967,24 @@ void main() {
       await tester.pump();
       await connect(2, 5);
       expect(game.won, isTrue);
+      expect(find.text('Уровень пройден!'), findsNothing);
+      expect(find.text('Следующий уровень'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 550));
+      expect(victory, findsNothing);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(victory, findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1490));
+      expect(victory, findsOneWidget);
+      expect(find.text('Уровень пройден!'), findsNothing);
+      expect(find.text('Следующий уровень'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(victory, findsNothing);
       expect(find.text('Уровень пройден!'), findsOneWidget);
       expect(find.text('Следующий уровень'), findsOneWidget);
       expect(find.bySemanticsLabel('Отменить ход'), findsNothing);
       expect(find.bySemanticsLabel('Меню партии'), findsNothing);
       expect(find.bySemanticsLabel('Начать заново'), findsOneWidget);
       expect(find.bySemanticsLabel('На главную'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 550));
-      expect(victory, findsNothing);
-      await tester.pump(const Duration(milliseconds: 40));
-      expect(victory, findsOneWidget);
-
       await tester.tap(find.bySemanticsLabel('Начать заново'));
       await tester.pump();
       expect(game.bridgeCount, 0);

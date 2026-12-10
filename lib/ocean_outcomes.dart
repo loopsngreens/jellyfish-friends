@@ -284,9 +284,10 @@ class _VictoryWave {
 }
 
 class _VictoryEffect extends StatelessWidget {
-  const _VictoryEffect({super.key, required this.wave});
+  const _VictoryEffect({super.key, required this.wave, required this.onEnd});
 
   final _VictoryWave wave;
+  final VoidCallback onEnd;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
@@ -294,6 +295,7 @@ class _VictoryEffect extends StatelessWidget {
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
         duration: const Duration(milliseconds: 1500),
+        onEnd: onEnd,
         builder: (context, fraction, child) => fraction == 1
             ? const SizedBox.expand()
             : CustomPaint(painter: _VictoryPainter(wave, fraction)),

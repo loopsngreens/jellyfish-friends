@@ -231,13 +231,18 @@ class _GameScreenState extends State<_GameScreen> {
   String? _message;
   int _undoTurns = 0;
   bool _animateVictory = false;
+  BridgeStrand? _pendingVictory;
 
   Game get _game => widget.games[_level];
   LevelPack get _pack => LevelPack.forLevel(_level);
+  bool get _reduceMotion =>
+      MediaQuery.disableAnimationsOf(context) ||
+      MediaQuery.reduceMotionOf(context);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_reduceMotion) _pendingVictory = null;
     precacheImage(VictoryPanel.windowArtwork, context);
     _prepareShell();
   }
@@ -276,6 +281,9 @@ class _GameScreenState extends State<_GameScreen> {
       if (result == BridgeResult.allowed) {
         _selected = null;
         _animateVictory = _game.won;
+        _pendingVictory = _animateVictory && !_reduceMotion
+            ? _game.lastConnection
+            : null;
       } else if (_game.freeTentacles(index) > 0) {
         _selected = index;
         _message = null;
@@ -291,6 +299,11 @@ class _GameScreenState extends State<_GameScreen> {
           'На пути уже есть связь. Щупальца не пересекаются.',
       };
     });
+  }
+
+  void _revealVictory(BridgeStrand strand) {
+    if (!identical(_pendingVictory, strand)) return;
+    setState(() => _pendingVictory = null);
   }
 
   void _removeBridge(Bridge bridge) {
@@ -317,6 +330,7 @@ class _GameScreenState extends State<_GameScreen> {
       _selected = null;
       _message = 'Поле очищено. Сброс можно отменить.';
       _animateVictory = false;
+      _pendingVictory = null;
     });
   }
 
@@ -328,6 +342,7 @@ class _GameScreenState extends State<_GameScreen> {
       _message = null;
       _undoTurns = 0;
       _animateVictory = false;
+      _pendingVictory = null;
     });
     _prepareShell();
   }
@@ -411,6 +426,7 @@ class _GameScreenState extends State<_GameScreen> {
   @override
   Widget build(BuildContext context) {
     final won = _game.won;
+    final showVictory = won && _pendingVictory == null;
     final pack = _pack;
     final colors = Theme.of(context).colorScheme;
     const insets = EdgeInsets.only(top: 12, bottom: 8);
@@ -448,14 +464,14 @@ class _GameScreenState extends State<_GameScreen> {
                   ),
                 ),
               ),
-              if (won) const ColoredBox(color: Color(0x5410383b)),
+              if (showVictory) const ColoredBox(color: Color(0x5410383b)),
               SafeArea(
                 minimum: insets,
                 child: Column(
                   children: [
                     if (!won) const GameRulesButton(),
                     Expanded(
-                      child: won
+                      child: showVictory
                           ? VictoryPanel(
                               key: ObjectKey(_game),
                               pack: pack,
@@ -475,7 +491,7 @@ class _GameScreenState extends State<_GameScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              if (won) ...[
+                              if (showVictory) ...[
                                 _PartyButton(
                                   onPressed: _reset,
                                   label: 'Начать заново',
@@ -488,13 +504,15 @@ class _GameScreenState extends State<_GameScreen> {
                                 ),
                               ] else ...[
                                 _PartyButton(
-                                  onPressed: _game.canUndo ? _undo : null,
+                                  onPressed: !won && _game.canUndo
+                                      ? _undo
+                                      : null,
                                   label: 'Отменить ход',
                                   asset: 'assets/controls/nautilus-undo.webp',
                                   turn: _undoTurns,
                                 ),
                                 _PartyButton(
-                                  onPressed: _showMenu,
+                                  onPressed: won ? null : _showMenu,
                                   label: 'Меню партии',
                                   asset: 'assets/controls/scallop-pause.webp',
                                 ),
@@ -552,6 +570,7 @@ class _GameScreenState extends State<_GameScreen> {
                       onJellyfish: _tapJellyfish,
                       onBridge: _removeBridge,
                       onBackground: _cancel,
+                      onVictoryFinished: _revealVictory,
                     ),
                   ),
                   SizedBox(

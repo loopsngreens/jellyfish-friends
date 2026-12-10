@@ -102,6 +102,7 @@ class OceanBoard extends StatefulWidget {
     this.highlighted,
     this.framed = true,
     this.topClearance,
+    this.onVictoryFinished,
   });
 
   final Game game;
@@ -113,6 +114,7 @@ class OceanBoard extends StatefulWidget {
   final int? highlighted;
   final bool framed;
   final double? topClearance;
+  final ValueChanged<BridgeStrand>? onVictoryFinished;
 
   static const tutorialRatio = 1.5;
 
@@ -337,6 +339,12 @@ class _OceanBoardState extends State<OceanBoard>
     });
   }
 
+  void _finishVictory(BridgeStrand strand) {
+    if (!identical(_victory, strand)) return;
+    setState(() => _victory = null);
+    widget.onVictoryFinished?.call(strand);
+  }
+
   void _prepareSprites() {
     for (final emotion in JellyEmotion.values) {
       precacheImage(widget.backdrop._faceStyle.image(emotion), context);
@@ -507,6 +515,7 @@ class _OceanBoardState extends State<OceanBoard>
                   _VictoryEffect(
                     key: ObjectKey(victory),
                     wave: geometry!.victoryWave(victory),
+                    onEnd: () => _finishVictory(victory),
                   ),
                 for (final (index, jelly) in fish.indexed)
                   Positioned.fromRect(
