@@ -26,14 +26,28 @@ void main() {
     expect(game.connect(6, 7), BridgeResult.doubleBridge);
     final pair = bridgeBetween(6, 7);
     expect(game.bridges[pair], 2);
+    final strands = game.strandsFor(pair);
+    expect(
+      strands.map(
+        (strand) =>
+            (strand.first, strand.second, strand.firstFree, strand.secondFree),
+      ),
+      [(6, 7, 3, 5), (7, 6, 4, 2)],
+    );
+    expect(game.lastConnection, same(strands.last));
     game.remove(pair);
     expect(game.bridges[pair], 1);
+    expect(game.strandsFor(pair).single, same(strands.first));
+    expect(game.lastConnection, isNull);
     game.undo();
     expect(game.bridges[pair], 2);
+    expect(game.strandsFor(pair), same(strands));
+    expect(game.lastConnection, isNull);
     game.reset();
     expect(game.bridges, isEmpty);
     game.undo();
     expect(game.bridges[pair], 2);
+    expect(game.strandsFor(pair), same(strands));
   });
 
   test('пересечение блокируется в любом порядке', () {

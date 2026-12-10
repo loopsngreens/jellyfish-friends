@@ -1,5 +1,76 @@
 part of 'ocean_board.dart';
 
+class _TentacleTexture {
+  _TentacleTexture(this.image)
+    : shader = ui.ImageShader(
+        image,
+        TileMode.clamp,
+        TileMode.clamp,
+        _identity,
+        filterQuality: FilterQuality.low,
+      );
+
+  static final _identity = Matrix4.identity().storage;
+  final ui.Image image;
+  final ui.ImageShader shader;
+
+  void paint(
+    Canvas canvas,
+    List<Offset> positions,
+    List<Offset> texture, {
+    ({Offset offset, Color color})? shadow,
+  }) {
+    final mesh = ui.Vertices(
+      ui.VertexMode.triangleStrip,
+      positions,
+      textureCoordinates: texture,
+    );
+    final brush = Paint()..shader = shader;
+    if (shadow != null) {
+      canvas.save();
+      canvas.translate(shadow.offset.dx, shadow.offset.dy);
+      brush.colorFilter = ColorFilter.mode(shadow.color, BlendMode.srcIn);
+      canvas.drawVertices(mesh, BlendMode.srcOver, brush);
+      canvas.restore();
+      brush.colorFilter = null;
+    }
+    canvas.drawVertices(mesh, BlendMode.srcOver, brush);
+    mesh.dispose();
+  }
+}
+
+class _FreeTentacleSlot {
+  factory _FreeTentacleSlot(
+    OceanBackdrop backdrop,
+    int free,
+    int index, {
+    bool mark = false,
+  }) {
+    final spacing = math.min(.237, .84 / free);
+    final position = .5 + (index - (free - 1) / 2) * spacing;
+    final height = (mark ? 43.0 : 37.0) - math.max(0, free - 3) * 1.4;
+    final width = math.min(
+      height * backdrop._tentacleAspect,
+      _JellySprite._domeWidth * spacing * .91,
+    );
+    return _FreeTentacleSlot._(
+      Offset(
+        _JellySprite._domeLeft + _JellySprite._domeWidth * position,
+        _JellySprite._domeTop +
+            backdrop._domeHeight * (.865 - (position - .5).abs() * .22),
+      ),
+      Size(width, height),
+      position > .5,
+    );
+  }
+
+  const _FreeTentacleSlot._(this.root, this.size, this.mirror);
+
+  final Offset root;
+  final Size size;
+  final bool mirror;
+}
+
 class _JellySprite extends StatelessWidget {
   const _JellySprite({
     required this.backdrop,
@@ -10,7 +81,7 @@ class _JellySprite extends StatelessWidget {
     this.seconds,
     this.reduceMotion = false,
     this.extension = 0,
-    this.tentacleImage,
+    this.tentacleTexture,
     this.selected = false,
     this.focused = false,
     this.target = false,
@@ -25,7 +96,7 @@ class _JellySprite extends StatelessWidget {
   final ValueListenable<double>? seconds;
   final bool reduceMotion;
   final double extension;
-  final ui.Image? tentacleImage;
+  final _TentacleTexture? tentacleTexture;
   final bool selected;
   final bool focused;
   final bool target;
@@ -36,29 +107,22 @@ class _JellySprite extends StatelessWidget {
   static const _domeTop = 8.0;
 
   Widget _freeTentacle(int index) {
-    final spacing = math.min(.237, .84 / free);
-    final position = .5 + (index - (free - 1) / 2) * spacing;
-    final mirror = position > .5;
-    final baseHeight = (mark ? 43.0 : 37.0) - math.max(0, free - 3) * 1.4;
-    final width = math.min(
-      baseHeight * backdrop._tentacleAspect,
-      _domeWidth * spacing * .91,
-    );
-    final root = mirror ? 1 - backdrop._tentacleRoot : backdrop._tentacleRoot;
-    final image = tentacleImage;
-    final reaches = index == free ~/ 2 && extension > 0 && image != null;
+    final slot = _FreeTentacleSlot(backdrop, free, index, mark: mark);
+    final root = slot.mirror
+        ? 1 - backdrop._tentacleRoot
+        : backdrop._tentacleRoot;
+    final texture = tentacleTexture;
+    final reaches = index == free ~/ 2 && extension > 0 && texture != null;
     return Positioned(
-      left: _domeLeft + _domeWidth * position - width * root,
-      top:
-          _domeTop +
-          backdrop._domeHeight * (.865 - (position - .5).abs() * .22),
-      width: width,
-      height: baseHeight,
+      left: slot.root.dx - slot.size.width * root,
+      top: slot.root.dy,
+      width: slot.size.width,
+      height: slot.size.height,
       child: Transform.flip(
-        flipX: mirror,
+        flipX: slot.mirror,
         child: reaches
             ? CustomPaint(
-                painter: _TentacleReachPainter(backdrop, image, extension),
+                painter: _TentacleReachPainter(backdrop, texture, extension),
               )
             : Image(image: backdrop.tentacle, fit: BoxFit.fill),
       ),
@@ -175,13 +239,11 @@ class _JellySprite extends StatelessWidget {
 }
 
 class _TentacleReachPainter extends CustomPainter {
-  const _TentacleReachPainter(this.backdrop, this.image, this.extension);
+  const _TentacleReachPainter(this.backdrop, this.tentacle, this.extension);
 
   final OceanBackdrop backdrop;
-  final ui.Image image;
+  final _TentacleTexture tentacle;
   final double extension;
-
-  static final _identity = Matrix4.identity().storage;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -207,37 +269,20 @@ class _TentacleReachPainter extends CustomPainter {
       final sway = tail * extension * (.17 * wave + .16);
       final x = size.width * (straightening + sway);
       final y = size.height * fraction + 10 * extension * fraction * fraction;
-      final sourceY = image.height * fraction;
+      final sourceY = tentacle.image.height * fraction;
       positions.addAll([Offset(x, y), Offset(x + size.width, y)]);
       texture.addAll([
         Offset(0, sourceY),
-        Offset(image.width.toDouble(), sourceY),
+        Offset(tentacle.image.width.toDouble(), sourceY),
       ]);
     }
-    final mesh = ui.Vertices(
-      ui.VertexMode.triangleStrip,
-      positions,
-      textureCoordinates: texture,
-    );
-    canvas.drawVertices(
-      mesh,
-      BlendMode.srcOver,
-      Paint()
-        ..shader = ui.ImageShader(
-          image,
-          TileMode.clamp,
-          TileMode.clamp,
-          _identity,
-          filterQuality: FilterQuality.low,
-        ),
-    );
-    mesh.dispose();
+    tentacle.paint(canvas, positions, texture);
   }
 
   @override
   bool shouldRepaint(covariant _TentacleReachPainter oldDelegate) =>
       oldDelegate.backdrop != backdrop ||
-      oldDelegate.image != image ||
+      oldDelegate.tentacle != tentacle ||
       oldDelegate.extension != extension;
 }
 

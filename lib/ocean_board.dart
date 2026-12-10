@@ -1,5 +1,7 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui show Image, ImageShader, VertexMode, Vertices;
+import 'dart:ui'
+    as ui
+    show Image, ImageShader, PathMetric, VertexMode, Vertices;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
@@ -8,6 +10,7 @@ import 'ceramic_stamp.dart';
 import 'puzzle.dart';
 
 part 'ocean_motion.dart';
+part 'ocean_connections.dart';
 
 const _boardCornerRadius = 18.0;
 
@@ -117,11 +120,22 @@ class _OceanBoardState extends State<OceanBoard>
   bool _reduceMotion = false;
   ImageStream? _tentacleStream;
   ImageInfo? _tentacleImage;
+  _TentacleTexture? _tentacleTexture;
+  BridgeStrand? _observedConnection;
+  BridgeStrand? _newConnection;
+
   late final _tentacleListener = ImageStreamListener((info, synchronous) {
-    _tentacleImage?.dispose();
+    _disposeTexture();
     _tentacleImage = info;
+    _tentacleTexture = _TentacleTexture(info.image);
     if (!synchronous) setState(() {});
   });
+
+  @override
+  void initState() {
+    super.initState();
+    _observedConnection = widget.game.lastConnection;
+  }
 
   @override
   void didChangeDependencies() {
@@ -142,6 +156,13 @@ class _OceanBoardState extends State<OceanBoard>
   void didUpdateWidget(covariant OceanBoard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.backdrop != widget.backdrop) _prepareSprites();
+    final connection = widget.game.lastConnection;
+    if (!identical(oldWidget.game, widget.game)) {
+      _newConnection = null;
+    } else if (!identical(_observedConnection, connection)) {
+      _newConnection = connection;
+    }
+    _observedConnection = connection;
   }
 
   void _prepareSprites() {
@@ -153,15 +174,21 @@ class _OceanBoardState extends State<OceanBoard>
     );
     if (stream.key == _tentacleStream?.key) return;
     _tentacleStream?.removeListener(_tentacleListener);
+    _disposeTexture();
+    _tentacleStream = stream..addListener(_tentacleListener);
+  }
+
+  void _disposeTexture() {
+    _tentacleTexture?.shader.dispose();
+    _tentacleTexture = null;
     _tentacleImage?.dispose();
     _tentacleImage = null;
-    _tentacleStream = stream..addListener(_tentacleListener);
   }
 
   @override
   void dispose() {
     _tentacleStream?.removeListener(_tentacleListener);
-    _tentacleImage?.dispose();
+    _disposeTexture();
     _ticker.dispose();
     _seconds.dispose();
     super.dispose();
@@ -179,7 +206,7 @@ class _OceanBoardState extends State<OceanBoard>
         : const Duration(milliseconds: 350);
     final linkDuration = _reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 570);
+        : const Duration(milliseconds: 710);
     final emotions = game.emotions;
     final board = ClipRRect(
       borderRadius: BorderRadius.circular(_boardCornerRadius),
@@ -205,26 +232,34 @@ class _OceanBoardState extends State<OceanBoard>
                     child: const SizedBox.expand(),
                   ),
                 ),
-                for (final MapEntry(key: bridge, value: count)
-                    in game.bridges.entries)
-                  for (var strand = 0; strand < count; strand++)
-                    TweenAnimationBuilder<double>(
-                      key: ValueKey((game.puzzle, bridge, strand)),
-                      tween: Tween(begin: 0, end: 1),
-                      duration: linkDuration,
-                      builder: (context, progress, child) => IgnorePointer(
-                        child: CustomPaint(
-                          painter: _BridgePainter(
-                            backdrop: backdrop,
-                            grid: grid,
-                            first: fish[bridge.from],
-                            second: fish[bridge.to],
-                            lane: count == 1 ? 0 : (strand == 0 ? -1 : 1),
-                            progress: progress,
-                          ),
-                        ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: RepaintBoundary(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          for (final bridge in game.bridges.keys)
+                            for (final (lane, strand)
+                                in game.strandsFor(bridge).indexed)
+                              _BridgeTransition(
+                                key: ValueKey(strand),
+                                backdrop: backdrop,
+                                grid: grid,
+                                first: fish[strand.first],
+                                second: fish[strand.second],
+                                strand: strand,
+                                lane: game.bridges[bridge] == 1
+                                    ? 0
+                                    : (lane == 0 ? -1 : 1),
+                                play: identical(strand, _newConnection),
+                                duration: linkDuration,
+                                texture: _tentacleTexture,
+                              ),
+                        ],
                       ),
                     ),
+                  ),
+                ),
                 for (final (index, jelly) in fish.indexed)
                   Positioned.fromRect(
                     key: ValueKey((game.puzzle, index)),
@@ -262,7 +297,7 @@ class _OceanBoardState extends State<OceanBoard>
                                   reduceMotion: _reduceMotion,
                                   emotion: emotions[index],
                                   extension: extension,
-                                  tentacleImage: _tentacleImage?.image,
+                                  tentacleTexture: _tentacleTexture,
                                   selected: selected == index,
                                   focused: focused,
                                   target: highlighted != null
@@ -466,93 +501,4 @@ class _BoardButtonState extends State<_BoardButton> {
       ),
     );
   }
-}
-
-class _BridgePainter extends CustomPainter {
-  const _BridgePainter({
-    required this.backdrop,
-    required this.grid,
-    required this.first,
-    required this.second,
-    required this.lane,
-    required this.progress,
-  });
-
-  final OceanBackdrop backdrop;
-  final _Grid grid;
-  final Jellyfish first;
-  final Jellyfish second;
-  final int lane;
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (progress == 0) return;
-    final width = grid.bridgeWidth;
-    final a = grid.at(first.column, first.row);
-    final b = grid.at(second.column, second.row);
-    final normal = a.dy == b.dy ? const Offset(0, 1) : const Offset(1, 0);
-    final offset = normal * (lane * width * 1.1);
-    final start = a + offset;
-    final end = b + offset;
-    final middle = (start + end) / 2;
-    final halfLength = (middle - start).distance;
-    final reach = Curves.easeInOut.transform((progress / .77).clamp(0.0, 1.0));
-    final swing = math.sin(math.pi * reach);
-    final settle = ((progress - .77) / .23).clamp(0.0, 1.0);
-    final curl = width * (.35 + swing * 1.7);
-    final rim = Paint()
-      ..color = Color.lerp(backdrop._bubbleEdge, const Color(0xff124b4a), .68)!
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = width;
-    final body = Paint()
-      ..color = backdrop._bubbleEdge
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = width * .65;
-    final reflection = Paint()
-      ..color = backdrop._glow.withValues(alpha: .88)
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = width * .22;
-
-    void drawTentacle(Offset root, double direction) {
-      final startReach = math.min(.88, grid.jellySize * .38 / halfLength);
-      final tip = Offset.lerp(
-        root,
-        middle,
-        startReach + (1 - startReach) * reach,
-      )!;
-      final bend = normal * (curl * direction);
-      final near = Offset.lerp(root, tip, .32)! + bend;
-      final far = Offset.lerp(root, tip, .76)! - bend * swing * .66;
-      final path = Path()
-        ..moveTo(root.dx, root.dy)
-        ..cubicTo(near.dx, near.dy, far.dx, far.dy, tip.dx, tip.dy);
-      canvas.drawPath(path, rim);
-      canvas.drawPath(path, body);
-      canvas.drawPath(path.shift(-normal * width * .16), reflection);
-    }
-
-    drawTentacle(start, 1);
-    drawTentacle(end, -1);
-    if (settle > 0 && settle < 1) {
-      final clasp = math.sin(math.pi * settle);
-      canvas.drawCircle(
-        middle,
-        width * (.44 + .48 * settle),
-        Paint()..color = backdrop._glow.withValues(alpha: .84 * clasp),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _BridgePainter oldDelegate) =>
-      oldDelegate.backdrop != backdrop ||
-      oldDelegate.progress != progress ||
-      oldDelegate.lane != lane ||
-      oldDelegate.first != first ||
-      oldDelegate.second != second ||
-      oldDelegate.grid.size != grid.size;
 }

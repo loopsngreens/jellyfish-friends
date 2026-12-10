@@ -72,21 +72,45 @@ enum BridgeResult {
 
 enum JellyEmotion { sad, calm, joyful, confused }
 
+class BridgeStrand {
+  const BridgeStrand(this.first, this.second, this.firstFree, this.secondFree);
+
+  final int first;
+  final int second;
+  final int firstFree;
+  final int secondFree;
+}
+
+class _Position {
+  _Position(this.strands);
+
+  final Map<Bridge, List<BridgeStrand>> strands;
+  late final Map<Bridge, int> bridges = Map.unmodifiable({
+    for (final entry in strands.entries) entry.key: entry.value.length,
+  });
+}
+
 class Game {
   Game(this.puzzle);
 
   final Puzzle puzzle;
-  Map<Bridge, int> _bridges = const {};
-  final _history = <Map<Bridge, int>>[];
+  _Position _position = _Position(const {});
+  final _history = <_Position>[];
+  BridgeStrand? _lastConnection;
 
-  Map<Bridge, int> get bridges => _bridges;
+  Map<Bridge, int> get bridges => _position.bridges;
+  BridgeStrand? get lastConnection => _lastConnection;
+
+  List<BridgeStrand> strandsFor(Bridge bridge) =>
+      _position.strands[bridge] ?? const [];
+
   bool get canUndo => _history.isNotEmpty;
   int get bridgeCount =>
-      _bridges.values.fold(0, (total, count) => total + count);
+      bridges.values.fold(0, (total, count) => total + count);
 
   int freeTentacles(int index) {
     var free = puzzle.jellyfish[index].tentacles;
-    for (final entry in _bridges.entries) {
+    for (final entry in bridges.entries) {
       if (entry.key.from == index || entry.key.to == index) {
         free -= entry.value;
       }
@@ -122,7 +146,7 @@ class Game {
     final pending = [0];
     while (pending.isNotEmpty) {
       final current = pending.removeLast();
-      for (final bridge in _bridges.keys) {
+      for (final bridge in bridges.keys) {
         final neighbor = switch (bridge) {
           (:final from, :final to) when from == current => to,
           (:final from, :final to) when to == current => from,
@@ -137,11 +161,11 @@ class Game {
   BridgeResult canConnect(int first, int second) {
     final bridge = bridgeBetween(first, second);
     if (!puzzle.neighbors.contains(bridge)) return BridgeResult.notNeighbors;
-    if (_bridges[bridge] == 2) return BridgeResult.doubleBridge;
+    if (bridges[bridge] == 2) return BridgeResult.doubleBridge;
     if (freeTentacles(first) == 0 || freeTentacles(second) == 0) {
       return BridgeResult.noFreeTentacle;
     }
-    if (_bridges.keys.any((other) => puzzle.crosses(bridge, other))) {
+    if (bridges.keys.any((other) => puzzle.crosses(bridge, other))) {
       return BridgeResult.crossesBridge;
     }
     return BridgeResult.allowed;
@@ -151,33 +175,48 @@ class Game {
     final result = canConnect(first, second);
     if (result == BridgeResult.allowed) {
       final bridge = bridgeBetween(first, second);
-      _replace({..._bridges, bridge: (_bridges[bridge] ?? 0) + 1});
+      final strand = BridgeStrand(
+        first,
+        second,
+        freeTentacles(first),
+        freeTentacles(second),
+      );
+      _replace({
+        ..._position.strands,
+        bridge: List.unmodifiable([...strandsFor(bridge), strand]),
+      }, connection: strand);
     }
     return result;
   }
 
   void remove(Bridge bridge) {
-    final count = _bridges[bridge];
-    if (count == null) return;
-    final next = {..._bridges};
-    if (count == 1) {
+    final strands = strandsFor(bridge);
+    if (strands.isEmpty) return;
+    final next = {..._position.strands};
+    if (strands.length == 1) {
       next.remove(bridge);
     } else {
-      next[bridge] = count - 1;
+      next[bridge] = List.unmodifiable(strands.take(strands.length - 1));
     }
     _replace(next);
   }
 
   void reset() {
-    if (_bridges.isNotEmpty) _replace(const {});
+    if (bridges.isNotEmpty) _replace(const {});
   }
 
   void undo() {
-    if (canUndo) _bridges = _history.removeLast();
+    if (!canUndo) return;
+    _position = _history.removeLast();
+    _lastConnection = null;
   }
 
-  void _replace(Map<Bridge, int> next) {
-    _history.add(_bridges);
-    _bridges = Map.unmodifiable(next);
+  void _replace(
+    Map<Bridge, List<BridgeStrand>> next, {
+    BridgeStrand? connection,
+  }) {
+    _history.add(_position);
+    _position = _Position(Map.unmodifiable(next));
+    _lastConnection = connection;
   }
 }
