@@ -240,6 +240,13 @@ void main() {
 
     expect(find.text('Играть'), findsOneWidget);
     expect(find.byType(OceanBoard), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(LagoonButton),
+        matching: find.byType(Image),
+      ),
+      findsNothing,
+    );
     await press(tester, 'Правила');
     expect(find.text('Правила игры'), findsOneWidget);
     expect(find.text('Что значит число на жемчужине?'), findsOneWidget);

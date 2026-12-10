@@ -102,7 +102,6 @@ class StartScreen extends StatelessWidget {
                               label: resumeTitle == null
                                   ? 'Играть'
                                   : 'Продолжить',
-                              mark: 'forward',
                             ),
                             if (resumeTitle != null) ...[
                               const SizedBox(height: 7),
@@ -118,14 +117,9 @@ class StartScreen extends StatelessWidget {
                             LagoonButton(
                               onPressed: onChooseField,
                               label: 'Уровни',
-                              mark: 'levels',
                             ),
                             const SizedBox(height: 3),
-                            LagoonButton(
-                              onPressed: onRules,
-                              label: 'Правила',
-                              mark: 'rules',
-                            ),
+                            LagoonButton(onPressed: onRules, label: 'Правила'),
                             const FullscreenControl(),
                           ],
                         ),

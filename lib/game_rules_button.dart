@@ -8,6 +8,7 @@ class GameRulesButton extends StatelessWidget {
 
   static const size = 57.0;
   static const boardClearance = 50.0;
+  static const _bookSize = 27.0;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,19 @@ class GameRulesButton extends StatelessWidget {
                 height: size,
                 excludeFromSemantics: true,
               ),
-              const BrushIcon('rules', size: 27),
+              Transform.translate(
+                offset: const Offset(.7, 1),
+                child: const BrushIcon(
+                  'rules',
+                  size: _bookSize,
+                  color: Color(0xffefd4b2),
+                ),
+              ),
+              const BrushIcon(
+                'rules',
+                size: _bookSize,
+                color: Color(0xff4e2919),
+              ),
             ],
           ),
         ),

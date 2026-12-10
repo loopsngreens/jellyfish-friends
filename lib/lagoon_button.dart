@@ -1,13 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'brush_icon.dart';
-
 class LagoonButton extends StatelessWidget {
   const LagoonButton({
     super.key,
     required this.onPressed,
     required this.label,
-    this.mark,
     this.glass = false,
     this.compact = false,
   });
@@ -16,16 +13,13 @@ class LagoonButton extends StatelessWidget {
 
   final VoidCallback? onPressed;
   final String label;
-  final String? mark;
   final bool glass;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final mark = this.mark;
     final enabled = onPressed != null;
     final disabledInk = _ink.withValues(alpha: .72);
-    final iconColor = enabled ? _ink : disabledInk;
     return Align(
       widthFactor: compact ? 1 : null,
       child: SizedBox(
@@ -56,20 +50,7 @@ class LagoonButton extends StatelessWidget {
                 fontWeight: FontWeight.w900,
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (!glass && mark != null) ...[
-                  BrushIcon(mark, size: 22, color: iconColor),
-                  const SizedBox(width: 7),
-                ],
-                Flexible(child: Text(label, textAlign: TextAlign.center)),
-                if (glass && mark != null) ...[
-                  const SizedBox(width: 7),
-                  BrushIcon(mark, size: 23, color: iconColor),
-                ],
-              ],
-            ),
+            child: Text(label, textAlign: TextAlign.center),
           ),
         ),
       ),
