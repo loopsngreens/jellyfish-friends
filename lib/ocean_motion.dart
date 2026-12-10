@@ -347,8 +347,8 @@ class _JellyFace extends StatelessWidget {
       child: art,
       builder: (context, child) {
         const blinkDuration = .18;
-        final interval = 7.6 + (index % 7) * .73;
-        final phase = (seconds.value + index * 2.83 + 4.6) % interval;
+        final interval = 1.9 + (index % 7) * .1825;
+        final phase = (seconds.value + index * .7075 + 1.15) % interval;
         if (phase >= blinkDuration) return child!;
         final openness = 1 - .88 * math.sin(math.pi * phase / blinkDuration);
         return Stack(

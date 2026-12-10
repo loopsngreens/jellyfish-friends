@@ -739,12 +739,15 @@ void main() {
               widget.clipper.runtimeType.toString() == '_EyeClip',
         ),
       );
-      await tester.pump(const Duration(milliseconds: 990));
+      await tester.pump(const Duration(milliseconds: 315));
       expect(eyes(2), findsNWidgets(3));
       expect(eyes(1), findsNothing);
-      await tester.pump(const Duration(milliseconds: 2090));
+      await tester.pump(const Duration(milliseconds: 525));
       expect(eyes(1), findsNWidgets(3));
       expect(eyes(2), findsNothing);
+      await tester.pump(const Duration(milliseconds: 1558));
+      expect(eyes(2), findsNWidgets(3));
+      expect(eyes(1), findsNothing);
 
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
