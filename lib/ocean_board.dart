@@ -12,57 +12,66 @@ const _boardCornerRadius = 18.0;
 
 const _assetRoot = 'assets/jellyfish/';
 
+enum _JellyFaceStyle {
+  puppet,
+  glass,
+  paper;
+
+  AssetImage image(JellyEmotion emotion) =>
+      AssetImage('assets/faces/$name-${emotion.name}.webp');
+}
+
 enum OceanBackdrop {
   sunnyCove(
     'sunny-cove',
     75,
-    .56,
     .54,
     .70,
     .72,
     Color(0xffdafff0),
     Color(0xff4f948a),
+    _JellyFaceStyle.puppet,
   ),
   seaGlass(
     'sea-glass',
     75,
     .50,
-    .50,
     .61,
     .88,
     Color(0xfff4f7ff),
     Color(0xff788da9),
+    _JellyFaceStyle.glass,
   ),
   coralGarden(
     'coral-garden',
     72,
     .50,
-    .50,
     .68,
     .53,
     Color(0xffffe7bf),
     Color(0xffaa826c),
+    _JellyFaceStyle.paper,
   );
 
   const OceanBackdrop(
     this._asset,
     this._domeHeight,
-    this._numberX,
     this._faceX,
     this._tentacleRoot,
     this._tentacleAspect,
     this._glow,
     this._bubbleEdge,
+    this._faceStyle,
   );
 
   final String _asset;
   final double _domeHeight;
-  final double _numberX;
   final double _faceX;
   final double _tentacleRoot;
   final double _tentacleAspect;
   final Color _glow;
   final Color _bubbleEdge;
+  final _JellyFaceStyle _faceStyle;
 
   String get file => '$_asset.webp';
   AssetImage get image => AssetImage('assets/backgrounds/$file');
@@ -109,6 +118,7 @@ class _OceanBoardState extends State<OceanBoard>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _precacheFaces();
     _reduceMotion =
         MediaQuery.disableAnimationsOf(context) ||
         MediaQuery.reduceMotionOf(context);
@@ -117,6 +127,18 @@ class _OceanBoardState extends State<OceanBoard>
       _seconds.value = 0;
     } else if (!_ticker.isActive) {
       _ticker.start();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant OceanBoard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.backdrop != widget.backdrop) _precacheFaces();
+  }
+
+  void _precacheFaces() {
+    for (final emotion in JellyEmotion.values) {
+      precacheImage(widget.backdrop._faceStyle.image(emotion), context);
     }
   }
 

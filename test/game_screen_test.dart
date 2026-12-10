@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart'
     show AssetImage, CustomPaint, Image, Transform;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jellyfish_friends/ceramic_stamp.dart';
 import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/main.dart';
 import 'package:jellyfish_friends/ocean_board.dart';
+import 'package:jellyfish_friends/puzzle.dart';
 
 Finder jelly(int number) => find.bySemanticsLabel(RegExp('^Медуза $number\\.'));
 
@@ -484,57 +486,129 @@ void main() {
     expect(board().selected, 3);
   }, variant: desktop);
 
-  testWidgets(
-    'лица и доступные экранному диктору эмоции следуют за состоянием поля',
-    (tester) async {
-      tester.view.physicalSize = const Size(1400, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await startApp(tester);
-      await skipTutorial(tester);
-      expect(expression(tester, 1), 'Грустит');
+  for (final (level, style, disconnected) in const [
+    (
+      1,
+      'puppet',
+      [
+        (1, 2, 1),
+        (2, 3, 2),
+        (4, 7, 1),
+        (5, 8, 2),
+        (6, 9, 2),
+        (7, 8, 2),
+        (8, 9, 1),
+      ],
+    ),
+    (
+      11,
+      'glass',
+      [
+        (1, 9, 1),
+        (2, 4, 2),
+        (3, 6, 1),
+        (4, 5, 1),
+        (6, 8, 2),
+        (7, 8, 2),
+        (7, 10, 2),
+        (10, 11, 2),
+      ],
+    ),
+    (
+      21,
+      'paper',
+      [
+        (1, 8, 1),
+        (2, 5, 2),
+        (3, 4, 1),
+        (3, 7, 1),
+        (4, 12, 2),
+        (5, 9, 2),
+        (6, 13, 2),
+        (7, 11, 1),
+        (10, 14, 1),
+        (11, 12, 1),
+        (12, 13, 1),
+        (13, 14, 1),
+      ],
+    ),
+  ]) {
+    testWidgets(
+      'уровень $level использует лица своей бухты и обновляет их после хода',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await startApp(tester);
+        await chooseField(tester, 'Уровень $level');
 
-      Future<void> connect(int first, int second) async {
-        await tester.tap(jelly(first));
-        await tester.pump();
-        await tester.tap(jelly(second));
-        await tester.pumpAndSettle();
-      }
+        void expectFace(int number, JellyEmotion emotion, String spoken) {
+          expect(expression(tester, number), spoken);
+          expect(
+            find.descendant(
+              of: jelly(number),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Image &&
+                    widget.image ==
+                        AssetImage('assets/faces/$style-${emotion.name}.webp'),
+              ),
+            ),
+            findsOneWidget,
+          );
+        }
 
-      await connect(1, 2);
-      expect(expression(tester, 1), 'Радуется');
-      expect(expression(tester, 2), 'Спокойна');
-      for (final (first, second) in const [
-        (2, 3),
-        (2, 3),
-        (4, 7),
-        (5, 8),
-        (5, 8),
-        (6, 9),
-        (6, 9),
-        (7, 8),
-        (7, 8),
-        (8, 9),
-      ]) {
-        await connect(first, second);
-      }
-      expect(
-        find.text(
-          'Получилось несколько компаний. Освободи щупальца и соедини группы.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('медуз готовы'), findsNothing);
-      for (var number = 1; number <= 9; number++) {
-        expect(expression(tester, number), 'В замешательстве');
-      }
-      await tapControl(tester, 'Отменить ход');
-      expect(expression(tester, 1), 'Радуется');
-      expect(expression(tester, 8), 'Спокойна');
-    },
-    variant: desktop,
-  );
+        expectFace(1, JellyEmotion.sad, 'Грустит');
+        final firstJelly = jelly(1);
+        final stamp = find.descendant(
+          of: firstJelly,
+          matching: find.byType(CeramicStamp),
+        );
+        expect(tester.widget<CeramicStamp>(stamp).text, '1');
+        final jellyCenter = tester.getCenter(firstJelly);
+        final stampCenter = tester.getCenter(stamp);
+        expect(stampCenter.dx, greaterThan(jellyCenter.dx));
+        expect(stampCenter.dy, lessThan(jellyCenter.dy));
+
+        Future<void> connect(int first, int second) async {
+          await tester.tap(jelly(first));
+          await tester.pump();
+          await tester.tap(jelly(second));
+          await tester.pumpAndSettle();
+        }
+
+        await connect(1, 2);
+        expectFace(1, JellyEmotion.joyful, 'Радуется');
+        expectFace(2, JellyEmotion.calm, 'Спокойна');
+        expectFace(3, JellyEmotion.sad, 'Грустит');
+        await tapControl(tester, 'Отменить ход');
+        expectFace(1, JellyEmotion.sad, 'Грустит');
+
+        for (final (first, second, count) in disconnected) {
+          for (var i = 0; i < count; i++) {
+            await connect(first, second);
+          }
+        }
+        expect(
+          find.text(
+            'Получилось несколько компаний. Освободи щупальца и соедини группы.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('медуз готовы'), findsNothing);
+        final board = tester.widget<OceanBoard>(find.byType(OceanBoard));
+        for (var number = 1; number <= board.game.emotions.length; number++) {
+          expectFace(number, JellyEmotion.confused, 'В замешательстве');
+        }
+        await tapControl(tester, 'Отменить ход');
+        final (first, _, _) = disconnected.last;
+        expectFace(first, JellyEmotion.calm, 'Спокойна');
+        expect(tester.widget<CeramicStamp>(stamp).text, '1');
+      },
+      variant: desktop,
+    );
+  }
   testWidgets('узкий Android сохраняет короткую двойную связь при повороте', (
     tester,
   ) async {

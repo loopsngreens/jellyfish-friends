@@ -92,8 +92,8 @@ class _JellySprite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final faceWidth = mark ? 46.0 : 43.0;
-    final facePosition = backdrop == OceanBackdrop.coralGarden ? .62 : .55;
+    const faceWidth = 64.0;
+    final facePosition = backdrop == OceanBackdrop.coralGarden ? .32 : .40;
     return ExcludeSemantics(
       child: FittedBox(
         child: RepaintBoundary(
@@ -123,25 +123,28 @@ class _JellySprite extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   _body(),
-                  if (!mark)
-                    Positioned(
-                      top: 13,
-                      left: _domeLeft + _domeWidth * backdrop._numberX - 26,
-                      width: 52,
-                      child: CeramicStamp('$number', size: 39),
-                    ),
                   Positioned(
-                    top:
-                        _domeTop +
-                        backdrop._domeHeight * (mark ? .40 : facePosition),
+                    top: _domeTop + backdrop._domeHeight * facePosition,
                     left:
                         _domeLeft +
                         _domeWidth * backdrop._faceX -
                         faceWidth / 2,
                     width: faceWidth,
-                    height: mark ? 34 : 26,
-                    child: CustomPaint(painter: _JellyFacePainter(emotion)),
+                    height: 37,
+                    child: Image(
+                      image: backdrop._faceStyle.image(emotion),
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
+                    ),
                   ),
+                  if (!mark)
+                    Positioned(
+                      top: 7,
+                      right: 1,
+                      width: 32,
+                      height: 32,
+                      child: _PearlToken(number),
+                    ),
                   if (focused)
                     Positioned.fill(
                       child: DecoratedBox(
@@ -160,6 +163,36 @@ class _JellySprite extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PearlToken extends StatelessWidget {
+  const _PearlToken(this.number);
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(
+          center: Alignment(-.32, -.48),
+          radius: .88,
+          colors: [Color(0xfffff9e9), Color(0xffeef8ed), Color(0xffa4c6bf)],
+          stops: [0, .48, 1],
+        ),
+        border: Border.all(color: const Color(0xfff9fff0), width: .85),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x52345b53),
+            offset: Offset(0, 1.2),
+            blurRadius: 2,
+          ),
+        ],
+      ),
+      child: Center(child: CeramicStamp('$number', size: 25)),
     );
   }
 }
@@ -279,71 +312,4 @@ class _JellyEffects extends CustomPainter {
       seconds != oldDelegate.seconds ||
       reduceMotion != oldDelegate.reduceMotion ||
       isGlow != oldDelegate.isGlow;
-}
-
-class _JellyFacePainter extends CustomPainter {
-  const _JellyFacePainter(this.emotion);
-
-  final JellyEmotion emotion;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.translate(size.width / 2, size.height * .39);
-    canvas.scale(size.width / 43, size.height / 26);
-    final fill = Paint()..color = const Color(0xff173b49);
-    final stroke = Paint()
-      ..color = fill.color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.25
-      ..strokeCap = StrokeCap.round;
-    for (final eye in const [-10.3, 10.3]) {
-      if (emotion == JellyEmotion.joyful) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(eye - 3.3, 1)
-            ..quadraticBezierTo(eye, -5, eye + 3.3, 1),
-          stroke,
-        );
-      } else {
-        final raised = emotion == JellyEmotion.confused && eye > 0;
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset(eye, raised ? -2 : 0),
-            width: 4.6,
-            height: 6.2,
-          ),
-          fill,
-        );
-        if (raised) {
-          canvas.drawLine(
-            Offset(eye - 3.5, -6),
-            Offset(eye + 3.1, -7.5),
-            stroke,
-          );
-        }
-      }
-    }
-    final mouth = Path()..moveTo(-5.8, 6);
-    switch (emotion) {
-      case JellyEmotion.sad:
-        mouth.quadraticBezierTo(0, 1, 5.8, 6);
-      case JellyEmotion.calm:
-        mouth.quadraticBezierTo(0, 10, 5.8, 6);
-      case JellyEmotion.joyful:
-        mouth.quadraticBezierTo(0, 15, 5.8, 6);
-      case JellyEmotion.confused:
-        mouth.quadraticBezierTo(-1, 10, 5.8, 4);
-    }
-    if (emotion == JellyEmotion.joyful) {
-      canvas.drawPath(mouth..close(), fill);
-    } else {
-      canvas.drawPath(mouth, stroke);
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _JellyFacePainter oldDelegate) =>
-      emotion != oldDelegate.emotion;
 }
