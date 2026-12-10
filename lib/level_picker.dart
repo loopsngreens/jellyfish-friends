@@ -135,21 +135,6 @@ class _CoveWindow extends StatelessWidget {
   }
 }
 
-enum _LevelProgress {
-  closed('Не начат'),
-  ajar('Начат'),
-  open('Пройден');
-
-  const _LevelProgress(this.label);
-
-  final String label;
-
-  static _LevelProgress of(Game game) {
-    if (game.won) return open;
-    return game.canUndo ? ajar : closed;
-  }
-}
-
 class _FieldPicker extends StatelessWidget {
   const _FieldPicker({required this.games, required this.pack});
 
@@ -186,7 +171,7 @@ class _FieldPicker extends StatelessWidget {
                         child: _LevelShell(
                           pack: pack,
                           number: level + 1,
-                          progress: _LevelProgress.of(games[level]),
+                          progress: LevelProgress.of(games[level]),
                           onTap: () => Navigator.of(context).pop(level),
                         ),
                       ),
@@ -211,15 +196,15 @@ class _LevelShell extends StatelessWidget {
 
   final LevelPack pack;
   final int number;
-  final _LevelProgress progress;
+  final LevelProgress progress;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final numberPosition = switch (progress) {
-      _LevelProgress.closed => -.10,
-      _LevelProgress.ajar => -.22,
-      _LevelProgress.open => .53,
+      LevelProgress.closed => -.10,
+      LevelProgress.ajar => -.22,
+      LevelProgress.open => .53,
     };
     return Semantics(
       label: 'Уровень $number. ${progress.label}',
@@ -238,7 +223,7 @@ class _LevelShell extends StatelessWidget {
                     widthFactor: .86,
                     heightFactor: .90,
                     child: Image.asset(
-                      '$_art${pack.name}-${progress.name}.webp',
+                      pack.shellAsset(progress),
                       fit: BoxFit.contain,
                     ),
                   ),

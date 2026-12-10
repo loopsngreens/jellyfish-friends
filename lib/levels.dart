@@ -15,7 +15,25 @@ enum LevelPack {
   int get firstLevel => index * size;
   int get endLevel => firstLevel + size;
 
+  String shellAsset(LevelProgress progress) =>
+      'assets/level_picker/$name-${progress.name}.webp';
+
   static LevelPack forLevel(int level) => values[level ~/ size];
+}
+
+enum LevelProgress {
+  closed('Не начат'),
+  ajar('Начат'),
+  open('Пройден');
+
+  const LevelProgress(this.label);
+
+  final String label;
+
+  static LevelProgress of(Game game) {
+    if (game.won) return open;
+    return game.canUndo ? ajar : closed;
+  }
 }
 
 final levels = List<Puzzle>.unmodifiable([

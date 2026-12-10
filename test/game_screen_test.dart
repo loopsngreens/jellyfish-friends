@@ -967,21 +967,41 @@ void main() {
       await tester.pump();
       await connect(2, 5);
       expect(game.won, isTrue);
+      expect(find.text('Уровень пройден!'), findsOneWidget);
       expect(find.text('Следующий уровень'), findsOneWidget);
+      expect(find.bySemanticsLabel('Отменить ход'), findsNothing);
+      expect(find.bySemanticsLabel('Меню партии'), findsNothing);
+      expect(find.bySemanticsLabel('Начать заново'), findsOneWidget);
+      expect(find.bySemanticsLabel('На главную'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 550));
       expect(victory, findsNothing);
       await tester.pump(const Duration(milliseconds: 40));
       expect(victory, findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Отменить ход'));
+      await tester.tap(find.bySemanticsLabel('Начать заново'));
       await tester.pump();
+      expect(game.bridgeCount, 0);
+      expect(find.text('Уровень пройден!'), findsNothing);
+      expect(find.bySemanticsLabel('Меню партии'), findsOneWidget);
       expect(victory, findsNothing);
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       await tester.pump();
-      await connect(2, 5);
+      await tapControl(tester, 'Отменить ход');
       expect(game.won, isTrue);
       expect(victory, findsNothing);
+      expect(find.text('Уровень пройден!'), findsOneWidget);
+
+      await tapControl(tester, 'На главную');
+      expect(find.byType(OceanBoard), findsNothing);
+      await chooseField(tester, 'Уровень 1');
+      expect(find.text('Уровень пройден!'), findsOneWidget);
+      await press(tester, 'Следующий уровень');
+      expect(
+        tester.widget<OceanBoard>(find.byType(OceanBoard)).game.puzzle,
+        same(levels[1]),
+      );
+      expect(find.text('Уровень пройден!'), findsNothing);
     },
     variant: desktop,
   );
