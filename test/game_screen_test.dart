@@ -803,6 +803,88 @@ void main() {
   }, variant: desktop);
 
   testWidgets(
+    'компании подсвечиваются на стыке, а победный блик не задерживает переход',
+    (tester) async {
+      await startApp(tester);
+      await skipTutorial(tester);
+      await chooseField(tester, 'Уровень 1');
+      final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+      Finder effect(String name) => find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint &&
+            widget.painter.runtimeType.toString() == name,
+      );
+      final companies = effect('_CompanyPainter');
+      final victory = effect('_VictoryPainter');
+      Future<void> connect(int first, int second) async {
+        await tester.tap(jelly(first));
+        await tester.pump();
+        await tester.tap(jelly(second));
+        await tester.pump();
+      }
+
+      for (final (first, second, count) in [
+        (1, 2, 1),
+        (2, 3, 2),
+        (4, 7, 1),
+        (5, 8, 2),
+        (6, 9, 2),
+        (7, 8, 2),
+      ]) {
+        for (var line = 0; line < count; line++) {
+          await connect(first, second);
+        }
+      }
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+      await connect(8, 9);
+      expect(game.companies, hasLength(2));
+      await tester.pump(const Duration(milliseconds: 550));
+      expect(companies, findsNothing);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(companies, findsOneWidget);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pump();
+      expect(companies, findsOneWidget);
+      for (final (first, second) in [(2, 3), (5, 8), (6, 9)]) {
+        await tester.tap(
+          find.bySemanticsLabel(
+            'Связь между медузами $first и $second. Убрать одно соединение',
+          ),
+        );
+        await tester.pump();
+      }
+      expect(companies, findsNothing);
+      await connect(3, 6);
+      await connect(8, 9);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+      await connect(2, 5);
+      expect(game.won, isTrue);
+      expect(find.text('Следующий уровень'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 550));
+      expect(victory, findsNothing);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(victory, findsOneWidget);
+
+      await tester.tap(find.byTooltip('Отменить ход'));
+      await tester.pump();
+      expect(victory, findsNothing);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await tester.pump();
+      await connect(2, 5);
+      expect(game.won, isTrue);
+      expect(victory, findsNothing);
+    },
+    variant: desktop,
+  );
+
+  testWidgets(
     'снятая линия втягивается с текущего кадра, отмена доступна сразу',
     (tester) async {
       await startApp(tester);

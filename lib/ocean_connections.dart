@@ -2,6 +2,8 @@ part of 'ocean_board.dart';
 
 const _contactProgress = .81;
 
+int _bridgeLane(int index, int count) => count == 1 ? 0 : (index == 0 ? -1 : 1);
+
 class _BridgeTransition extends StatefulWidget {
   const _BridgeTransition({
     super.key,
@@ -149,44 +151,29 @@ class _BridgePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final firstCenter = grid.at(first.column, first.row);
     final secondCenter = grid.at(second.column, second.row);
-    final delta = secondCenter - firstCenter;
-    final unit = grid.jellySize;
-    final distance = delta.distance;
-    if (unit <= 0 || distance <= 0) return;
-
-    final axis = delta / distance;
-    final normal = axis.dx == 0 ? const Offset(1, 0) : const Offset(0, 1);
-    final width = grid.bridgeWidth;
-    final gap = math.max(0.0, distance - unit);
-    final laneSpacing = normal * (lane * width * 1.32);
-    final bias = .5 + .075 * (gap / unit).clamp(0.0, 1.0);
-    final joint = firstCenter + delta * bias + laneSpacing;
-    final settle = _smoothStep(.80, 1, progress);
-    final draw = _LinkDrawing(
-      canvas: canvas,
-      backdrop: backdrop,
-      texture: texture,
-      joint: joint,
-      normal: normal,
-      width: width,
-      unit: unit,
-      gap: gap,
-      laneOffset: laneSpacing,
-      settle: settle,
-      curl:
-          (1 - lane.abs().clamp(0.0, 1.0) * .51) *
-          (gap / (width * 3.8)).clamp(.58, 1.0),
-    );
-    draw.arm(
+    final draw = _LinkDrawing.forLink(
+      backdrop,
+      grid,
       firstCenter,
-      axis,
+      secondCenter,
+      lane,
+      progress,
+    );
+    if (draw == null) return;
+    draw.arm(
+      canvas,
+      texture,
+      firstCenter,
+      draw.axis,
       retraction?.first ?? strand.firstFree,
       progress,
       leading: true,
     );
     draw.arm(
+      canvas,
+      texture,
       secondCenter,
-      -axis,
+      -draw.axis,
       retraction?.second ?? strand.secondFree,
       progress,
       leading: false,
@@ -196,10 +183,10 @@ class _BridgePainter extends CustomPainter {
         _smoothStep(_contactProgress - .02, .84, progress) *
         (1 - _smoothStep(.85, .99, progress));
     if (gleam > 0) {
-      final radius = width * (.58 + .50 * settle);
-      final light = Rect.fromCircle(center: joint, radius: radius);
+      final radius = draw.width * (.58 + .50 * draw.settle);
+      final light = Rect.fromCircle(center: draw.joint, radius: radius);
       canvas.drawCircle(
-        joint,
+        draw.joint,
         radius,
         Paint()
           ..shader = RadialGradient(
@@ -227,9 +214,8 @@ class _BridgePainter extends CustomPainter {
 
 class _LinkDrawing {
   const _LinkDrawing({
-    required this.canvas,
     required this.backdrop,
-    required this.texture,
+    required this.axis,
     required this.joint,
     required this.normal,
     required this.width,
@@ -240,9 +226,42 @@ class _LinkDrawing {
     required this.curl,
   });
 
-  final Canvas canvas;
+  static _LinkDrawing? forLink(
+    OceanBackdrop backdrop,
+    _Grid grid,
+    Offset first,
+    Offset second,
+    double lane,
+    double progress,
+  ) {
+    final delta = second - first;
+    final unit = grid.jellySize;
+    final distance = delta.distance;
+    if (unit <= 0 || distance <= 0) return null;
+    final axis = delta / distance;
+    final normal = axis.dx == 0 ? const Offset(1, 0) : const Offset(0, 1);
+    final width = grid.bridgeWidth;
+    final gap = math.max(0.0, distance - unit);
+    final laneOffset = normal * (lane * width * 1.32);
+    final bias = .5 + .075 * (gap / unit).clamp(0.0, 1.0);
+    return _LinkDrawing(
+      backdrop: backdrop,
+      axis: axis,
+      joint: first + delta * bias + laneOffset,
+      normal: normal,
+      width: width,
+      unit: unit,
+      gap: gap,
+      laneOffset: laneOffset,
+      settle: _smoothStep(.80, 1, progress),
+      curl:
+          (1 - lane.abs().clamp(0.0, 1.0) * .51) *
+          (gap / (width * 3.8)).clamp(.58, 1.0),
+    );
+  }
+
   final OceanBackdrop backdrop;
-  final _TentacleTexture? texture;
+  final Offset axis;
   final Offset joint;
   final Offset normal;
   final double width;
@@ -253,6 +272,8 @@ class _LinkDrawing {
   final double curl;
 
   void arm(
+    Canvas canvas,
+    _TentacleTexture? artwork,
     Offset center,
     Offset axis,
     int free,
@@ -268,24 +289,21 @@ class _LinkDrawing {
     final side = leading ? 1.0 : -1.0;
     // Once extended, both lanes follow the same route with separate offsets.
     // The real free slot only determines where this particular pull begins.
-    final socket = axis.dx != 0
-        ? Offset(axis.dx * unit * .24, unit * .20)
-        : Offset(axis.dy < 0 ? -unit * .23 : 0, unit * .22);
     final neck = Offset.lerp(
       origin,
-      center + socket + laneOffset * .52,
+      _socket(center, axis),
       _smoothStep(.08, .69, reach),
     )!;
     final path = _route(center, neck, axis, side, reach);
     final metric = path.computeMetrics().first;
     final initial = math.min(metric.length * .54, slot.size.height * scale);
     final visible = initial + (metric.length - initial) * reach;
-    final artwork = texture;
     if (artwork == null) {
-      if (progress > 0) _paintFallback(metric.extractPath(0, visible));
+      if (progress > 0) _paintFallback(canvas, metric.extractPath(0, visible));
       return;
     }
     _paintRibbon(
+      canvas,
       artwork,
       metric,
       visible,
@@ -295,6 +313,24 @@ class _LinkDrawing {
       scale,
       turn,
       reach,
+    );
+  }
+
+  Offset _socket(Offset center, Offset axis) {
+    final socket = axis.dx != 0
+        ? Offset(axis.dx * unit * .24, unit * .20)
+        : Offset(axis.dy < 0 ? -unit * .23 : 0, unit * .22);
+    return center + socket + laneOffset * .52;
+  }
+
+  Path connectedArm(Offset center, {required bool leading}) {
+    final direction = leading ? axis : -axis;
+    return _route(
+      center,
+      _socket(center, direction),
+      direction,
+      leading ? 1 : -1,
+      1,
     );
   }
 
@@ -376,6 +412,7 @@ class _LinkDrawing {
   }
 
   void _paintRibbon(
+    Canvas canvas,
     _TentacleTexture artwork,
     ui.PathMetric metric,
     double visible,
@@ -460,7 +497,7 @@ class _LinkDrawing {
     );
   }
 
-  void _paintFallback(Path path) {
+  void _paintFallback(Canvas canvas, Path path) {
     canvas.drawPath(
       path,
       Paint()

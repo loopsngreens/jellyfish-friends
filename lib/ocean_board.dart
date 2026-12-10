@@ -11,6 +11,7 @@ import 'puzzle.dart';
 
 part 'ocean_motion.dart';
 part 'ocean_connections.dart';
+part 'ocean_outcomes.dart';
 
 const _boardCornerRadius = 18.0;
 
@@ -140,6 +141,11 @@ class _OceanBoardState extends State<OceanBoard>
   ({BridgeStrand strand, int lane, Map<Bridge, int> position})? _retraction;
   final _pendingSmiles = <int, ({BridgeStrand strand, JellyEmotion before})>{};
   late List<JellyEmotion> _emotions;
+  late Map<Bridge, int> _outcomePosition;
+  List<List<int>> _companies = const [];
+  bool _waitingForCompanies = false;
+  bool _animateCompanies = false;
+  BridgeStrand? _victory;
 
   late final _tentacleListener = ImageStreamListener((info, synchronous) {
     _disposeTexture();
@@ -153,6 +159,7 @@ class _OceanBoardState extends State<OceanBoard>
     super.initState();
     _observedConnection = widget.game.lastConnection;
     _emotions = widget.game.emotions;
+    _updateOutcome(widget.game, _emotions);
   }
 
   @override
@@ -165,6 +172,9 @@ class _OceanBoardState extends State<OceanBoard>
     if (_reduceMotion) {
       _retraction = null;
       _pendingSmiles.clear();
+      _waitingForCompanies = false;
+      _animateCompanies = false;
+      _victory = null;
     }
     if (_reduceMotion || !TickerMode.valuesOf(context).enabled) {
       if (_ticker.isActive) _ticker.stop();
@@ -182,7 +192,8 @@ class _OceanBoardState extends State<OceanBoard>
     final game = widget.game;
     final connection = game.lastConnection;
     final emotions = game.emotions;
-    if (!identical(oldWidget.game, widget.game)) {
+    final sameGame = identical(oldWidget.game, game);
+    if (!sameGame) {
       _newConnection = null;
       _pendingSmiles.clear();
       _resetBlink(_seconds.value);
@@ -212,8 +223,33 @@ class _OceanBoardState extends State<OceanBoard>
     if (!identical(_retraction?.position, game.bridges)) {
       _retraction = null;
     }
+    if (!sameGame || !identical(_outcomePosition, game.bridges)) {
+      _updateOutcome(
+        game,
+        emotions,
+        waitForContact:
+            sameGame &&
+            connection != null &&
+            !identical(_observedConnection, connection) &&
+            !_reduceMotion,
+      );
+    }
     _observedConnection = connection;
     _emotions = emotions;
+  }
+
+  void _updateOutcome(
+    Game game,
+    List<JellyEmotion> emotions, {
+    bool waitForContact = false,
+  }) {
+    _outcomePosition = game.bridges;
+    _companies = emotions.firstOrNull == JellyEmotion.confused
+        ? game.companies
+        : const [];
+    _waitingForCompanies = waitForContact && _companies.isNotEmpty;
+    _animateCompanies = false;
+    _victory = null;
   }
 
   void _resetBlink(double now) {
@@ -255,11 +291,22 @@ class _OceanBoardState extends State<OceanBoard>
     _blink.value = (index: index, openness: 1);
   }
 
-  void _showSmiles(BridgeStrand strand) {
-    if (!_pendingSmiles.values.any((pending) => pending.strand == strand))
-      return;
+  void _onContact(BridgeStrand strand) {
+    final game = widget.game;
+    final latest = identical(game.lastConnection, strand) && !_reduceMotion;
+    final showCompanies = latest && _waitingForCompanies;
+    final showVictory = latest && game.won;
+    final smiles = _pendingSmiles.values.any(
+      (pending) => pending.strand == strand,
+    );
+    if (!showCompanies && !showVictory && !smiles) return;
     setState(() {
       _pendingSmiles.removeWhere((_, pending) => pending.strand == strand);
+      if (showCompanies) {
+        _waitingForCompanies = false;
+        _animateCompanies = true;
+      }
+      if (showVictory) _victory = strand;
     });
   }
 
@@ -333,6 +380,12 @@ class _OceanBoardState extends State<OceanBoard>
           builder: (context, constraints) {
             final fish = game.puzzle.jellyfish;
             final grid = _Grid(constraints.biggest, fish, stretch: !framed);
+            final showCompanies =
+                _companies.isNotEmpty && !_waitingForCompanies;
+            final victory = _victory;
+            final geometry = showCompanies || victory != null
+                ? _OutcomeGeometry(game, grid, backdrop)
+                : null;
             Widget drawStrand(
               BridgeStrand strand,
               int lane, {
@@ -349,7 +402,7 @@ class _OceanBoardState extends State<OceanBoard>
                 play: identical(strand, _newConnection),
                 animate: !_reduceMotion,
                 texture: _tentacleTexture,
-                onContact: () => _showSmiles(strand),
+                onContact: () => _onContact(strand),
                 retraction: retracting
                     ? (
                         first: game.freeTentacles(strand.first),
@@ -396,6 +449,12 @@ class _OceanBoardState extends State<OceanBoard>
                     child: const SizedBox.expand(),
                   ),
                 ),
+                if (showCompanies)
+                  _CompanyEffect(
+                    key: ObjectKey(_outcomePosition),
+                    shapes: geometry!.companyShapes(_companies),
+                    animate: _animateCompanies,
+                  ),
                 Positioned.fill(
                   child: IgnorePointer(
                     child: RepaintBoundary(
@@ -407,9 +466,7 @@ class _OceanBoardState extends State<OceanBoard>
                                 in game.strandsFor(bridge).indexed)
                               drawStrand(
                                 strand,
-                                game.bridges[bridge] == 1
-                                    ? 0
-                                    : (lane == 0 ? -1 : 1),
+                                _bridgeLane(lane, game.bridges[bridge]!),
                               ),
                           if (retraction != null)
                             drawStrand(
@@ -422,6 +479,11 @@ class _OceanBoardState extends State<OceanBoard>
                     ),
                   ),
                 ),
+                if (victory != null)
+                  _VictoryEffect(
+                    key: ObjectKey(victory),
+                    wave: geometry!.victoryWave(victory),
+                  ),
                 for (final (index, jelly) in fish.indexed)
                   Positioned.fromRect(
                     key: ValueKey((game.puzzle, index)),

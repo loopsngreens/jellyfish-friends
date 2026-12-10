@@ -140,23 +140,27 @@ class Game {
     ];
   }
 
-  bool get won {
-    if (completeJellyfish != puzzle.jellyfish.length) return false;
-    final reached = <int>{0};
-    final pending = [0];
-    while (pending.isNotEmpty) {
-      final current = pending.removeLast();
-      for (final bridge in bridges.keys) {
-        final neighbor = switch (bridge) {
-          (:final from, :final to) when from == current => to,
-          (:final from, :final to) when to == current => from,
-          _ => null,
-        };
-        if (neighbor != null && reached.add(neighbor)) pending.add(neighbor);
-      }
+  List<List<int>> get companies {
+    final adjacent = List.generate(puzzle.jellyfish.length, (_) => <int>[]);
+    for (final bridge in bridges.keys) {
+      adjacent[bridge.from].add(bridge.to);
+      adjacent[bridge.to].add(bridge.from);
     }
-    return reached.length == puzzle.jellyfish.length;
+    final reached = <int>{};
+    final companies = <List<int>>[];
+    for (var index = 0; index < adjacent.length; index++) {
+      if (!reached.add(index)) continue;
+      final members = [index];
+      for (var cursor = 0; cursor < members.length; cursor++) {
+        members.addAll(adjacent[members[cursor]].where(reached.add));
+      }
+      companies.add(members);
+    }
+    return companies;
   }
+
+  bool get won =>
+      completeJellyfish == puzzle.jellyfish.length && companies.length == 1;
 
   BridgeResult canConnect(int first, int second) {
     final bridge = bridgeBetween(first, second);
