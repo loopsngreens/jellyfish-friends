@@ -236,6 +236,17 @@ void main() {
     expect(find.bySemanticsLabel('Уровень 21. Не начат'), findsOneWidget);
     Finder shellArt(int number) =>
         find.descendant(of: levelChoice(number), matching: find.byType(Image));
+    final first = tester.getCenter(shellArt(21));
+    final middle = tester.getCenter(shellArt(22));
+    final third = tester.getCenter(shellArt(23));
+    final secondRow = tester.getCenter(shellArt(24));
+    final last = tester.getCenter(shellArt(30));
+    expect(first.dy, middle.dy);
+    expect(middle.dy, third.dy);
+    expect(secondRow.dy, greaterThan(first.dy));
+    expect(secondRow.dx, closeTo(first.dx, .5));
+    expect(last.dx, closeTo(middle.dx, .5));
+    expect(tester.getSize(shellArt(21)).width, greaterThanOrEqualTo(75));
     expect(
       tester.getRect(shellArt(22)).left - tester.getRect(shellArt(21)).right,
       greaterThanOrEqualTo(12),

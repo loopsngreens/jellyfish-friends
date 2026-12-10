@@ -157,28 +157,33 @@ class _FieldPicker extends StatelessWidget {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
-            child: GridView.count(
-              primary: false,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              crossAxisCount: 5,
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 18,
-              mainAxisExtent: 84,
-              children: [
-                for (
-                  var level = pack.firstLevel;
-                  level < pack.endLevel;
-                  level++
-                )
-                  _LevelShell(
-                    pack: pack,
-                    number: level + 1,
-                    progress: _LevelProgress.of(games[level]),
-                    onTap: () => Navigator.of(context).pop(level),
-                  ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                const spacing = 12.0;
+                final side = ((bounds.maxWidth - 2 * spacing) / 3)
+                    .floorToDouble();
+                return Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: spacing,
+                  runSpacing: 14,
+                  children: [
+                    for (
+                      var level = pack.firstLevel;
+                      level < pack.endLevel;
+                      level++
+                    )
+                      SizedBox.square(
+                        dimension: side,
+                        child: _LevelShell(
+                          pack: pack,
+                          number: level + 1,
+                          progress: _LevelProgress.of(games[level]),
+                          onTap: () => Navigator.of(context).pop(level),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ),
