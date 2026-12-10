@@ -9,6 +9,7 @@ class LagoonButton extends StatelessWidget {
     required this.label,
     this.mark,
     this.glass = false,
+    this.compact = false,
   });
 
   static const _ink = Color(0xff193f41);
@@ -17,13 +18,15 @@ class LagoonButton extends StatelessWidget {
   final String label;
   final String? mark;
   final bool glass;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final mark = this.mark;
     return Align(
+      widthFactor: compact ? 1 : null,
       child: SizedBox(
-        width: glass ? 330 : 260,
+        width: compact ? 178 : (glass ? 330 : 260),
         child: DecoratedBox(
           decoration: BoxDecoration(
             image: DecorationImage(
@@ -39,10 +42,12 @@ class LagoonButton extends StatelessWidget {
             onPressed: onPressed,
             style: TextButton.styleFrom(
               foregroundColor: _ink,
-              minimumSize: Size.fromHeight(glass ? 65 : 54),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              minimumSize: Size.fromHeight(compact ? 48 : (glass ? 65 : 54)),
+              padding: compact
+                  ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+                  : const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontSize: glass ? 20 : 16,
+                fontSize: compact ? 15 : (glass ? 20 : 16),
                 fontWeight: FontWeight.w900,
               ),
             ),

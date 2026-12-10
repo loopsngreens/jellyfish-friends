@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart'
         ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfish_friends/ceramic_stamp.dart';
+import 'package:jellyfish_friends/lagoon_button.dart';
 import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/main.dart';
 import 'package:jellyfish_friends/ocean_board.dart';
@@ -77,74 +78,87 @@ Future<void> skipTutorial(WidgetTester tester) async {
 
 void main() {
   const desktop = TargetPlatformVariant({TargetPlatform.windows});
-  testWidgets('обучение проводит через двойные связи, отмену и победу', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await startApp(tester);
-    await press(tester, 'Играть');
-    expect(find.text('Первые щупальца'), findsOneWidget);
-    expect(find.text('0 из 5 медуз готовы'), findsOneWidget);
-    expect(tester.getCenter(jelly(1)).dy, tester.getCenter(jelly(3)).dy);
-    expect(tester.getCenter(jelly(2)).dx, tester.getCenter(jelly(4)).dx);
-    expect(tester.getCenter(jelly(3)).dx, tester.getCenter(jelly(5)).dx);
+  testWidgets(
+    'обучение открывается из игры и ведёт на уровень 1 без подсчёта подсказок',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await startApp(tester);
+      await press(tester, 'Играть');
 
-    Future<void> tapJelly(int index) async {
-      await tester.tap(jelly(index));
-      await tester.pumpAndSettle();
-    }
+      expect(find.text('Обучение'), findsOneWidget);
+      expect(find.text('Познакомь медуз'), findsOneWidget);
+      expect(find.textContaining('Задача 1 из'), findsNothing);
+      expect(
+        tester
+            .widget<LagoonButton>(
+              find.widgetWithText(LagoonButton, 'Подсказка'),
+            )
+            .glass,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<LagoonButton>(find.widgetWithText(LagoonButton, 'Заново'))
+            .glass,
+        isFalse,
+      );
 
-    Future<void> connect(int first, int second) async {
-      await tapJelly(first);
-      await tapJelly(second);
-    }
+      Game game() => tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+      Future<void> connect(int first, int second) async {
+        await tapChoice(tester, jelly(first));
+        await tapChoice(tester, jelly(second));
+      }
 
-    Future<void> remove(int first, int second) async {
-      await tester.tap(
+      Future<void> remove(int first, int second) => tapChoice(
+        tester,
         find.bySemanticsLabel(
           'Связь между медузами $first и $second. Убрать одно соединение',
         ),
       );
-      await tester.pumpAndSettle();
-    }
 
-    await connect(1, 3);
-    expect(
-      find.textContaining('не проходит сквозь другую медузу'),
-      findsOneWidget,
-    );
-    await tapJelly(4);
-    expect(find.textContaining('По диагонали нельзя'), findsOneWidget);
-    await tapJelly(2);
-    await connect(2, 4);
-    await connect(2, 4);
-    await remove(2, 4);
-    await press(tester, 'Отменить');
-    await connect(3, 5);
-    expect(find.text('5 из 5 медуз готовы'), findsOneWidget);
-    expect(
-      find.text('Получилось две компании, но нам нужна одна большая!'),
-      findsOneWidget,
-    );
-    expect(expression(tester, 2), 'В замешательстве');
-    expect(find.text('К уровню 1'), findsNothing);
+      expect(find.textContaining('Начни с нажатия'), findsNothing);
+      await press(tester, 'Подсказка');
+    expect(find.text('Начни с нажатия на медузу.'), findsOneWidget);
+      await connect(2, 1);
+      await press(tester, 'Дальше');
 
-    await remove(3, 5);
-    await remove(2, 4);
-    await connect(4, 5);
-    await connect(2, 3);
-    expect(find.text('5 из 5 медуз готовы'), findsOneWidget);
-    expect(find.text('Компания собрана!'), findsOneWidget);
-    expect(expression(tester, 2), 'Радуется');
-    await press(tester, 'К уровню 1');
-    expect(
-      tester.widget<OceanBoard>(find.byType(OceanBoard)).game.puzzle.title,
-      'Уровень 1',
-    );
-  }, variant: desktop);
+      await connect(2, 3);
+      await press(tester, 'Правила');
+      expect(find.text('Когда победа?'), findsOneWidget);
+      await tapControl(tester, 'Закрыть правила');
+      expect(game().bridgeCount, 1);
+      await press(tester, 'Заново');
+      expect(find.text('Сколько ещё нужно?'), findsOneWidget);
+      expect(game().bridgeCount, 0);
+      await connect(2, 3);
+      await connect(2, 3);
+      await connect(2, 1);
+      await press(tester, 'Дальше');
+
+      expect(game().completeJellyfish, 4);
+      expect(game().won, isFalse);
+      await press(tester, 'Подсказка');
+      await press(tester, 'Ещё подсказка');
+      await remove(3, 4);
+      expect(find.textContaining('Линия снята'), findsOneWidget);
+      await tapControl(tester, 'Отменить ход');
+      expect(game().bridgeCount, 3);
+      await remove(1, 2);
+      await remove(3, 4);
+      await connect(1, 3);
+      await connect(2, 4);
+      expect(game().won, isTrue);
+      expect(find.text('Вся компания в сборе!'), findsOneWidget);
+      expect(find.text('Подсказки по запросу'), findsNothing);
+      await press(tester, 'К уровню 1');
+      expect(game().puzzle.title, 'Уровень 1');
+      expect(tester.takeException(), isNull);
+    },
+    variant: desktop,
+  );
 
   testWidgets('пропуск запоминается, а правила запускают повтор обучения', (
     tester,
@@ -153,7 +167,7 @@ void main() {
     await skipTutorial(tester);
     await goHome(tester);
     await press(tester, 'Играть');
-    expect(find.text('Первые щупальца'), findsNothing);
+    expect(find.text('Обучение'), findsNothing);
     final board = tester.widget<OceanBoard>(find.byType(OceanBoard));
     await tester.tap(jelly(1));
     await tester.tap(jelly(2));
@@ -161,7 +175,7 @@ void main() {
     await goHome(tester);
     await press(tester, 'Правила');
     await press(tester, 'Пройти обучение');
-    expect(find.text('Первые щупальца'), findsOneWidget);
+    expect(find.text('Обучение'), findsOneWidget);
     await press(tester, 'Пропустить');
     await press(tester, 'Продолжить');
     expect(
@@ -182,9 +196,9 @@ void main() {
     expect(find.text('Играть'), findsOneWidget);
     expect(find.byType(OceanBoard), findsNothing);
     await press(tester, 'Правила');
-    expect(find.textContaining('В океанских бухтах'), findsOneWidget);
-    await tester.tap(find.byTooltip('Закрыть'));
-    await tester.pumpAndSettle();
+    expect(find.text('Правила игры'), findsOneWidget);
+    expect(find.text('Что значит число на жемчужине?'), findsOneWidget);
+    await tapControl(tester, 'Закрыть правила');
     await press(tester, 'Уровни');
     expect(find.text('Выбрать бухту'), findsOneWidget);
     expect(find.text('Песчаная бухта'), findsNothing);
@@ -228,42 +242,41 @@ void main() {
     expect(tester.takeException(), isNull);
   }, variant: desktop);
 
-  testWidgets('правила листаются и показывают семь иллюстраций', (
+  testWidgets('памятка показывает все четыре правила и открывает обучение', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 640);
+    tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await startApp(tester);
     await press(tester, 'Правила');
 
-    const illustrations = [
-      'bay-before.jpg',
-      'bay-after.jpg',
-      'tentacle-count.webp',
-      'nearest-neighbor.webp',
-      'clear-path.webp',
-      'two-connections.webp',
-      'one-company.webp',
-    ];
-    for (final (index, art) in illustrations.indexed) {
-      expect(find.text('${index + 1} / 7'), findsOneWidget);
-      final image = find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image == AssetImage('assets/rules/$art') &&
-            (widget.semanticLabel?.isNotEmpty ?? false),
-      );
-      expect(image, findsOneWidget);
-      expect(find.text('Пропустить обучение'), findsNothing);
-      expect(find.text('Пройти обучение'), findsOneWidget);
-      if (index < illustrations.length - 1) await press(tester, 'Дальше');
-    }
-    await press(tester, 'Назад');
-    expect(find.text('До двух связей для пары'), findsOneWidget);
-    await press(tester, 'Дальше');
-    await press(tester, 'Готово');
+    expect(find.text('Что значит число на жемчужине?'), findsOneWidget);
+    expect(
+      find.text(
+        'Столько новых друзей хочет завести медуза. '
+        'Каждая дружеская связь занимает по одному щупальцу у обеих медуз.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'Между двумя соседними медузами можно наладить до двух связей.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Нажми на связь, чтобы убрать одну линию. Ракушка со стрелкой отменяет последний ход.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('по связям до любой другой.'), findsOneWidget);
+
+    await press(tester, 'Пройти обучение');
+    expect(find.text('Познакомь медуз'), findsOneWidget);
+    await press(tester, 'Пропустить');
     expect(find.text('Играть'), findsOneWidget);
     expect(tester.takeException(), isNull);
   }, variant: desktop);
@@ -273,14 +286,10 @@ void main() {
     (tester) async {
       await startApp(tester);
       await press(tester, 'Правила');
-      await press(tester, 'Дальше');
-      final close = find.byTooltip('Закрыть');
-      await tester.ensureVisible(close);
-      await tester.tap(close);
-      await tester.pumpAndSettle();
+      await tapControl(tester, 'Закрыть правила');
       expect(find.text('Играть'), findsOneWidget);
       await press(tester, 'Играть');
-      expect(find.text('Первые щупальца'), findsOneWidget);
+      expect(find.text('Обучение'), findsOneWidget);
       await press(tester, 'Пропустить');
       expect(
         tester.widget<OceanBoard>(find.byType(OceanBoard)).game.puzzle.title,

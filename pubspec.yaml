@@ -35,7 +35,6 @@ flutter:
     - assets/backgrounds/sunny-cove.webp
     - assets/backgrounds/sea-glass.webp
     - assets/backgrounds/coral-garden.webp
-    - assets/rules/
   fonts:
     - family: Nunito
       fonts:

@@ -10,15 +10,17 @@ import 'level_picker.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
-import 'rules_slides.dart';
+import 'rules_sheet.dart';
 import 'start_screen.dart';
 import 'tutorial_progress.dart';
-import 'tutorial_screen.dart';
+import 'tutorial_lesson.dart';
 
 void main() => runApp(const JellyfishFriends());
 
 class JellyfishFriends extends StatelessWidget {
-  const JellyfishFriends({super.key});
+  const JellyfishFriends({super.key, this.home});
+
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +91,7 @@ class JellyfishFriends extends StatelessWidget {
           ],
         );
       },
-      home: const _GameSession(),
+      home: home ?? const _GameSession(),
     );
   }
 }
@@ -143,7 +145,12 @@ class _GameSessionState extends State<_GameSession> {
 
   Future<void> _openTutorial({required bool firstPlay}) async {
     final seen = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => TutorialScreen(firstPlay: firstPlay)),
+      MaterialPageRoute(
+        builder: (context) => TutorialLesson(
+          onDone: () => Navigator.of(context).pop(true),
+          doneLabel: firstPlay ? 'К уровню 1' : 'Готово',
+        ),
+      ),
     );
     if (!mounted || seen != true) return;
     _tutorialSeen = true;
@@ -152,7 +159,7 @@ class _GameSessionState extends State<_GameSession> {
   }
 
   Future<void> _showRules() async {
-    final practice = await showRulesSlides(context);
+    final practice = await showRulesSheet(context, offerTutorial: true);
     if (mounted && practice == true) await _openTutorial(firstPlay: false);
   }
 
