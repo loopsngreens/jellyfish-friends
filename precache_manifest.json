@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.bin.76ca41f5.json",
-      "hash": "76ca41f5",
-      "size": 6138,
+      "url": "assets/AssetManifest.8fded626.bin",
+      "hash": "8fded626",
+      "size": 5598,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.ef9ded26.bin",
-      "hash": "ef9ded26",
-      "size": 4600,
+      "url": "assets/AssetManifest.bin.52c6f1d8.json",
+      "hash": "52c6f1d8",
+      "size": 7466,
       "urlHashed": true
     },
     {
@@ -89,6 +89,78 @@
       "url": "assets/assets/controls/stone-resume.0abbf467.webp",
       "hash": "0abbf467",
       "size": 15852,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/glass-calm.f71f8b4f.webp",
+      "hash": "f71f8b4f",
+      "size": 12352,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/glass-confused.d882b1c1.webp",
+      "hash": "d882b1c1",
+      "size": 13214,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/glass-joyful.5c307392.webp",
+      "hash": "5c307392",
+      "size": 14562,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/glass-sad.abac6221.webp",
+      "hash": "abac6221",
+      "size": 13136,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/paper-calm.2a12b470.webp",
+      "hash": "2a12b470",
+      "size": 11906,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/paper-confused.1e629047.webp",
+      "hash": "1e629047",
+      "size": 11822,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/paper-joyful.202f9640.webp",
+      "hash": "202f9640",
+      "size": 12654,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/paper-sad.707ce338.webp",
+      "hash": "707ce338",
+      "size": 13098,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/puppet-calm.bac3c876.webp",
+      "hash": "bac3c876",
+      "size": 12506,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/puppet-confused.67c739e7.webp",
+      "hash": "67c739e7",
+      "size": 12908,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/puppet-joyful.3929b318.webp",
+      "hash": "3929b318",
+      "size": 14650,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/puppet-sad.8419eb81.webp",
+      "hash": "8419eb81",
+      "size": 13126,
       "urlHashed": true
     },
     {
@@ -435,7 +507,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "1ec85315",
+      "hash": "389d3ca1",
       "size": 15559,
       "urlHashed": false
     },
@@ -452,15 +524,15 @@
       "urlHashed": true
     },
     {
-      "url": "main.dart.d9765e2b.wasm",
-      "hash": "d9765e2b",
-      "size": 1927607,
+      "url": "main.dart.37cfe21c.wasm",
+      "hash": "37cfe21c",
+      "size": 1916841,
       "urlHashed": true
     },
     {
-      "url": "main.dart.f9dde7a4.js",
-      "hash": "f9dde7a4",
-      "size": 2570694,
+      "url": "main.dart.50e2dabf.js",
+      "hash": "50e2dabf",
+      "size": 2571578,
       "urlHashed": true
     },
     {
