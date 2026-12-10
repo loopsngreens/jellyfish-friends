@@ -222,6 +222,9 @@ class _BridgePainter extends CustomPainter {
   bool shouldRepaint(covariant _BridgePainter oldDelegate) =>
       oldDelegate.backdrop != backdrop ||
       oldDelegate.grid.size != grid.size ||
+      oldDelegate.grid.stepY != grid.stepY ||
+      oldDelegate.grid.jellySize != grid.jellySize ||
+      oldDelegate.grid.verticalOffset != grid.verticalOffset ||
       oldDelegate.first != first ||
       oldDelegate.second != second ||
       oldDelegate.strand != strand ||

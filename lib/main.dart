@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'brush_icon.dart';
 import 'fullscreen_control.dart';
+import 'game_rules_button.dart';
 import 'level_picker.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
@@ -392,19 +393,28 @@ class _GameScreenState extends State<_GameScreen> {
             minimum: const EdgeInsets.only(top: 12, bottom: 8),
             child: Column(
               children: [
+                const GameRulesButton(),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, viewport) {
                       final innerWidth = max(0.0, viewport.maxWidth - 12);
-                      const statusHeight = 92.0;
+                      final statusHeight = (viewport.maxHeight - 370).clamp(
+                        40.0,
+                        92.0,
+                      );
+                      const boardPadding = 8.0;
+                      const topClearance =
+                          GameRulesButton.boardClearance - boardPadding;
                       final boardWidth = min(innerWidth, 620.0);
                       final boardHeight = max(
-                        140.0,
-                        viewport.maxHeight - statusHeight - 16,
+                        140.0 + topClearance,
+                        viewport.maxHeight - statusHeight - 2 * boardPadding,
                       );
                       return Center(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: boardPadding,
+                          ),
                           child: SizedBox(
                             width: boardWidth,
                             child: Column(
@@ -416,6 +426,7 @@ class _GameScreenState extends State<_GameScreen> {
                                     backdrop: backdrop,
                                     selected: _selected,
                                     framed: false,
+                                    topClearance: topClearance,
                                     onJellyfish: _tapJellyfish,
                                     onBridge: _removeBridge,
                                     onBackground: _cancel,

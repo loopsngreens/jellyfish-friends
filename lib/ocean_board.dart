@@ -100,6 +100,7 @@ class OceanBoard extends StatefulWidget {
     required this.onBackground,
     this.highlighted,
     this.framed = true,
+    this.topClearance,
   });
 
   final Game game;
@@ -110,6 +111,7 @@ class OceanBoard extends StatefulWidget {
   final VoidCallback onBackground;
   final int? highlighted;
   final bool framed;
+  final double? topClearance;
 
   static const tutorialRatio = 1.5;
 
@@ -387,7 +389,12 @@ class _OceanBoardState extends State<OceanBoard>
         child: LayoutBuilder(
           builder: (context, constraints) {
             final fish = game.puzzle.jellyfish;
-            final grid = _Grid(constraints.biggest, fish, stretch: !framed);
+            final grid = _Grid(
+              constraints.biggest,
+              fish,
+              stretch: !framed,
+              topClearance: widget.topClearance,
+            );
             final showCompanies =
                 _companies.isNotEmpty && !_waitingForCompanies;
             final victory = _victory;
@@ -616,13 +623,18 @@ class JellyMark extends StatelessWidget {
 }
 
 class _Grid {
-  factory _Grid(Size size, List<Jellyfish> fish, {required bool stretch}) {
+  factory _Grid(
+    Size size,
+    List<Jellyfish> fish, {
+    required bool stretch,
+    double? topClearance,
+  }) {
     final columns = fish.map((jelly) => jelly.column).toSet().toList()..sort();
     final rows = fish.map((jelly) => jelly.row).toSet().toList()..sort();
     final widthStep = size.width / (columns.length + .55);
     final heightStep = size.height / (rows.length + .55);
     final shortStep = math.min(widthStep, heightStep);
-    return _Grid._(
+    final centered = _Grid._(
       size,
       fish,
       columns,
@@ -630,6 +642,34 @@ class _Grid {
       stretch ? widthStep : shortStep,
       stretch ? heightStep : shortStep,
     );
+    if (topClearance == null) return centered;
+
+    // Use the grid's existing margins before reducing the space between rows.
+    const jellyHeight = _jellyAboveCenter + _jellyBelowCenter;
+    final available = math.max(
+      0.0,
+      size.height - topClearance - centered._edgeGap,
+    );
+    final maxJellySize = math.min(centered.jellySize, available / jellyHeight);
+    final rowSpan = math.max(0.0, available - maxJellySize * jellyHeight);
+    final stepY = rows.length == 1
+        ? centered.stepY
+        : math.min(centered.stepY, rowSpan / (rows.length - 1));
+    final grid = stepY == centered.stepY && maxJellySize == centered.jellySize
+        ? centered
+        : _Grid._(
+            size,
+            fish,
+            columns,
+            rows,
+            centered.stepX,
+            stepY,
+            maxJellySize: maxJellySize,
+          );
+    final topRow = grid.at(fish.first.column, rows.first).dy;
+    grid.verticalOffset =
+        topClearance - (topRow - grid.jellySize * _jellyAboveCenter);
+    return grid;
   }
 
   _Grid._(
@@ -638,21 +678,22 @@ class _Grid {
     this._columns,
     this._rows,
     this.stepX,
-    this.stepY,
-  ) {
+    this.stepY, {
+    double maxJellySize = double.infinity,
+  }) {
     final centers = [for (final jelly in fish) at(jelly.column, jelly.row)];
-    final edgeGap = math.max(
-      _step * .045,
-      _boardCornerRadius * (1 - 1 / math.sqrt2),
-    );
-    var limit = size.shortestSide;
+    final edgeGap = _edgeGap;
+    var limit = math.min(size.shortestSide, maxJellySize);
     for (final (index, center) in centers.indexed) {
       limit = math.min(
         limit,
         (math.min(center.dx, size.width - center.dx) - edgeGap) / .52,
       );
-      limit = math.min(limit, (center.dy - edgeGap) / .5);
-      limit = math.min(limit, (size.height - center.dy - edgeGap) / .69);
+      limit = math.min(limit, (center.dy - edgeGap) / _jellyAboveCenter);
+      limit = math.min(
+        limit,
+        (size.height - center.dy - edgeGap) / _jellyBelowCenter,
+      );
       for (final other in centers.skip(index + 1)) {
         final delta = other - center;
         // Leave a tappable corridor between neighbors, including extended tips.
@@ -668,6 +709,8 @@ class _Grid {
   }
 
   static const _connectionGap = 12.0;
+  static const _jellyAboveCenter = .5;
+  static const _jellyBelowCenter = .69;
 
   final Size size;
   final List<int> _columns;
@@ -675,14 +718,19 @@ class _Grid {
   final double stepX;
   final double stepY;
   late final double jellySize;
+  double verticalOffset = 0;
 
   double get _step => math.min(stepX, stepY);
+  double get _edgeGap =>
+      math.max(_step * .045, _boardCornerRadius * (1 - 1 / math.sqrt2));
   double get bridgeWidth => math.max(2.4, math.min(_step * .96, 86) * .068);
 
   Offset at(int column, int row) => Offset(
     size.width / 2 +
         (_columns.indexOf(column) - (_columns.length - 1) / 2) * stepX,
-    size.height / 2 + (_rows.indexOf(row) - (_rows.length - 1) / 2) * stepY,
+    size.height / 2 +
+        (_rows.indexOf(row) - (_rows.length - 1) / 2) * stepY +
+        verticalOffset,
   );
 
   Rect bridgeHitbox(Jellyfish first, Jellyfish second) {

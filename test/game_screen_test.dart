@@ -84,6 +84,42 @@ Future<void> skipTutorial(WidgetTester tester) async {
 
 void main() {
   const desktop = TargetPlatformVariant({TargetPlatform.windows});
+
+  testWidgets('правила открываются над полем и сохраняют ход и выбор', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await startApp(tester);
+    await skipTutorial(tester);
+
+    final rules = find.byTooltip('Правила');
+    final button = tester.getRect(rules);
+    expect(button.right, closeTo(346, .1));
+    expect(tester.getTopLeft(jelly(1)).dy - button.bottom, closeTo(50, .1));
+
+    for (final number in [1, 2, 3]) {
+      await tester.tap(jelly(number));
+      await tester.pumpAndSettle();
+    }
+    OceanBoard board() => tester.widget<OceanBoard>(find.byType(OceanBoard));
+    final game = board().game;
+    expect(game.bridgeCount, 1);
+    expect(board().selected, 2);
+
+    await tapControl(tester, 'Правила');
+    expect(find.text('Правила игры'), findsOneWidget);
+    expect(find.text('Кого можно соединить?'), findsOneWidget);
+    expect(find.text('Пройти обучение'), findsNothing);
+    await tapControl(tester, 'Закрыть правила');
+    expect(find.text('Правила игры'), findsNothing);
+    expect(board().game, same(game));
+    expect(game.bridgeCount, 1);
+    expect(board().selected, 2);
+  }, variant: desktop);
+
   testWidgets(
     'обучение открывается из игры и ведёт на уровень 1 без подсчёта подсказок',
     (tester) async {
