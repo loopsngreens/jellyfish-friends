@@ -14,7 +14,7 @@ class LagoonButton extends StatelessWidget {
 
   static const _ink = Color(0xff193f41);
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String label;
   final String? mark;
   final bool glass;
@@ -23,6 +23,9 @@ class LagoonButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mark = this.mark;
+    final enabled = onPressed != null;
+    final disabledInk = _ink.withValues(alpha: .72);
+    final iconColor = enabled ? _ink : disabledInk;
     return Align(
       widthFactor: compact ? 1 : null,
       child: SizedBox(
@@ -36,12 +39,14 @@ class LagoonButton extends StatelessWidget {
                     : 'assets/controls/home-sand.webp',
               ),
               fit: BoxFit.fill,
+              opacity: enabled ? 1 : .48,
             ),
           ),
           child: TextButton(
             onPressed: onPressed,
             style: TextButton.styleFrom(
               foregroundColor: _ink,
+              disabledForegroundColor: disabledInk,
               minimumSize: Size.fromHeight(compact ? 48 : (glass ? 65 : 54)),
               padding: compact
                   ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
@@ -55,13 +60,13 @@ class LagoonButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (!glass && mark != null) ...[
-                  BrushIcon(mark, size: 22, color: _ink),
+                  BrushIcon(mark, size: 22, color: iconColor),
                   const SizedBox(width: 7),
                 ],
                 Flexible(child: Text(label, textAlign: TextAlign.center)),
                 if (glass && mark != null) ...[
                   const SizedBox(width: 7),
-                  BrushIcon(mark, size: 23, color: _ink),
+                  BrushIcon(mark, size: 23, color: iconColor),
                 ],
               ],
             ),

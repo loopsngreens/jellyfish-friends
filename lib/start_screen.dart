@@ -17,7 +17,7 @@ class StartScreen extends StatelessWidget {
 
   final String? resumeTitle;
   final VoidCallback onPlay;
-  final VoidCallback onChooseField;
+  final VoidCallback? onChooseField;
   final VoidCallback onRules;
 
   @override

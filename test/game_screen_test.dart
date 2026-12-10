@@ -57,6 +57,12 @@ Finder cove(LevelPack pack) => find.bySemanticsLabel(
 Finder levelChoice(int number) =>
     find.bySemanticsLabel(RegExp('^Уровень $number\\. '));
 
+bool levelPickerEnabled(WidgetTester tester) =>
+    tester
+        .widget<LagoonButton>(find.widgetWithText(LagoonButton, 'Уровни'))
+        .onPressed !=
+    null;
+
 Future<void> tapChoice(WidgetTester tester, Finder choice) async {
   await tester.ensureVisible(choice);
   await tester.tap(choice);
@@ -86,6 +92,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await startApp(tester);
+      expect(levelPickerEnabled(tester), isFalse);
       await press(tester, 'Играть');
 
       expect(find.text('Обучение'), findsOneWidget);
@@ -121,7 +128,7 @@ void main() {
 
       expect(find.textContaining('Начни с нажатия'), findsNothing);
       await press(tester, 'Подсказка');
-    expect(find.text('Начни с нажатия на медузу.'), findsOneWidget);
+      expect(find.text('Начни с нажатия на медузу.'), findsOneWidget);
       await connect(2, 1);
       await press(tester, 'Дальше');
 
@@ -155,6 +162,8 @@ void main() {
       expect(find.text('Подсказки по запросу'), findsNothing);
       await press(tester, 'К уровню 1');
       expect(game().puzzle.title, 'Уровень 1');
+      await goHome(tester);
+      expect(levelPickerEnabled(tester), isTrue);
       expect(tester.takeException(), isNull);
     },
     variant: desktop,
@@ -199,6 +208,8 @@ void main() {
     expect(find.text('Правила игры'), findsOneWidget);
     expect(find.text('Что значит число на жемчужине?'), findsOneWidget);
     await tapControl(tester, 'Закрыть правила');
+    await skipTutorial(tester);
+    await goHome(tester);
     await press(tester, 'Уровни');
     expect(find.text('Выбрать бухту'), findsOneWidget);
     expect(find.text('Песчаная бухта'), findsNothing);
@@ -278,16 +289,22 @@ void main() {
     expect(find.text('Познакомь медуз'), findsOneWidget);
     await press(tester, 'Пропустить');
     expect(find.text('Играть'), findsOneWidget);
+    expect(levelPickerEnabled(tester), isTrue);
     expect(tester.takeException(), isNull);
   }, variant: desktop);
 
   testWidgets(
-    'просмотр правил сохраняет первое открытие урока через «Играть»',
+    'просмотр правил и выход из урока оставляют выбор уровня закрытым',
     (tester) async {
       await startApp(tester);
       await press(tester, 'Правила');
       await tapControl(tester, 'Закрыть правила');
-      expect(find.text('Играть'), findsOneWidget);
+      expect(levelPickerEnabled(tester), isFalse);
+      await press(tester, 'Играть');
+      expect(find.text('Обучение'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(levelPickerEnabled(tester), isFalse);
       await press(tester, 'Играть');
       expect(find.text('Обучение'), findsOneWidget);
       await press(tester, 'Пропустить');
@@ -558,6 +575,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         await startApp(tester);
+        await skipTutorial(tester);
         await chooseField(tester, 'Уровень $level');
 
         void expectFace(int number, JellyEmotion emotion, String spoken) {
@@ -635,6 +653,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await startApp(tester);
 
+    await skipTutorial(tester);
     await chooseField(tester, 'Уровень 3');
     final board = find.byType(OceanBoard);
     final game = tester.widget<OceanBoard>(board).game;
@@ -684,6 +703,7 @@ void main() {
     tester,
   ) async {
     await startApp(tester);
+    await skipTutorial(tester);
     await chooseField(tester, 'Уровень 1');
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures();
@@ -734,6 +754,7 @@ void main() {
     tester,
   ) async {
     await startApp(tester);
+    await skipTutorial(tester);
     await chooseField(tester, 'Уровень 1');
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures();
@@ -785,6 +806,7 @@ void main() {
     'снятая линия втягивается с текущего кадра, отмена доступна сразу',
     (tester) async {
       await startApp(tester);
+      await skipTutorial(tester);
       await chooseField(tester, 'Уровень 3');
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures();

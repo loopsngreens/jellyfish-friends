@@ -153,7 +153,7 @@ class _GameSessionState extends State<_GameSession> {
       ),
     );
     if (!mounted || seen != true) return;
-    _tutorialSeen = true;
+    setState(() => _tutorialSeen = true);
     saveTutorialSeen();
     if (firstPlay) await _play(0);
   }
@@ -179,7 +179,7 @@ class _GameSessionState extends State<_GameSession> {
       onPlay: () => resumeLevel == null
           ? _start(firstUnsolved < 0 ? 0 : firstUnsolved)
           : _play(resumeLevel),
-      onChooseField: _chooseField,
+      onChooseField: _tutorialSeen ? _chooseField : null,
       onRules: _showRules,
     );
   }
