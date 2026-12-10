@@ -2,14 +2,14 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.4b2a4bd1.bin",
-      "hash": "4b2a4bd1",
+      "url": "assets/AssetManifest.8fded626.bin",
+      "hash": "8fded626",
       "size": 5598,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.0885de6a.json",
-      "hash": "0885de6a",
+      "url": "assets/AssetManifest.bin.52c6f1d8.json",
+      "hash": "52c6f1d8",
       "size": 7466,
       "urlHashed": true
     },
@@ -164,9 +164,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/fonts/BreeSerif-OFL.d9ed6b3c.txt",
-      "hash": "d9ed6b3c",
-      "size": 4505,
+      "url": "assets/assets/fonts/BreeSerif-OFL.fbe0442a.txt",
+      "hash": "fbe0442a",
+      "size": 4411,
       "urlHashed": true
     },
     {
@@ -182,9 +182,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/fonts/OFL.656f2601.txt",
-      "hash": "656f2601",
-      "size": 4478,
+      "url": "assets/assets/fonts/OFL.580df76c.txt",
+      "hash": "580df76c",
+      "size": 4385,
       "urlHashed": true
     },
     {
@@ -507,32 +507,32 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "8f8a13cf",
-      "size": 15572,
+      "hash": "b5980d20",
+      "size": 15559,
       "urlHashed": false
     },
     {
       "url": "index.html",
-      "hash": "d0b44e3d",
-      "size": 806,
+      "hash": "155e0fe4",
+      "size": 787,
       "urlHashed": false
     },
     {
-      "url": "main.dart.31230aa7.mjs",
-      "hash": "31230aa7",
-      "size": 29986,
+      "url": "main.dart.41130786.wasm",
+      "hash": "41130786",
+      "size": 1921992,
       "urlHashed": true
     },
     {
-      "url": "main.dart.4f239c57.wasm",
-      "hash": "4f239c57",
-      "size": 1916815,
+      "url": "main.dart.cdfcd13d.js",
+      "hash": "cdfcd13d",
+      "size": 2579975,
       "urlHashed": true
     },
     {
-      "url": "main.dart.b3d7c4f8.js",
-      "hash": "b3d7c4f8",
-      "size": 2571578,
+      "url": "main.dart.ea0df52c.mjs",
+      "hash": "ea0df52c",
+      "size": 30995,
       "urlHashed": true
     },
     {
