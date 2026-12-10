@@ -896,6 +896,52 @@ void main() {
   );
 
   testWidgets(
+    'на стыке покачиваются только четыре медузы из двух объединённых пар',
+    (tester) async {
+      await startApp(tester);
+      await skipTutorial(tester);
+      await chooseField(tester, 'Уровень 1');
+      Future<void> connect(int first, int second) async {
+        await tester.tap(jelly(first));
+        await tester.pump();
+        await tester.tap(jelly(second));
+        await tester.pump();
+      }
+
+      double verticalShift(int number) => tester
+          .widgetList<Transform>(
+            find.descendant(
+              of: jelly(number),
+              matching: find.byType(Transform),
+            ),
+          )
+          .first
+          .transform
+          .storage[13];
+
+      await connect(1, 2);
+      await connect(5, 8);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+      await connect(2, 5);
+      await tester.pump(const Duration(milliseconds: 580));
+      final before = [
+        for (var number = 1; number <= 9; number++) verticalShift(number),
+      ];
+      await tester.pump(const Duration(milliseconds: 170));
+      for (var number = 1; number <= 9; number++) {
+        final delta = verticalShift(number) - before[number - 1];
+        expect(
+          delta,
+          const {1, 2, 5, 8}.contains(number) ? greaterThan(4) : closeTo(0, .7),
+        );
+      }
+    },
+    variant: desktop,
+  );
+
+  testWidgets(
     'снятая линия втягивается с текущего кадра, отмена доступна сразу',
     (tester) async {
       await startApp(tester);
@@ -946,13 +992,42 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(progress(second), lessThan(halfway));
 
-      await tester.tap(find.byTooltip('Отменить ход'));
+      final undo = find.byTooltip('Отменить ход');
+      final tiltedNautilus = find.descendant(
+        of: undo,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Transform && widget.transform.storage[1].abs() > .025,
+        ),
+      );
+      final reversing = progress(second);
+      await tester.tap(undo);
       await tester.pump();
       expect(game.strandsFor(pair), [first, second]);
+      expect(progress(second), closeTo(reversing, .01));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(progress(second), greaterThan(reversing));
+      expect(tiltedNautilus, findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 710));
       expect(progress(second), 1);
 
       await tester.tap(hitbox);
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 510));
+      await tester.pump();
+      expect(line(second), findsNothing);
+      await tester.tap(undo);
+      await tester.pump();
+      expect(game.strandsFor(pair), [first, second]);
+      expect(progress(second), 0);
+      await tester.pump(const Duration(milliseconds: 210));
+      expect(progress(second), inExclusiveRange(0, 1));
+      await tester.pump(const Duration(milliseconds: 710));
+      await tester.tap(undo);
+      await tester.pump();
+      expect(game.strandsFor(pair), [first]);
+      await tester.pump(const Duration(milliseconds: 140));
+      expect(progress(second), inExclusiveRange(0, 1));
       await tester.pump(const Duration(milliseconds: 510));
       await tester.pump();
       expect(line(second), findsNothing);
@@ -965,6 +1040,10 @@ void main() {
           const FakeAccessibilityFeatures(disableAnimations: true);
       await tester.pump();
       expect(line(first), findsNothing);
+      await tester.tap(undo);
+      await tester.pump();
+      expect(progress(first), 1);
+      expect(tiltedNautilus, findsNothing);
     },
     variant: desktop,
   );

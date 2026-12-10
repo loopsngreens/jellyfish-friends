@@ -206,6 +206,7 @@ class _GameScreenState extends State<_GameScreen> {
   late int _level = widget.initialLevel;
   int? _selected;
   String? _message;
+  int _undoTurns = 0;
 
   Game get _game => widget.games[_level];
 
@@ -262,8 +263,10 @@ class _GameScreenState extends State<_GameScreen> {
   }
 
   void _undo() {
+    if (!_game.canUndo) return;
     setState(() {
       _game.undo();
+      _undoTurns++;
       _selected = null;
       _message = null;
     });
@@ -283,6 +286,7 @@ class _GameScreenState extends State<_GameScreen> {
       _level = level;
       _selected = null;
       _message = null;
+      _undoTurns = 0;
     });
   }
 
@@ -476,6 +480,7 @@ class _GameScreenState extends State<_GameScreen> {
                           onPressed: _game.canUndo ? _undo : null,
                           tooltip: 'Отменить ход',
                           asset: 'assets/controls/nautilus-undo.webp',
+                          turn: _undoTurns,
                         ),
                         _PartyButton(
                           onPressed: _showMenu,
@@ -500,14 +505,26 @@ class _PartyButton extends StatelessWidget {
     required this.onPressed,
     required this.tooltip,
     required this.asset,
+    this.turn = 0,
   });
 
   final VoidCallback? onPressed;
   final String tooltip;
   final String asset;
+  final int turn;
 
   @override
   Widget build(BuildContext context) {
+    final icon = Image.asset(
+      asset,
+      width: 71,
+      height: 65,
+      excludeFromSemantics: true,
+    );
+    final animate =
+        turn > 0 &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        !MediaQuery.reduceMotionOf(context);
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
@@ -518,12 +535,18 @@ class _PartyButton extends StatelessWidget {
       ),
       icon: Opacity(
         opacity: onPressed == null ? .5 : 1,
-        child: Image.asset(
-          asset,
-          width: 71,
-          height: 65,
-          excludeFromSemantics: true,
-        ),
+        child: animate
+            ? TweenAnimationBuilder<double>(
+                key: ValueKey(turn),
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 370),
+                child: icon,
+                builder: (context, progress, child) => Transform.rotate(
+                  angle: -.95 * progress * (1 - progress),
+                  child: child,
+                ),
+              )
+            : icon,
       ),
     );
   }

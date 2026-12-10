@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 typedef Bridge = ({int from, int to});
+typedef BridgeChange = ({BridgeStrand strand, bool added, bool fromUndo});
 
 Bridge bridgeBetween(int first, int second) =>
     first < second ? (from: first, to: second) : (from: second, to: first);
@@ -95,11 +96,15 @@ class Game {
 
   final Puzzle puzzle;
   _Position _position = _Position(const {});
-  final _history = <_Position>[];
-  BridgeStrand? _lastConnection;
+  final _history = <({_Position position, BridgeChange? change})>[];
+  BridgeChange? _lastBridgeChange;
 
   Map<Bridge, int> get bridges => _position.bridges;
-  BridgeStrand? get lastConnection => _lastConnection;
+  BridgeChange? get lastBridgeChange => _lastBridgeChange;
+  BridgeStrand? get lastConnection => switch (_lastBridgeChange) {
+    (added: true, fromUndo: false, :final strand) => strand,
+    _ => null,
+  };
 
   List<BridgeStrand> strandsFor(Bridge bridge) =>
       _position.strands[bridge] ?? const [];
@@ -185,10 +190,13 @@ class Game {
         freeTentacles(first),
         freeTentacles(second),
       );
-      _replace({
-        ..._position.strands,
-        bridge: List.unmodifiable([...strandsFor(bridge), strand]),
-      }, connection: strand);
+      _replace(
+        {
+          ..._position.strands,
+          bridge: List.unmodifiable([...strandsFor(bridge), strand]),
+        },
+        change: (strand: strand, added: true, fromUndo: false),
+      );
     }
     return result;
   }
@@ -202,7 +210,10 @@ class Game {
     } else {
       next[bridge] = List.unmodifiable(strands.take(strands.length - 1));
     }
-    _replace(next);
+    _replace(
+      next,
+      change: (strand: strands.last, added: false, fromUndo: false),
+    );
   }
 
   void reset() {
@@ -211,16 +222,16 @@ class Game {
 
   void undo() {
     if (!canUndo) return;
-    _position = _history.removeLast();
-    _lastConnection = null;
+    final (:position, :change) = _history.removeLast();
+    _position = position;
+    _lastBridgeChange = change == null
+        ? null
+        : (strand: change.strand, added: !change.added, fromUndo: true);
   }
 
-  void _replace(
-    Map<Bridge, List<BridgeStrand>> next, {
-    BridgeStrand? connection,
-  }) {
-    _history.add(_position);
+  void _replace(Map<Bridge, List<BridgeStrand>> next, {BridgeChange? change}) {
+    _history.add((position: _position, change: change));
     _position = _Position(Map.unmodifiable(next));
-    _lastConnection = connection;
+    _lastBridgeChange = change;
   }
 }

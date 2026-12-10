@@ -39,15 +39,33 @@ void main() {
     expect(game.bridges[pair], 1);
     expect(game.strandsFor(pair).single, same(strands.first));
     expect(game.lastConnection, isNull);
+    expect(game.lastBridgeChange, (
+      strand: strands.last,
+      added: false,
+      fromUndo: false,
+    ));
     game.undo();
     expect(game.bridges[pair], 2);
     expect(game.strandsFor(pair), same(strands));
     expect(game.lastConnection, isNull);
+    expect(game.lastBridgeChange, (
+      strand: strands.last,
+      added: true,
+      fromUndo: true,
+    ));
     game.reset();
     expect(game.bridges, isEmpty);
     game.undo();
     expect(game.bridges[pair], 2);
     expect(game.strandsFor(pair), same(strands));
+    expect(game.lastBridgeChange, isNull);
+    game.undo();
+    expect(game.strandsFor(pair), [strands.first]);
+    expect(game.lastBridgeChange, (
+      strand: strands.last,
+      added: false,
+      fromUndo: true,
+    ));
   });
 
   test('пересечение блокируется в любом порядке', () {

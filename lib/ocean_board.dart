@@ -136,16 +136,18 @@ class _OceanBoardState extends State<OceanBoard>
   ImageStream? _tentacleStream;
   ImageInfo? _tentacleImage;
   _TentacleTexture? _tentacleTexture;
-  BridgeStrand? _observedConnection;
-  BridgeStrand? _newConnection;
+  BridgeStrand? _arrivingStrand;
   ({BridgeStrand strand, int lane, Map<Bridge, int> position})? _retraction;
   final _pendingSmiles = <int, ({BridgeStrand strand, JellyEmotion before})>{};
   late List<JellyEmotion> _emotions;
   late Map<Bridge, int> _outcomePosition;
+  List<List<int>> _connectedGroups = const [];
   List<List<int>> _companies = const [];
   bool _waitingForCompanies = false;
   bool _animateCompanies = false;
   BridgeStrand? _victory;
+  Set<int> _mergingJellyfish = const {};
+  double? _swayStartedAt;
 
   late final _tentacleListener = ImageStreamListener((info, synchronous) {
     _disposeTexture();
@@ -157,7 +159,6 @@ class _OceanBoardState extends State<OceanBoard>
   @override
   void initState() {
     super.initState();
-    _observedConnection = widget.game.lastConnection;
     _emotions = widget.game.emotions;
     _updateOutcome(widget.game, _emotions);
   }
@@ -180,6 +181,7 @@ class _OceanBoardState extends State<OceanBoard>
       if (_ticker.isActive) _ticker.stop();
       _seconds.value = 0;
       _resetBlink(0);
+      _swayStartedAt = null;
     } else if (!_ticker.isActive) {
       _ticker.start();
     }
@@ -190,11 +192,14 @@ class _OceanBoardState extends State<OceanBoard>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.backdrop != widget.backdrop) _prepareSprites();
     final game = widget.game;
-    final connection = game.lastConnection;
     final emotions = game.emotions;
     final sameGame = identical(oldWidget.game, game);
+    final positionChanged = !identical(_outcomePosition, game.bridges);
+    final change = sameGame && positionChanged && !_reduceMotion
+        ? game.lastBridgeChange
+        : null;
+    final arriving = change != null && change.added ? change.strand : null;
     if (!sameGame) {
-      _newConnection = null;
       _pendingSmiles.clear();
       _resetBlink(_seconds.value);
     } else {
@@ -205,51 +210,67 @@ class _OceanBoardState extends State<OceanBoard>
                 .strandsFor(bridgeBetween(strand.first, strand.second))
                 .contains(strand);
       });
-      if (!identical(_observedConnection, connection)) {
-        _newConnection = connection;
-        if (!_reduceMotion && connection != null) {
-          for (final index in [connection.first, connection.second]) {
-            if (emotions[index] == JellyEmotion.joyful &&
-                _emotions[index] != JellyEmotion.joyful) {
-              _pendingSmiles[index] = (
-                strand: connection,
-                before: _emotions[index],
-              );
-            }
+      if (arriving != null) {
+        for (final index in [arriving.first, arriving.second]) {
+          if (emotions[index] == JellyEmotion.joyful &&
+              _emotions[index] != JellyEmotion.joyful) {
+            _pendingSmiles[index] = (
+              strand: arriving,
+              before: _emotions[index],
+            );
           }
         }
       }
     }
-    if (!identical(_retraction?.position, game.bridges)) {
+    if (!sameGame || positionChanged) {
+      _arrivingStrand = arriving;
       _retraction = null;
+      if (change != null && !change.added) {
+        final strand = change.strand;
+        final bridge = bridgeBetween(strand.first, strand.second);
+        final remaining = game.bridges[bridge] ?? 0;
+        _retraction = (
+          strand: strand,
+          lane: _bridgeLane(remaining, remaining + 1),
+          position: game.bridges,
+        );
+      }
+      _updateOutcome(game, emotions, arriving: arriving);
     }
-    if (!sameGame || !identical(_outcomePosition, game.bridges)) {
-      _updateOutcome(
-        game,
-        emotions,
-        waitForContact:
-            sameGame &&
-            connection != null &&
-            !identical(_observedConnection, connection) &&
-            !_reduceMotion,
-      );
-    }
-    _observedConnection = connection;
     _emotions = emotions;
   }
 
   void _updateOutcome(
     Game game,
     List<JellyEmotion> emotions, {
-    bool waitForContact = false,
+    BridgeStrand? arriving,
   }) {
     _outcomePosition = game.bridges;
+    _mergingJellyfish = arriving == null ? const {} : _groupsJoining(arriving);
+    _swayStartedAt = null;
+    _connectedGroups = game.companies;
     _companies = emotions.firstOrNull == JellyEmotion.confused
-        ? game.companies
+        ? _connectedGroups
         : const [];
-    _waitingForCompanies = waitForContact && _companies.isNotEmpty;
+    _waitingForCompanies = arriving != null && _companies.isNotEmpty;
     _animateCompanies = false;
     _victory = null;
+  }
+
+  Set<int> _groupsJoining(BridgeStrand strand) {
+    final first = _connectedGroups
+        .where((group) => group.contains(strand.first))
+        .firstOrNull;
+    final second = _connectedGroups
+        .where((group) => group.contains(strand.second))
+        .firstOrNull;
+    if (first == null ||
+        second == null ||
+        identical(first, second) ||
+        first.length < 2 ||
+        second.length < 2)
+      return const {};
+    return {...first, ...second};
   }
 
   void _resetBlink(double now) {
@@ -293,13 +314,15 @@ class _OceanBoardState extends State<OceanBoard>
 
   void _onContact(BridgeStrand strand) {
     final game = widget.game;
-    final latest = identical(game.lastConnection, strand) && !_reduceMotion;
+    final latest = identical(_arrivingStrand, strand) && !_reduceMotion;
     final showCompanies = latest && _waitingForCompanies;
-    final showVictory = latest && game.won;
+    final showVictory =
+        latest && identical(game.lastConnection, strand) && game.won;
+    final sway = latest && _mergingJellyfish.isNotEmpty;
     final smiles = _pendingSmiles.values.any(
       (pending) => pending.strand == strand,
     );
-    if (!showCompanies && !showVictory && !smiles) return;
+    if (!showCompanies && !showVictory && !smiles && !sway) return;
     setState(() {
       _pendingSmiles.removeWhere((_, pending) => pending.strand == strand);
       if (showCompanies) {
@@ -307,22 +330,7 @@ class _OceanBoardState extends State<OceanBoard>
         _animateCompanies = true;
       }
       if (showVictory) _victory = strand;
-    });
-  }
-
-  void _removeBridge(Bridge bridge) {
-    final game = widget.game;
-    final strands = game.strandsFor(bridge);
-    widget.onBridge(bridge);
-    if (_reduceMotion || game.strandsFor(bridge).length != strands.length - 1) {
-      return;
-    }
-    setState(() {
-      _retraction = (
-        strand: strands.last,
-        lane: strands.length == 2 ? 1 : 0,
-        position: game.bridges,
-      );
+      if (sway) _swayStartedAt = _seconds.value;
     });
   }
 
@@ -399,7 +407,7 @@ class _OceanBoardState extends State<OceanBoard>
                 second: fish[strand.second],
                 strand: strand,
                 lane: lane,
-                play: identical(strand, _newConnection),
+                play: identical(strand, _arrivingStrand),
                 animate: !_reduceMotion,
                 texture: _tentacleTexture,
                 onContact: () => _onContact(strand),
@@ -519,6 +527,10 @@ class _OceanBoardState extends State<OceanBoard>
                                   retractingSlot: retractingSlot(index),
                                   index: index,
                                   seconds: _seconds,
+                                  sharedSwayAt:
+                                      _mergingJellyfish.contains(index)
+                                      ? _swayStartedAt
+                                      : null,
                                   blink: _blink,
                                   reduceMotion: _reduceMotion,
                                   emotion:
@@ -544,7 +556,7 @@ class _OceanBoardState extends State<OceanBoard>
                     child: _BoardButton(
                       label:
                           'Связь между медузами ${bridge.from + 1} и ${bridge.to + 1}. Убрать одно соединение',
-                      onTap: () => _removeBridge(bridge),
+                      onTap: () => widget.onBridge(bridge),
                       builder: (context, focused) => DecoratedBox(
                         decoration: BoxDecoration(
                           color: focused ? const Color(0x334c9584) : null,

@@ -86,6 +86,7 @@ class _JellySprite extends StatelessWidget {
     this.index = 0,
     this.seconds,
     this.blink,
+    this.sharedSwayAt,
     this.reduceMotion = false,
     this.extension = 0,
     this.retractingSlot,
@@ -103,6 +104,7 @@ class _JellySprite extends StatelessWidget {
   final int index;
   final ValueListenable<double>? seconds;
   final ValueListenable<_Blink?>? blink;
+  final double? sharedSwayAt;
   final bool reduceMotion;
   final double extension;
   final int? retractingSlot;
@@ -180,9 +182,20 @@ class _JellySprite extends StatelessWidget {
         final sway = math.sin(
           2 * math.pi * (clock.value / cycle + index * .231),
         );
+        final start = sharedSwayAt;
+        final phase = start == null
+            ? 1.0
+            : ((clock.value - start) / .70).clamp(0.0, 1.0);
+        final sharedSway = math.sin(phase * 2 * math.pi) * (1 - phase);
         return Transform.translate(
-          offset: Offset(sway * 1.2, sway * 1.6),
-          child: Transform.rotate(angle: sway * .027, child: child),
+          offset: Offset(
+            sway * 1.2 + sharedSway * 2.0,
+            sway * 1.6 + sharedSway * 8.7,
+          ),
+          child: Transform.rotate(
+            angle: sway * .027 - sharedSway * .066,
+            child: child,
+          ),
         );
       },
     );

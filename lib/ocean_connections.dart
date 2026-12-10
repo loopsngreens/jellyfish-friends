@@ -61,12 +61,21 @@ class _BridgeTransitionState extends State<_BridgeTransition>
     widget.onContact();
   }
 
+  void _startFormation() {
+    _waitingForContact = true;
+    _progress.forward();
+    if (_progress.value >= _contactProgress) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _notifyContact();
+      });
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     if (widget.play && widget.animate && widget.retraction == null) {
-      _waitingForContact = true;
-      _progress.forward();
+      _startFormation();
     } else {
       _progress.value = 1;
     }
@@ -75,10 +84,16 @@ class _BridgeTransitionState extends State<_BridgeTransition>
   @override
   void didUpdateWidget(covariant _BridgeTransition oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.animate ||
-        (oldWidget.retraction != null && widget.retraction == null)) {
+    if (!widget.animate) {
       _waitingForContact = false;
       _progress.value = 1;
+    } else if (oldWidget.retraction != null && widget.retraction == null) {
+      if (widget.play) {
+        _startFormation();
+      } else {
+        _waitingForContact = false;
+        _progress.value = 1;
+      }
     } else if (oldWidget.retraction == null && widget.retraction != null) {
       _waitingForContact = false;
       _progress.reverse();
