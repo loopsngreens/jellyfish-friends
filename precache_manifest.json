@@ -2,14 +2,14 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.8fded626.bin",
-      "hash": "8fded626",
+      "url": "assets/AssetManifest.4b2a4bd1.bin",
+      "hash": "4b2a4bd1",
       "size": 5598,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.52c6f1d8.json",
-      "hash": "52c6f1d8",
+      "url": "assets/AssetManifest.bin.0885de6a.json",
+      "hash": "0885de6a",
       "size": 7466,
       "urlHashed": true
     },
@@ -164,9 +164,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/fonts/BreeSerif-OFL.fbe0442a.txt",
-      "hash": "fbe0442a",
-      "size": 4411,
+      "url": "assets/assets/fonts/BreeSerif-OFL.d9ed6b3c.txt",
+      "hash": "d9ed6b3c",
+      "size": 4505,
       "urlHashed": true
     },
     {
@@ -182,9 +182,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/fonts/OFL.580df76c.txt",
-      "hash": "580df76c",
-      "size": 4385,
+      "url": "assets/assets/fonts/OFL.656f2601.txt",
+      "hash": "656f2601",
+      "size": 4478,
       "urlHashed": true
     },
     {
@@ -507,32 +507,32 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "da088f38",
-      "size": 15559,
+      "hash": "712c4fc2",
+      "size": 15572,
       "urlHashed": false
     },
     {
       "url": "index.html",
-      "hash": "155e0fe4",
-      "size": 787,
+      "hash": "d0b44e3d",
+      "size": 806,
       "urlHashed": false
     },
     {
-      "url": "main.dart.af6249b0.wasm",
-      "hash": "af6249b0",
-      "size": 1933602,
+      "url": "main.dart.1921508e.js",
+      "hash": "1921508e",
+      "size": 2599138,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.c42ec089.wasm",
+      "hash": "c42ec089",
+      "size": 1959510,
       "urlHashed": true
     },
     {
       "url": "main.dart.ea0df52c.mjs",
       "hash": "ea0df52c",
       "size": 30995,
-      "urlHashed": true
-    },
-    {
-      "url": "main.dart.ffe18071.js",
-      "hash": "ffe18071",
-      "size": 2591248,
       "urlHashed": true
     },
     {
