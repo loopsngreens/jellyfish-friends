@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.bin.d1ba6ad3.json",
-      "hash": "d1ba6ad3",
-      "size": 8922,
+      "url": "assets/AssetManifest.bin.d322695b.json",
+      "hash": "d322695b",
+      "size": 9054,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.e95660f7.bin",
-      "hash": "e95660f7",
-      "size": 6690,
+      "url": "assets/AssetManifest.c4ca0b4f.bin",
+      "hash": "c4ca0b4f",
+      "size": 6788,
       "urlHashed": true
     },
     {
@@ -77,6 +77,12 @@
       "url": "assets/assets/backgrounds/sunny-cove.55475c33.webp",
       "hash": "55475c33",
       "size": 33014,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/branding/title-milk-pearl.19e04e75.webp",
+      "hash": "19e04e75",
+      "size": 311776,
       "urlHashed": true
     },
     {
@@ -555,7 +561,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "78a48a1e",
+      "hash": "277d3f19",
       "size": 15559,
       "urlHashed": false
     },
@@ -566,21 +572,21 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.02d2d92a.wasm",
-      "hash": "02d2d92a",
-      "size": 1927303,
-      "urlHashed": true
-    },
-    {
       "url": "main.dart.6a035f6b.mjs",
       "hash": "6a035f6b",
       "size": 30551,
       "urlHashed": true
     },
     {
-      "url": "main.dart.f9a5606d.js",
-      "hash": "f9a5606d",
-      "size": 2557823,
+      "url": "main.dart.b0db9df2.js",
+      "hash": "b0db9df2",
+      "size": 2557890,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.cf148194.wasm",
+      "hash": "cf148194",
+      "size": 1927081,
       "urlHashed": true
     },
     {
