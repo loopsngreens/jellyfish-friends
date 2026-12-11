@@ -16,7 +16,7 @@ enum GameSymbol {
 
   final String? _utilityAsset;
 
-  String get asset => _utilityAsset ?? 'assets/icons/carved-glass/$name.webp';
+  String get asset => _utilityAsset ?? 'assets/icons/lagoon-pearl/$name.webp';
 }
 
 class GameIcon extends StatelessWidget {
