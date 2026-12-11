@@ -35,6 +35,8 @@ flutter:
     - assets/jellyfish/coral-garden-dome.webp
     - assets/jellyfish/coral-garden-tentacle.webp
     - assets/backgrounds/sunny-cove.webp
+    - assets/backgrounds/start-pearl-bubble.webp
+    - assets/backgrounds/start-pearl-bubble-wide.webp
     - assets/backgrounds/sea-glass.webp
     - assets/backgrounds/coral-garden.webp
   fonts:
