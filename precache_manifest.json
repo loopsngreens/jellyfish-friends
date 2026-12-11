@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.21ab5850.bin",
-      "hash": "21ab5850",
-      "size": 5208,
+      "url": "assets/AssetManifest.b3ceede7.bin",
+      "hash": "b3ceede7",
+      "size": 6032,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.385a705c.json",
-      "hash": "385a705c",
-      "size": 6946,
+      "url": "assets/AssetManifest.bin.e7286eeb.json",
+      "hash": "e7286eeb",
+      "size": 8046,
       "urlHashed": true
     },
     {
@@ -62,9 +62,39 @@
       "urlHashed": true
     },
     {
+      "url": "assets/assets/controls/icon-glass.36023e75.webp",
+      "hash": "36023e75",
+      "size": 30586,
+      "urlHashed": true
+    },
+    {
       "url": "assets/assets/controls/nautilus-undo.76da4014.webp",
       "hash": "76da4014",
       "size": 18498,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-cockle.fa52929c.webp",
+      "hash": "fa52929c",
+      "size": 36788,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-cowrie.080654d5.webp",
+      "hash": "080654d5",
+      "size": 27896,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-glass.91e2033e.webp",
+      "hash": "91e2033e",
+      "size": 108704,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-limpet.abd68387.webp",
+      "hash": "abd68387",
+      "size": 53290,
       "urlHashed": true
     },
     {
@@ -176,9 +206,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/fonts/BreeSerif-OFL.d9ed6b3c.txt",
-      "hash": "d9ed6b3c",
-      "size": 4505,
+      "url": "assets/assets/fonts/BreeSerif-OFL.fbe0442a.txt",
+      "hash": "fbe0442a",
+      "size": 4411,
       "urlHashed": true
     },
     {
@@ -194,27 +224,57 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/fonts/OFL.656f2601.txt",
-      "hash": "656f2601",
-      "size": 4478,
+      "url": "assets/assets/fonts/OFL.580df76c.txt",
+      "hash": "580df76c",
+      "size": 4385,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/icons/back-ios.40027d1d.png",
-      "hash": "40027d1d",
-      "size": 9397,
+      "url": "assets/assets/icons/carved-glass/back.2eaa486d.webp",
+      "hash": "2eaa486d",
+      "size": 12936,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/icons/back.92e85e14.png",
-      "hash": "92e85e14",
-      "size": 10333,
+      "url": "assets/assets/icons/carved-glass/home.e5fcd23b.webp",
+      "hash": "e5fcd23b",
+      "size": 16500,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/icons/chevron.dad1033e.png",
-      "hash": "dad1033e",
-      "size": 9559,
+      "url": "assets/assets/icons/carved-glass/levels.c8020b6f.webp",
+      "hash": "c8020b6f",
+      "size": 26736,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/carved-glass/pause.375ef583.webp",
+      "hash": "375ef583",
+      "size": 20762,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/carved-glass/play.a9b60087.webp",
+      "hash": "a9b60087",
+      "size": 15722,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/carved-glass/restart.6037f319.webp",
+      "hash": "6037f319",
+      "size": 19674,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/carved-glass/rules.2d700147.webp",
+      "hash": "2d700147",
+      "size": 17782,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/carved-glass/undo.bafdc5e8.webp",
+      "hash": "bafdc5e8",
+      "size": 18098,
       "urlHashed": true
     },
     {
@@ -224,33 +284,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/icons/done.7718dddc.png",
-      "hash": "7718dddc",
-      "size": 20937,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/icons/forward.ec688620.png",
-      "hash": "ec688620",
-      "size": 10089,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/icons/levels.bd6e06b7.png",
-      "hash": "bd6e06b7",
-      "size": 5748,
-      "urlHashed": true
-    },
-    {
       "url": "assets/assets/icons/portrait.2ab9db91.png",
       "hash": "2ab9db91",
       "size": 8796,
-      "urlHashed": true
-    },
-    {
-      "url": "assets/assets/icons/rules.b052632c.png",
-      "hash": "b052632c",
-      "size": 5957,
       "urlHashed": true
     },
     {
@@ -311,6 +347,12 @@
       "url": "assets/assets/level_picker/coralGarden-window.fbbd770c.webp",
       "hash": "fbbd770c",
       "size": 14094,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/porthole-glass.5506c0e6.webp",
+      "hash": "5506c0e6",
+      "size": 62202,
       "urlHashed": true
     },
     {
@@ -477,32 +519,32 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "91918d1d",
-      "size": 15572,
+      "hash": "c2ef79ee",
+      "size": 15559,
       "urlHashed": false
     },
     {
       "url": "index.html",
-      "hash": "d0b44e3d",
-      "size": 806,
+      "hash": "155e0fe4",
+      "size": 787,
       "urlHashed": false
     },
     {
-      "url": "main.dart.54543a08.js",
-      "hash": "54543a08",
-      "size": 2563130,
+      "url": "main.dart.0f7432f5.js",
+      "hash": "0f7432f5",
+      "size": 2559514,
       "urlHashed": true
     },
     {
-      "url": "main.dart.7a65d744.wasm",
-      "hash": "7a65d744",
-      "size": 1933725,
+      "url": "main.dart.6a035f6b.mjs",
+      "hash": "6a035f6b",
+      "size": 30551,
       "urlHashed": true
     },
     {
-      "url": "main.dart.ea0df52c.mjs",
-      "hash": "ea0df52c",
-      "size": 30995,
+      "url": "main.dart.c371ad7f.wasm",
+      "hash": "c371ad7f",
+      "size": 1928357,
       "urlHashed": true
     },
     {
