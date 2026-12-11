@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'brush_icon.dart';
-import 'button_feedback.dart';
+import 'game_icon.dart';
+import 'glass_icon_button.dart';
 import 'lagoon_button.dart';
 
 const _reference = [
   (
     'Что значит число на жемчужине?',
-    'Столько новых друзей хочет завести медуза. '
+    'Столько щупалец медуза готова протянуть новым друзьям. '
         'Каждая дружеская связь занимает по одному щупальцу у обеих медуз.',
   ),
   (
@@ -18,7 +18,7 @@ const _reference = [
   ),
   (
     'Как поправить ход?',
-    'Нажми на связь, чтобы убрать одну линию. Ракушка со стрелкой отменяет последний ход.',
+    'Нажми на связь, чтобы убрать одну линию. Кнопка со стрелкой отменяет последний ход.',
   ),
   (
     'Когда победа?',
@@ -56,15 +56,10 @@ Future<bool?> showRulesSheet(
                       ),
                     ),
                   ),
-                  ButtonFeedback(
-                    builder: (states) => IconButton(
-                      statesController: states,
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Semantics(
-                        label: 'Закрыть правила',
-                        child: const BrushIcon('close'),
-                      ),
-                    ),
+                  GlassIconButton(
+                    label: 'Закрыть правила',
+                    icon: const GameIcon(GameSymbol.close),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),

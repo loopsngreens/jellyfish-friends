@@ -4,10 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'brush_icon.dart';
-import 'button_feedback.dart';
-import 'fullscreen_control.dart';
+import 'game_icon.dart';
 import 'game_rules_button.dart';
+import 'glass_icon_button.dart';
 import 'level_picker.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
@@ -60,16 +59,6 @@ class JellyfishFriends extends StatelessWidget {
         splashFactory: NoSplash.splashFactory,
         iconButtonTheme: IconButtonThemeData(style: buttonFeedback),
         textButtonTheme: TextButtonThemeData(style: buttonFeedback),
-        actionIconTheme: ActionIconThemeData(
-          backButtonIconBuilder: (context) {
-            final platform = Theme.of(context).platform;
-            final cupertino =
-                !kIsWeb &&
-                (platform == TargetPlatform.iOS ||
-                    platform == TargetPlatform.macOS);
-            return BrushIcon(cupertino ? 'back-ios' : 'back');
-          },
-        ),
       ),
       builder: (context, child) {
         final mobile =
@@ -97,7 +86,7 @@ class JellyfishFriends extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          BrushIcon('portrait', size: 38),
+                          GameIcon(GameSymbol.portrait, size: 38),
                           SizedBox(height: 10),
                           Text(
                             'Поверни телефон вертикально, чтобы продолжить',
@@ -224,7 +213,8 @@ class _GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<_GameScreen> {
-  static const _partyFooterHeight = _PartyButton.height + 16;
+  static const _partyButtonSize = 65.0;
+  static const _partyFooterHeight = _partyButtonSize + 16;
 
   late int _level = widget.initialLevel;
   int? _selected;
@@ -354,62 +344,8 @@ class _GameScreenState extends State<_GameScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
-        constraints: const BoxConstraints.tightFor(width: 320),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage('assets/controls/pause-sand.webp'),
-              fit: BoxFit.fill,
-            ),
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 46, 16, 50),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  header: true,
-                  child: const Text(
-                    'Пауза',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xff193f41),
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _PartyButton(
-                      onPressed: () => Navigator.pop(context),
-                      label: 'Вернуться к игре',
-                      asset: 'assets/controls/stone-resume.webp',
-                    ),
-                    _PartyButton(
-                      onPressed: () =>
-                          Navigator.pop(context, _PartyAction.home),
-                      label: 'На главную',
-                      asset: _PartyButton.home,
-                    ),
-                    _PartyButton(
-                      onPressed: _game.bridgeCount > 0
-                          ? () => Navigator.pop(context, _PartyAction.restart)
-                          : null,
-                      label: 'Начать заново',
-                      asset: _PartyButton.restart,
-                    ),
-                  ],
-                ),
-                const FullscreenControl(),
-              ],
-            ),
-          ),
-        ),
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: _PausePanel(canRestart: _game.bridgeCount > 0),
       ),
     );
     if (!mounted) return;
@@ -487,34 +423,46 @@ class _GameScreenState extends State<_GameScreen> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                         child: SizedBox(
-                          height: _PartyButton.height,
+                          height: _partyButtonSize,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               if (showVictory) ...[
-                                _PartyButton(
+                                GlassIconButton(
+                                  size: _partyButtonSize,
                                   onPressed: _reset,
                                   label: 'Начать заново',
-                                  asset: _PartyButton.restart,
+                                  icon: const GameIcon(
+                                    GameSymbol.restart,
+                                    size: 31,
+                                  ),
                                 ),
-                                _PartyButton(
+                                GlassIconButton(
+                                  size: _partyButtonSize,
                                   onPressed: () => Navigator.of(context).pop(),
                                   label: 'На главную',
-                                  asset: _PartyButton.home,
+                                  icon: const GameIcon(
+                                    GameSymbol.home,
+                                    size: 31,
+                                  ),
                                 ),
                               ] else ...[
-                                _PartyButton(
+                                GlassIconButton(
+                                  size: _partyButtonSize,
                                   onPressed: !won && _game.canUndo
                                       ? _undo
                                       : null,
                                   label: 'Отменить ход',
-                                  asset: 'assets/controls/nautilus-undo.webp',
-                                  turn: _undoTurns,
+                                  icon: _UndoIcon(turn: _undoTurns),
                                 ),
-                                _PartyButton(
+                                GlassIconButton(
+                                  size: _partyButtonSize,
                                   onPressed: won ? null : _showMenu,
                                   label: 'Меню партии',
-                                  asset: 'assets/controls/scallop-pause.webp',
+                                  icon: const GameIcon(
+                                    GameSymbol.pause,
+                                    size: 31,
+                                  ),
                                 ),
                               ],
                             ],
@@ -611,64 +559,101 @@ class _GameScreenState extends State<_GameScreen> {
   }
 }
 
-class _PartyButton extends StatelessWidget {
-  const _PartyButton({
-    required this.onPressed,
-    required this.label,
-    required this.asset,
-    this.turn = 0,
-  });
+class _PausePanel extends StatelessWidget {
+  const _PausePanel({required this.canRestart});
 
-  static const height = 65.0;
-  static const home = 'assets/controls/stone-home.webp';
-  static const restart = 'assets/controls/stone-restart.webp';
+  final bool canRestart;
 
-  final VoidCallback? onPressed;
-  final String label;
-  final String asset;
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 1297 / 1212,
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage('assets/controls/pause-glass.webp'),
+          fit: BoxFit.contain,
+          colorFilter: ColorFilter.mode(Color(0xffc3f0e3), BlendMode.modulate),
+        ),
+      ),
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+          child: LayoutBuilder(
+            builder: (_, bounds) {
+              final size = max(0.0, (bounds.maxWidth - 12) / 3);
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: const Text(
+                      'Пауза',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xff193f41),
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GlassIconButton(
+                        size: size,
+                        icon: GameIcon(GameSymbol.play, size: size * .46),
+                        label: 'Вернуться к игре',
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      GlassIconButton(
+                        size: size,
+                        icon: GameIcon(GameSymbol.home, size: size * .46),
+                        label: 'На главную',
+                        onPressed: () =>
+                            Navigator.pop(context, _PartyAction.home),
+                      ),
+                      GlassIconButton(
+                        size: size,
+                        icon: GameIcon(GameSymbol.restart, size: size * .46),
+                        label: 'Начать заново',
+                        onPressed: canRestart
+                            ? () => Navigator.pop(context, _PartyAction.restart)
+                            : null,
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _UndoIcon extends StatelessWidget {
+  const _UndoIcon({required this.turn});
+
   final int turn;
 
   @override
   Widget build(BuildContext context) {
-    final icon = Image.asset(
-      asset,
-      width: 71,
-      height: height,
-      excludeFromSemantics: true,
-    );
-    final animate =
-        turn > 0 &&
-        !MediaQuery.disableAnimationsOf(context) &&
-        !MediaQuery.reduceMotionOf(context);
-    return ButtonFeedback(
-      builder: (states) => IconButton(
-        statesController: states,
-        onPressed: onPressed,
-        style: IconButton.styleFrom(
-          fixedSize: const Size(71, height),
-          padding: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-        icon: Semantics(
-          label: label,
-          child: Opacity(
-            opacity: onPressed == null ? .5 : 1,
-            child: animate
-                ? TweenAnimationBuilder<double>(
-                    key: ValueKey(turn),
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 370),
-                    child: icon,
-                    builder: (context, progress, child) => Transform.rotate(
-                      angle: -.95 * progress * (1 - progress),
-                      child: child,
-                    ),
-                  )
-                : icon,
-          ),
-        ),
+    const icon = GameIcon(GameSymbol.undo, size: 31);
+    if (turn == 0 ||
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.reduceMotionOf(context)) {
+      return icon;
+    }
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(turn),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 370),
+      child: icon,
+      builder: (context, progress, child) => Transform.rotate(
+        angle: -.95 * progress * (1 - progress),
+        child: child,
       ),
     );
   }

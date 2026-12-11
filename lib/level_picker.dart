@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'button_feedback.dart';
 import 'ceramic_stamp.dart';
+import 'game_icon.dart';
+import 'glass_icon_button.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
@@ -52,8 +54,8 @@ class _PackPicker extends StatelessWidget {
                     runSpacing: spacing,
                     children: [
                       for (final pack in LevelPack.values)
-                        SizedBox.square(
-                          dimension: side,
+                        SizedBox(
+                          width: side,
                           child: _CoveWindow(
                             pack: pack,
                             onTap: () => _openPack(context, pack),
@@ -80,6 +82,11 @@ class _CoveWindow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final range = '${pack.firstLevel + 1}–${pack.endLevel}';
+    final tint = switch (pack) {
+      LevelPack.sandyCove => const Color(0xffb6eedc),
+      LevelPack.seaGlass => const Color(0xffbdd8ff),
+      LevelPack.coralGarden => const Color(0xffffd4c6),
+    };
     return Semantics(
       label: '${pack.title}. Уровни $range',
       button: true,
@@ -89,44 +96,57 @@ class _CoveWindow extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
           child: ExcludeSemantics(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: LayoutBuilder(
-                builder: (context, bounds) {
-                  final width = bounds.maxWidth;
-                  final inset = width * .12;
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.all(inset),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(width * .12),
-                          child: Image.asset(
-                            '$_art${pack.name}-window.webp',
-                            fit: BoxFit.cover,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: LayoutBuilder(
+                    builder: (context, bounds) {
+                      final width = bounds.maxWidth;
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.all(width * .105),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(width * .14),
+                              child: Image.asset(
+                                '$_art${pack.name}-window.webp',
+                                fit: BoxFit.cover,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      Image.asset(
-                        '${_art}porthole-sand.webp',
-                        fit: BoxFit.fill,
-                      ),
-                      Center(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width * .21,
+                          Image.asset(
+                            '${_art}porthole-glass.webp',
+                            fit: BoxFit.contain,
+                            color: tint,
+                            colorBlendMode: BlendMode.modulate,
                           ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: CeramicStamp(range, size: width * .26),
+                          Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: width * .21,
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: CeramicStamp(range, size: width * .26),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  pack.title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ],
             ),
           ),
         ),
@@ -259,14 +279,11 @@ class _PickerPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(title),
         centerTitle: true,
-        leading: ButtonFeedback(
-          builder: (states) => IconButton(
-            statesController: states,
+        leading: Center(
+          child: GlassIconButton(
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Semantics(
-              label: MaterialLocalizations.of(context).backButtonTooltip,
-              child: const BackButtonIcon(),
-            ),
+            label: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: const GameIcon(GameSymbol.back),
           ),
         ),
       ),

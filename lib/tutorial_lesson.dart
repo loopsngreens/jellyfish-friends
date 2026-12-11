@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'brush_icon.dart';
-import 'button_feedback.dart';
+import 'game_icon.dart';
+import 'glass_icon_button.dart';
 import 'lagoon_button.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
@@ -109,7 +109,7 @@ class _TutorialLessonState extends State<TutorialLesson> {
       _clearFeedback();
       if (!_explainedUndo) {
         _explainedUndo = true;
-        _feedback = 'Линия снята. Ракушка со стрелкой отменяет последний ход.';
+        _feedback = 'Линия снята. Кнопка со стрелкой отменяет последний ход.';
       }
     });
   }
@@ -249,17 +249,10 @@ class _TutorialLessonState extends State<TutorialLesson> {
                               ),
                             ),
                           ),
-                          ButtonFeedback(
-                            builder: (states) => TextButton.icon(
-                              statesController: states,
-                              onPressed: () => showRulesSheet(context),
-                              icon: BrushIcon(
-                                'rules',
-                                size: 19,
-                                color: colors.primary,
-                              ),
-                              label: const Text('Правила'),
-                            ),
+                          GlassIconButton(
+                            label: 'Правила',
+                            icon: const GameIcon(GameSymbol.rules),
+                            onPressed: () => showRulesSheet(context),
                           ),
                         ],
                       ),
@@ -299,23 +292,10 @@ class _TutorialLessonState extends State<TutorialLesson> {
                       ),
                       Row(
                         children: [
-                          ButtonFeedback(
-                            builder: (states) => IconButton(
-                              statesController: states,
-                              onPressed: _moves == 0 ? null : _undo,
-                              icon: Semantics(
-                                label: 'Отменить ход',
-                                child: Opacity(
-                                  opacity: _moves == 0 ? .45 : 1,
-                                  child: Image.asset(
-                                    'assets/controls/nautilus-undo.webp',
-                                    width: 39,
-                                    height: 39,
-                                    excludeFromSemantics: true,
-                                  ),
-                                ),
-                              ),
-                            ),
+                          GlassIconButton(
+                            label: 'Отменить ход',
+                            icon: const GameIcon(GameSymbol.undo),
+                            onPressed: _moves == 0 ? null : _undo,
                           ),
                           Expanded(
                             child: Align(

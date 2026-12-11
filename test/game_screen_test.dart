@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart'
         ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfish_friends/ceramic_stamp.dart';
+import 'package:jellyfish_friends/glass_icon_button.dart';
 import 'package:jellyfish_friends/lagoon_button.dart';
 import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/main.dart';
@@ -32,7 +33,10 @@ Future<void> startApp(WidgetTester tester) async {
 }
 
 Future<void> press(WidgetTester tester, String label) async {
-  final button = find.text(label);
+  final text = find.text(label);
+  final button = text.evaluate().isNotEmpty
+      ? text
+      : find.bySemanticsLabel(label);
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pumpAndSettle();
@@ -57,11 +61,12 @@ Finder cove(LevelPack pack) => find.bySemanticsLabel(
 Finder levelChoice(int number) =>
     find.bySemanticsLabel(RegExp('^Уровень $number\\. '));
 
+Finder glassControl(String label) => find.byWidgetPredicate(
+  (widget) => widget is GlassIconButton && widget.label == label,
+);
+
 bool levelPickerEnabled(WidgetTester tester) =>
-    tester
-        .widget<LagoonButton>(find.widgetWithText(LagoonButton, 'Уровни'))
-        .onPressed !=
-    null;
+    tester.widget<GlassIconButton>(glassControl('Уровни')).onPressed != null;
 
 Future<void> tapChoice(WidgetTester tester, Finder choice) async {
   await tester.ensureVisible(choice);
@@ -131,6 +136,8 @@ void main() {
     expect(scale, findsNothing);
     await tapControl(tester, 'Меню партии');
     expect(find.bySemanticsLabel('Вернуться к игре'), findsOneWidget);
+    expect(find.text('Вернуться к игре'), findsNothing);
+    expect(find.text('На весь экран'), findsNothing);
   }, variant: desktop);
 
   testWidgets('правила открываются над полем и сохраняют ход и выбор', (
@@ -286,15 +293,22 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await startApp(tester);
 
-    expect(find.text('Играть'), findsOneWidget);
+    final levelsButton = glassControl('Уровни');
+    final playButton = glassControl('Играть');
+    final rulesButton = glassControl('Правила');
     expect(find.byType(OceanBoard), findsNothing);
     expect(
-      find.descendant(
-        of: find.byType(LagoonButton),
-        matching: find.byType(Image),
-      ),
-      findsNothing,
+      tester.getCenter(levelsButton).dx,
+      lessThan(tester.getCenter(playButton).dx),
     );
+    expect(tester.getCenter(playButton).dx, closeTo(160, .5));
+    expect(
+      tester.getCenter(playButton).dx,
+      lessThan(tester.getCenter(rulesButton).dx),
+    );
+    expect(tester.getSize(levelsButton), const Size.square(64));
+    expect(tester.getSize(playButton), const Size.square(84));
+    expect(tester.getSize(rulesButton), const Size.square(64));
     await press(tester, 'Правила');
     expect(find.text('Правила игры'), findsOneWidget);
     expect(find.text('Что значит число на жемчужине?'), findsOneWidget);
@@ -303,26 +317,26 @@ void main() {
     await goHome(tester);
     await press(tester, 'Уровни');
     expect(find.text('Выбрать бухту'), findsOneWidget);
-    expect(find.text('Песчаная бухта'), findsNothing);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image ==
-                const AssetImage('assets/level_picker/porthole-sand.webp'),
-      ),
-      findsNWidgets(3),
+    for (final pack in LevelPack.values) {
+      expect(find.text(pack.title), findsOneWidget);
+    }
+    final frames = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image ==
+              const AssetImage('assets/level_picker/porthole-glass.webp'),
     );
+    expect(frames, findsNWidgets(3));
     expect(find.text('Выбрать'), findsNothing);
-    final windows = LevelPack.values.map(cove).map(tester.getCenter).toList();
+    final windows = List.generate(3, (i) => tester.getCenter(frames.at(i)));
     expect(windows[0].dy, windows[1].dy);
     expect(windows[0].dx, lessThan(windows[1].dx));
     expect(windows[2].dy, greaterThan(windows[0].dy));
     expect(windows[2].dx, closeTo((windows[0].dx + windows[1].dx) / 2, .5));
     await tapChoice(tester, cove(LevelPack.coralGarden));
     expect(find.text('Коралловый сад'), findsOneWidget);
-    expect(find.text('Играть'), findsNothing);
-    expect(find.text('Продолжить'), findsNothing);
+    expect(glassControl('Играть'), findsNothing);
+    expect(glassControl('Продолжить'), findsNothing);
     expect(find.text('Не начат'), findsNothing);
     expect(find.bySemanticsLabel('Уровень 21. Не начат'), findsOneWidget);
     Finder shellArt(int number) =>
@@ -347,7 +361,7 @@ void main() {
     expect(find.text('Выбрать бухту'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Назад'));
     await tester.pumpAndSettle();
-    expect(find.text('Играть'), findsOneWidget);
+    expect(glassControl('Играть'), findsOneWidget);
 
     await chooseField(tester, 'Уровень 2');
     expect(find.byType(OceanBoard), findsOneWidget);
@@ -368,7 +382,7 @@ void main() {
     expect(find.text('Что значит число на жемчужине?'), findsOneWidget);
     expect(
       find.text(
-        'Столько новых друзей хочет завести медуза. '
+        'Столько щупалец медуза готова протянуть новым друзьям. '
         'Каждая дружеская связь занимает по одному щупальцу у обеих медуз.',
       ),
       findsOneWidget,
@@ -381,7 +395,7 @@ void main() {
     );
     expect(
       find.text(
-        'Нажми на связь, чтобы убрать одну линию. Ракушка со стрелкой отменяет последний ход.',
+        'Нажми на связь, чтобы убрать одну линию. Кнопка со стрелкой отменяет последний ход.',
       ),
       findsOneWidget,
     );
@@ -390,7 +404,7 @@ void main() {
     await press(tester, 'Пройти обучение');
     expect(find.text('Познакомь медуз'), findsOneWidget);
     await press(tester, 'Пропустить');
-    expect(find.text('Играть'), findsOneWidget);
+    expect(glassControl('Играть'), findsOneWidget);
     expect(levelPickerEnabled(tester), isTrue);
     expect(tester.takeException(), isNull);
   }, variant: desktop);
@@ -437,16 +451,16 @@ void main() {
     await press(tester, 'Уровни');
     await tapChoice(tester, cove(LevelPack.sandyCove));
     expect(find.bySemanticsLabel('Уровень 1. Начат'), findsOneWidget);
-    expect(find.text('Продолжить'), findsNothing);
+    expect(glassControl('Продолжить'), findsNothing);
     await tapControl(tester, 'Назад');
     await tapControl(tester, 'Назад');
-    expect(find.text('Продолжить'), findsOneWidget);
+    expect(glassControl('Продолжить'), findsOneWidget);
     expect(find.byType(OceanBoard), findsNothing);
 
     await chooseField(tester, 'Уровень 3');
     expect(tester.widget<OceanBoard>(board).game.puzzle.title, 'Уровень 3');
     await goHome(tester);
-    expect(find.text('Продолжить'), findsOneWidget);
+    expect(glassControl('Продолжить'), findsOneWidget);
     expect(find.text('Уровень 1'), findsOneWidget);
     await press(tester, 'Продолжить');
     expect(tester.widget<OceanBoard>(board).game, same(first.game));
@@ -527,23 +541,11 @@ void main() {
     await startApp(tester);
     await skipTutorial(tester);
 
-    Finder shellImage(String label, String asset) => find.descendant(
-      of: find.bySemanticsLabel(label),
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image == AssetImage('assets/controls/$asset'),
-      ),
-    );
-
-    final nautilus = shellImage('Отменить ход', 'nautilus-undo.webp');
-    final scallop = shellImage('Меню партии', 'scallop-pause.webp');
-    expect(tester.getSize(nautilus), const Size(71, 65));
-    expect(tester.getSize(scallop), const Size(71, 65));
-    expect(
-      tester.getCenter(nautilus).dx,
-      lessThan(tester.getCenter(scallop).dx),
-    );
+    final undo = glassControl('Отменить ход');
+    final menu = glassControl('Меню партии');
+    expect(tester.getSize(undo), const Size.square(65));
+    expect(tester.getSize(menu), const Size.square(65));
+    expect(tester.getCenter(undo).dx, lessThan(tester.getCenter(menu).dx));
 
     await tester.tap(jelly(7));
     await tester.pumpAndSettle();

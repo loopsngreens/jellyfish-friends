@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'fullscreen_control.dart';
-import 'lagoon_button.dart';
+import 'game_icon.dart';
+import 'glass_icon_button.dart';
 import 'ocean_board.dart';
 
 class StartScreen extends StatelessWidget {
@@ -96,12 +96,42 @@ class StartScreen extends StatelessWidget {
                             const SizedBox(height: 12),
                             const _MeetingScene(),
                             const SizedBox(height: 12),
-                            LagoonButton(
-                              glass: true,
-                              onPressed: onPlay,
-                              label: resumeTitle == null
-                                  ? 'Играть'
-                                  : 'Продолжить',
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                GlassIconButton(
+                                  size: 64,
+                                  label: 'Уровни',
+                                  icon: const GameIcon(
+                                    GameSymbol.levels,
+                                    size: 31,
+                                  ),
+                                  onPressed: onChooseField,
+                                ),
+                                const SizedBox(width: 12),
+                                GlassIconButton(
+                                  size: 84,
+                                  primary: true,
+                                  label: resumeTitle == null
+                                      ? 'Играть'
+                                      : 'Продолжить',
+                                  icon: const GameIcon(
+                                    GameSymbol.play,
+                                    size: 40,
+                                  ),
+                                  onPressed: onPlay,
+                                ),
+                                const SizedBox(width: 12),
+                                GlassIconButton(
+                                  size: 64,
+                                  label: 'Правила',
+                                  icon: const GameIcon(
+                                    GameSymbol.rules,
+                                    size: 31,
+                                  ),
+                                  onPressed: onRules,
+                                ),
+                              ],
                             ),
                             if (resumeTitle != null) ...[
                               const SizedBox(height: 7),
@@ -113,14 +143,6 @@ class StartScreen extends StatelessWidget {
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 5),
-                            LagoonButton(
-                              onPressed: onChooseField,
-                              label: 'Уровни',
-                            ),
-                            const SizedBox(height: 3),
-                            LagoonButton(onPressed: onRules, label: 'Правила'),
-                            const FullscreenControl(),
                           ],
                         ),
                       ),
