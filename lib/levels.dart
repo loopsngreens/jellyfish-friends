@@ -2,18 +2,22 @@ import 'ocean_board.dart';
 import 'puzzle.dart';
 
 enum LevelPack {
-  sandyCove('Песчаная бухта', OceanBackdrop.sunnyCove),
-  seaGlass('Стеклянное мелководье', OceanBackdrop.seaGlass),
-  coralGarden('Коралловый сад', OceanBackdrop.coralGarden);
+  sandyCove('Песчаная бухта', OceanBackdrop.sunnyCove, 'pearl-bubble'),
+  seaGlass('Стеклянное мелководье', OceanBackdrop.seaGlass, 'moon-pearl'),
+  coralGarden('Коралловый сад', OceanBackdrop.coralGarden, 'first-bud');
 
-  const LevelPack(this.title, this.backdrop);
+  const LevelPack(this.title, this.backdrop, this._startArtwork);
 
   static const size = 10;
   final String title;
   final OceanBackdrop backdrop;
+  final String _startArtwork;
 
   int get firstLevel => index * size;
   int get endLevel => firstLevel + size;
+
+  String startAsset({required bool wide}) =>
+      'assets/backgrounds/start-$_startArtwork${wide ? '-wide' : ''}.webp';
 
   String shellAsset(LevelProgress progress) =>
       'assets/level_picker/$name-${progress.name}.webp';

@@ -4,16 +4,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'game_icon.dart';
 import 'glass_icon_button.dart';
+import 'levels.dart';
 
 class StartScreen extends StatelessWidget {
   const StartScreen({
     super.key,
+    required this.pack,
     required this.resumeTitle,
     required this.onPlay,
     required this.onChooseField,
     required this.onRules,
   });
 
+  final LevelPack pack;
   final String? resumeTitle;
   final VoidCallback onPlay;
   final VoidCallback? onChooseField;
@@ -29,23 +32,21 @@ class StartScreen extends StatelessWidget {
           final width = viewport.maxWidth;
           final height = viewport.maxHeight;
           final wide = width >= height * .78;
-          final aspect = wide ? 1672 / 941 : 1024 / 1536;
+          final tallPortrait = !wide && pack != LevelPack.sandyCove;
+          final aspect = wide ? 1672 / 941 : (tallPortrait ? 390 / 844 : 2 / 3);
           final artwork = Image.asset(
-            wide
-                ? 'assets/backgrounds/start-pearl-bubble-wide.webp'
-                : 'assets/backgrounds/start-pearl-bubble.webp',
+            pack.startAsset(wide: wide),
             excludeFromSemantics: true,
           );
-          // Crop only the scenery at the sides. The friends occupy the middle
-          // third of the panorama and nearly the full width of the portrait.
-          final artWidth = (height * aspect).clamp(
-            width,
-            width / (wide ? .40 : .89),
-          );
-          const waterEnd = .20;
-          const sandStart = .72;
+          // The tall paintings use the whole width for the group of friends.
+          final artWidth = tallPortrait
+              ? width
+              : (height * aspect).clamp(width, width / (wide ? .40 : .89));
+          final waterEnd = tallPortrait ? .255 : .20;
+          final sandStart = tallPortrait ? .66 : .72;
           final sceneHeight = artWidth / aspect * (sandStart - waterEnd);
           final spaceForMenu = math.max(0.0, height - sceneHeight);
+          final moonlit = pack == LevelPack.seaGlass;
           Widget band(
             double top,
             double bottom,
@@ -81,13 +82,19 @@ class StartScreen extends StatelessWidget {
                               children: [
                                 TextSpan(
                                   text: 'Friends',
-                                  style: TextStyle(color: colors.primary),
+                                  style: TextStyle(
+                                    color: moonlit
+                                        ? const Color(0xff11293f)
+                                        : colors.primary,
+                                  ),
                                 ),
                               ],
                             ),
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: colors.onSurface,
+                              color: moonlit
+                                  ? const Color(0xff091b36)
+                                  : colors.onSurface,
                               fontSize: width < 360 ? 36 : 46,
                               height: 1.05,
                               fontWeight: FontWeight.w900,
@@ -96,11 +103,13 @@ class StartScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        const Text(
+                        Text(
                           'Собери медуз в одну компанию',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xff365b5c),
+                            color: moonlit
+                                ? const Color(0xff0c1d2a)
+                                : const Color(0xff365b5c),
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -162,7 +171,11 @@ class StartScreen extends StatelessWidget {
                           Text(
                             resumeTitle!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Color(0xff365b5c)),
+                            style: TextStyle(
+                              color: moonlit
+                                  ? const Color(0xff19353e)
+                                  : const Color(0xff365b5c),
+                            ),
                           ),
                         ],
                       ],

@@ -181,14 +181,15 @@ class _GameSessionState extends State<_GameSession> {
   @override
   Widget build(BuildContext context) {
     final resumeLevel = _resumeLevel;
-    final firstUnsolved = _games.indexWhere((game) => !game.won);
+    final targetLevel =
+        resumeLevel ?? max(0, _games.indexWhere((game) => !game.won));
     return StartScreen(
+      pack: LevelPack.forLevel(targetLevel),
       resumeTitle: resumeLevel == null
           ? null
           : _games[resumeLevel].puzzle.title,
-      onPlay: () => resumeLevel == null
-          ? _start(firstUnsolved < 0 ? 0 : firstUnsolved)
-          : _play(resumeLevel),
+      onPlay: () =>
+          resumeLevel == null ? _start(targetLevel) : _play(targetLevel),
       onChooseField: _tutorialSeen ? _chooseField : null,
       onRules: _showRules,
     );

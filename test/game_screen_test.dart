@@ -65,6 +65,16 @@ Finder glassControl(String label) => find.byWidgetPredicate(
   (widget) => widget is GlassIconButton && widget.label == label,
 );
 
+void expectStartArtwork(String scene) {
+  final artwork = AssetImage('assets/backgrounds/start-$scene.webp');
+  expect(
+    find.byWidgetPredicate(
+      (widget) => widget is Image && widget.image == artwork,
+    ),
+    findsWidgets,
+  );
+}
+
 bool levelPickerEnabled(WidgetTester tester) =>
     tester.widget<GlassIconButton>(glassControl('Уровни')).onPressed != null;
 
@@ -457,11 +467,12 @@ void main() {
     expect(glassControl('Продолжить'), findsOneWidget);
     expect(find.byType(OceanBoard), findsNothing);
 
-    await chooseField(tester, 'Уровень 3');
-    expect(tester.widget<OceanBoard>(board).game.puzzle.title, 'Уровень 3');
+    await chooseField(tester, 'Уровень 21');
+    expect(tester.widget<OceanBoard>(board).game.puzzle.title, 'Уровень 21');
     await goHome(tester);
     expect(glassControl('Продолжить'), findsOneWidget);
     expect(find.text('Уровень 1'), findsOneWidget);
+    expectStartArtwork('pearl-bubble-wide');
     await press(tester, 'Продолжить');
     expect(tester.widget<OceanBoard>(board).game, same(first.game));
     expect(tester.widget<OceanBoard>(board).backdrop, first.backdrop);
@@ -469,6 +480,59 @@ void main() {
     await tapControl(tester, 'Отменить ход');
     expect(first.game.bridgeCount, 0);
   }, variant: desktop);
+
+  testWidgets(
+    'иллюстрация главной соответствует цели «Играть» и «Продолжить»',
+    (tester) async {
+      const phone = Size(390, 844);
+      const wide = Size(1440, 900);
+      tester.view.physicalSize = phone;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await startApp(tester);
+      expectStartArtwork('pearl-bubble');
+
+      await skipTutorial(tester);
+      await chooseField(tester, 'Уровень 21');
+      await goHome(tester);
+      expectStartArtwork('pearl-bubble');
+      await press(tester, 'Играть');
+      final board = find.byType(OceanBoard);
+      expect(tester.widget<OceanBoard>(board).game.puzzle, same(levels.first));
+
+      for (final (number, scene) in [
+        (10, 'pearl-bubble'),
+        (11, 'moon-pearl'),
+        (20, 'moon-pearl'),
+        (21, 'first-bud'),
+      ]) {
+        await chooseField(tester, 'Уровень $number');
+        await tapChoice(tester, jelly(1));
+        await tapChoice(tester, jelly(2));
+        await goHome(tester);
+        expect(find.text('Уровень $number'), findsOneWidget);
+        for (final (size, artwork) in [(wide, '$scene-wide'), (phone, scene)]) {
+          tester.view.physicalSize = size;
+          await tester.pumpAndSettle();
+          expectStartArtwork(artwork);
+          for (final label in ['Уровни', 'Продолжить', 'Правила']) {
+            expect(glassControl(label).hitTestable(), findsOneWidget);
+          }
+          expect(
+            tester.getRect(find.text('Уровень $number')).bottom,
+            lessThanOrEqualTo(size.height),
+          );
+        }
+        await press(tester, 'Продолжить');
+        expect(
+          tester.widget<OceanBoard>(board).game.puzzle,
+          same(levels[number - 1]),
+        );
+      }
+    },
+    variant: desktop,
+  );
 
   testWidgets('размер учитывает свободное место на плотном поле', (
     tester,

@@ -37,6 +37,10 @@ flutter:
     - assets/backgrounds/sunny-cove.webp
     - assets/backgrounds/start-pearl-bubble.webp
     - assets/backgrounds/start-pearl-bubble-wide.webp
+    - assets/backgrounds/start-moon-pearl.webp
+    - assets/backgrounds/start-moon-pearl-wide.webp
+    - assets/backgrounds/start-first-bud.webp
+    - assets/backgrounds/start-first-bud-wide.webp
     - assets/backgrounds/sea-glass.webp
     - assets/backgrounds/coral-garden.webp
   fonts:
