@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.b3ceede7.bin",
-      "hash": "b3ceede7",
-      "size": 6032,
+      "url": "assets/AssetManifest.ba1d1824.bin",
+      "hash": "ba1d1824",
+      "size": 6258,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.e7286eeb.json",
-      "hash": "e7286eeb",
-      "size": 8046,
+      "url": "assets/AssetManifest.bin.c70b7c5a.json",
+      "hash": "c70b7c5a",
+      "size": 8346,
       "urlHashed": true
     },
     {
@@ -35,6 +35,18 @@
       "url": "assets/assets/backgrounds/sea-glass.ca464349.webp",
       "hash": "ca464349",
       "size": 34028,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/start-pearl-bubble-wide.353ed755.webp",
+      "hash": "353ed755",
+      "size": 296378,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/start-pearl-bubble.f302b91a.webp",
+      "hash": "f302b91a",
+      "size": 230850,
       "urlHashed": true
     },
     {
@@ -519,7 +531,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "c2ef79ee",
+      "hash": "a4af1308",
       "size": 15559,
       "urlHashed": false
     },
@@ -530,9 +542,9 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.0f7432f5.js",
-      "hash": "0f7432f5",
-      "size": 2559514,
+      "url": "main.dart.08f96533.js",
+      "hash": "08f96533",
+      "size": 2557492,
       "urlHashed": true
     },
     {
@@ -542,9 +554,9 @@
       "urlHashed": true
     },
     {
-      "url": "main.dart.c371ad7f.wasm",
-      "hash": "c371ad7f",
-      "size": 1928357,
+      "url": "main.dart.8f9a5412.wasm",
+      "hash": "8f9a5412",
+      "size": 1926924,
       "urlHashed": true
     },
     {
