@@ -93,7 +93,7 @@ class StartScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Собери медуз в одну компанию',
+                          'Головоломка с щупальцами',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: moonlit
