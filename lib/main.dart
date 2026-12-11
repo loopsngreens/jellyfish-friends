@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ import 'level_picker.dart';
 import 'levels.dart';
 import 'ocean_board.dart';
 import 'puzzle.dart';
+import 'progress_storage.dart';
 import 'rules_sheet.dart';
 import 'start_screen.dart';
 import 'tutorial_progress.dart';
@@ -117,6 +119,55 @@ class _GameSessionState extends State<_GameSession> {
   final _games = levels.map(Game.new).toList();
   final _visited = <int>[];
   bool _tutorialSeen = tutorialWasSeen();
+  bool _loading = true;
+  Future<void> _writes = Future.value();
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreProgress();
+  }
+
+  Future<void> _restoreProgress() async {
+    final saved = await loadProgress();
+    if (saved != null) {
+      try {
+        final data = jsonDecode(saved);
+        if (data is Map && data['version'] == 1) {
+          _tutorialSeen = _tutorialSeen || data['tutorialSeen'] == true;
+          final games = data['games'];
+          if (games is List) {
+            for (var i = 0; i < min(games.length, _games.length); i++) {
+              final restored = Game.restore(levels[i], games[i]);
+              if (restored != null) _games[i] = restored;
+            }
+          }
+          final visited = data['visited'];
+          if (visited is List) {
+            for (final value in visited) {
+              if (value is int && value >= 0 && value < _games.length) {
+                _visited.remove(value);
+                _visited.add(value);
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // A damaged or unsupported save leaves the game playable.
+      }
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  void _saveProgress() {
+    final value = jsonEncode({
+      'version': 1,
+      'tutorialSeen': _tutorialSeen,
+      'visited': _visited,
+      'games': [for (final game in _games) game.savedActions],
+    });
+    _writes = _writes.then((_) => saveProgress(value));
+  }
 
   int? get _resumeLevel {
     for (final level in _visited.reversed) {
@@ -134,6 +185,7 @@ class _GameSessionState extends State<_GameSession> {
           games: _games,
           initialLevel: level,
           onLevelOpened: _rememberLevel,
+          onChanged: _saveProgress,
         ),
       ),
     );
@@ -143,6 +195,7 @@ class _GameSessionState extends State<_GameSession> {
   void _rememberLevel(int level) {
     _visited.remove(level);
     _visited.add(level);
+    _saveProgress();
   }
 
   Future<void> _start(int level) async {
@@ -165,6 +218,7 @@ class _GameSessionState extends State<_GameSession> {
     if (!mounted || seen != true) return;
     setState(() => _tutorialSeen = true);
     saveTutorialSeen();
+    _saveProgress();
     if (firstPlay) await _play(0);
   }
 
@@ -180,6 +234,8 @@ class _GameSessionState extends State<_GameSession> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading)
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final resumeLevel = _resumeLevel;
     final targetLevel =
         resumeLevel ?? max(0, _games.indexWhere((game) => !game.won));
@@ -203,11 +259,13 @@ class _GameScreen extends StatefulWidget {
     required this.games,
     required this.initialLevel,
     required this.onLevelOpened,
+    required this.onChanged,
   });
 
   final List<Game> games;
   final int initialLevel;
   final ValueChanged<int> onLevelOpened;
+  final VoidCallback onChanged;
 
   @override
   State<_GameScreen> createState() => _GameScreenState();
@@ -270,6 +328,7 @@ class _GameScreenState extends State<_GameScreen> {
       }
       final result = _game.connect(from, index);
       if (result == BridgeResult.allowed) {
+        widget.onChanged();
         _selected = null;
         _animateVictory = _game.won;
         _pendingVictory = _animateVictory && !_reduceMotion
@@ -300,6 +359,7 @@ class _GameScreenState extends State<_GameScreen> {
   void _removeBridge(Bridge bridge) {
     setState(() {
       _game.remove(bridge);
+      widget.onChanged();
       _selected = null;
       _message = null;
     });
@@ -309,6 +369,7 @@ class _GameScreenState extends State<_GameScreen> {
     if (!_game.canUndo) return;
     setState(() {
       _game.undo();
+      widget.onChanged();
       _undoTurns++;
       _selected = null;
       _message = null;
@@ -318,6 +379,7 @@ class _GameScreenState extends State<_GameScreen> {
   void _reset() {
     setState(() {
       _game.reset();
+      widget.onChanged();
       _selected = null;
       _message = 'Поле очищено. Сброс можно отменить.';
       _animateVictory = false;

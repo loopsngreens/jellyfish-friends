@@ -3,6 +3,45 @@ import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/puzzle.dart';
 
 void main() {
+  test('восстановление сохраняет историю удаления и сброса', () {
+    final game = Game(levels.first);
+    game.connect(6, 7);
+    game.connect(7, 6);
+    game.remove(bridgeBetween(6, 7));
+    game.reset();
+    final restored = Game.restore(levels.first, game.savedActions)!;
+    expect(restored.bridges, isEmpty);
+    restored.undo();
+    expect(restored.bridges[bridgeBetween(6, 7)], 1);
+    restored.undo();
+    expect(restored.bridges[bridgeBetween(6, 7)], 2);
+    final strands = restored.strandsFor(bridgeBetween(6, 7));
+    expect((strands.last.first, strands.last.second), (7, 6));
+    restored.undo();
+    expect(restored.bridges[bridgeBetween(6, 7)], 1);
+  });
+
+  test('повреждённые и недопустимые ходы не восстанавливаются', () {
+    expect(
+      Game.restore(levels.first, [
+        ['connect', 0, 999],
+      ]),
+      isNull,
+    );
+    expect(
+      Game.restore(levels.first, [
+        ['reset'],
+      ]),
+      isNull,
+    );
+    expect(
+      Game.restore(levels.first, [
+        ['remove', 0, 1],
+      ]),
+      isNull,
+    );
+  });
+
   test('соседство исключает диагонали и перепрыгивание через медуз', () {
     final game = Game(levels.first);
     expect(game.connect(0, 4), BridgeResult.notNeighbors);

@@ -1,6 +1,7 @@
 import 'dart:ui' show PointerDeviceKind, SemanticsAction, Size;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart'
     show
         AnimatedBuilder,
@@ -9,6 +10,7 @@ import 'package:flutter/widgets.dart'
         ClipPath,
         CustomPaint,
         Image,
+        SizedBox,
         Transform,
         ValueKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +32,7 @@ Future<void> startApp(WidgetTester tester) async {
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await tester.pumpWidget(const JellyfishFriends());
+  await tester.pumpAndSettle();
 }
 
 Future<void> press(WidgetTester tester, String label) async {
@@ -103,6 +106,20 @@ Future<void> skipTutorial(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('jellyfish_friends/progress'),
+          (call) async => null,
+        );
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('jellyfish_friends/progress'),
+          null,
+        );
+  });
   const desktop = TargetPlatformVariant({TargetPlatform.windows});
 
   testWidgets('значок меню сохраняет доступное имя без подсказки', (
@@ -274,6 +291,40 @@ void main() {
     },
     variant: desktop,
   );
+
+  testWidgets('прогресс и отмена восстанавливаются после перезапуска', (
+    tester,
+  ) async {
+    String? saved;
+    const channel = MethodChannel('jellyfish_friends/progress');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'load') return saved;
+          if (call.method == 'save') saved = call.arguments as String;
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    await startApp(tester);
+    await skipTutorial(tester);
+    await tester.tap(jelly(1));
+    await tester.tap(jelly(2));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<OceanBoard>(find.byType(OceanBoard)).game.bridgeCount,
+      1,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const JellyfishFriends());
+    await tester.pumpAndSettle();
+    await press(tester, 'Продолжить');
+    final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+    expect(game.bridgeCount, 1);
+    await tapControl(tester, 'Отменить ход');
+    expect(game.bridgeCount, 0);
+  }, variant: desktop);
 
   testWidgets('пропуск запоминается, а правила запускают повтор обучения', (
     tester,

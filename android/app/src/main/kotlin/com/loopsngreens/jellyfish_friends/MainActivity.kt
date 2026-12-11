@@ -5,8 +5,30 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val preferences = getSharedPreferences("jellyfish_friends", MODE_PRIVATE)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "jellyfish_friends/progress")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "load" -> result.success(preferences.getString("progress", null))
+                    "save" -> {
+                        val value = call.arguments as? String
+                        if (value == null) result.error("invalid", "Expected progress", null)
+                        else {
+                            preferences.edit().putString("progress", value).apply()
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()

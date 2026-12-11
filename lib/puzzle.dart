@@ -98,6 +98,48 @@ class Game {
   _Position _position = _Position(const {});
   final _history = <({_Position position, BridgeChange? change})>[];
   BridgeChange? _lastBridgeChange;
+  final _actions = <List<Object>>[];
+
+  List<List<Object>> get savedActions => [
+    for (final action in _actions) List.of(action),
+  ];
+
+  /// Replays validated player actions, preserving undo and strand orientation.
+  static Game? restore(Puzzle puzzle, Object? data) {
+    if (data is! List) return null;
+    final game = Game(puzzle);
+    for (final action in data) {
+      if (action is! List || action.isEmpty) return null;
+      if (action.length == 3 &&
+          action[0] == 'connect' &&
+          action[1] is int &&
+          action[2] is int) {
+        final a = action[1] as int;
+        final b = action[2] as int;
+        if (a < 0 ||
+            b < 0 ||
+            a >= puzzle.jellyfish.length ||
+            b >= puzzle.jellyfish.length ||
+            game.connect(a, b) != BridgeResult.allowed)
+          return null;
+      } else if (action.length == 3 &&
+          action[0] == 'remove' &&
+          action[1] is int &&
+          action[2] is int) {
+        final bridge = bridgeBetween(action[1] as int, action[2] as int);
+        if (!game.bridges.containsKey(bridge)) return null;
+        game.remove(bridge);
+      } else if (action.length == 1 &&
+          action[0] == 'reset' &&
+          game.bridges.isNotEmpty) {
+        game.reset();
+      } else {
+        return null;
+      }
+    }
+    game._lastBridgeChange = null;
+    return game;
+  }
 
   Map<Bridge, int> get bridges => _position.bridges;
   BridgeChange? get lastBridgeChange => _lastBridgeChange;
@@ -197,6 +239,7 @@ class Game {
         },
         change: (strand: strand, added: true, fromUndo: false),
       );
+      _actions.add(['connect', first, second]);
     }
     return result;
   }
@@ -214,15 +257,20 @@ class Game {
       next,
       change: (strand: strands.last, added: false, fromUndo: false),
     );
+    _actions.add(['remove', bridge.from, bridge.to]);
   }
 
   void reset() {
-    if (bridges.isNotEmpty) _replace(const {});
+    if (bridges.isNotEmpty) {
+      _replace(const {});
+      _actions.add(['reset']);
+    }
   }
 
   void undo() {
     if (!canUndo) return;
     final (:position, :change) = _history.removeLast();
+    _actions.removeLast();
     _position = position;
     _lastBridgeChange = change == null
         ? null
