@@ -24,7 +24,6 @@ class StartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       backgroundColor: const Color(0xffd4eee4),
       body: LayoutBuilder(
@@ -50,14 +49,16 @@ class StartScreen extends StatelessWidget {
           Widget band(
             double top,
             double bottom,
-            double minHeight, [
+            double minHeight, {
             Widget? child,
-          ]) => _ArtworkBand(
+            Alignment alignment = Alignment.center,
+          }) => _ArtworkBand(
             artwork: artwork,
             widthFactor: width / artWidth,
             top: top,
             bottom: bottom,
             minHeight: minHeight,
+            alignment: alignment,
             child: child,
           );
 
@@ -68,7 +69,8 @@ class StartScreen extends StatelessWidget {
                   0,
                   waterEnd,
                   spaceForMenu * .43,
-                  SafeArea(
+                  alignment: const Alignment(0, -.30),
+                  child: SafeArea(
                     bottom: false,
                     minimum: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                     child: Column(
@@ -76,33 +78,20 @@ class StartScreen extends StatelessWidget {
                       children: [
                         Semantics(
                           header: true,
-                          child: Text.rich(
-                            TextSpan(
-                              text: 'Jellyfish ',
-                              children: [
-                                TextSpan(
-                                  text: 'Friends',
-                                  style: TextStyle(
-                                    color: moonlit
-                                        ? const Color(0xff11293f)
-                                        : colors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: moonlit
-                                  ? const Color(0xff091b36)
-                                  : colors.onSurface,
-                              fontSize: width < 360 ? 36 : 46,
-                              height: 1.05,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -1.8,
+                          label: 'Jellyfish Friends',
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 352),
+                            child: AspectRatio(
+                              aspectRatio: 352 / 81,
+                              child: Image.asset(
+                                'assets/branding/title-milk-pearl.webp',
+                                fit: BoxFit.contain,
+                                excludeFromSemantics: true,
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 4),
                         Text(
                           'Собери медуз в одну компанию',
                           textAlign: TextAlign.center,
@@ -123,7 +112,7 @@ class StartScreen extends StatelessWidget {
                   sandStart,
                   1,
                   spaceForMenu * .57,
-                  SafeArea(
+                  child: SafeArea(
                     top: false,
                     minimum: const EdgeInsets.fromLTRB(8, 12, 8, 16),
                     child: Column(
@@ -200,6 +189,7 @@ class _ArtworkBand extends StatelessWidget {
     required this.top,
     required this.bottom,
     required this.minHeight,
+    required this.alignment,
     this.child,
   });
 
@@ -208,6 +198,7 @@ class _ArtworkBand extends StatelessWidget {
   final double top;
   final double bottom;
   final double minHeight;
+  final Alignment alignment;
   final Widget? child;
 
   @override
@@ -234,7 +225,7 @@ class _ArtworkBand extends StatelessWidget {
             minHeight: minHeight,
             minWidth: double.infinity,
           ),
-          child: Center(child: child),
+          child: Align(alignment: alignment, child: child),
         ),
       ],
     );

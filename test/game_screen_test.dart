@@ -66,6 +66,11 @@ Finder glassControl(String label) => find.byWidgetPredicate(
 );
 
 void expectStartArtwork(String scene) {
+  expect(find.bySemanticsLabel('Jellyfish Friends'), findsOneWidget);
+  expect(
+    find.image(const AssetImage('assets/branding/title-milk-pearl.webp')),
+    findsOneWidget,
+  );
   final artwork = AssetImage('assets/backgrounds/start-$scene.webp');
   expect(
     find.byWidgetPredicate(
