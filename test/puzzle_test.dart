@@ -3,6 +3,37 @@ import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/puzzle.dart';
 
 void main() {
+  test('победа сохраняется при сбросе и восстановлении переигровки', () {
+    final puzzle = Puzzle('Пара', [
+      const Jellyfish(0, 0, 2),
+      const Jellyfish(0, 1, 2),
+    ]);
+    final game = Game(puzzle);
+    expect(LevelProgress.of(game), LevelProgress.closed);
+    game.connect(0, 1);
+    expect(LevelProgress.of(game), LevelProgress.ajar);
+    game.connect(0, 1);
+    expect(game.won, isTrue);
+    expect(LevelProgress.of(game), LevelProgress.open);
+
+    game.reset();
+    final empty = Game.restore(puzzle, game.savedActions)!;
+    expect(empty.bridges, isEmpty);
+    expect(empty.won, isFalse);
+    expect(LevelProgress.of(empty), LevelProgress.open);
+
+    empty.connect(0, 1);
+    final replay = Game.restore(puzzle, empty.savedActions)!;
+    expect(replay.bridgeCount, 1);
+    expect(replay.won, isFalse);
+    expect(LevelProgress.of(replay), LevelProgress.open);
+    replay.undo();
+    expect(replay.bridges, isEmpty);
+    expect(LevelProgress.of(replay), LevelProgress.open);
+    replay.undo();
+    expect(replay.won, isTrue);
+  });
+
   test('восстановление сохраняет историю удаления и сброса', () {
     final game = Game(levels.first);
     game.connect(6, 7);

@@ -238,7 +238,7 @@ class _GameSessionState extends State<_GameSession> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final resumeLevel = _resumeLevel;
     final targetLevel =
-        resumeLevel ?? max(0, _games.indexWhere((game) => !game.won));
+        resumeLevel ?? max(0, _games.indexWhere((game) => !game.hasWon));
     return StartScreen(
       pack: LevelPack.forLevel(targetLevel),
       resumeTitle: resumeLevel == null

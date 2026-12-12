@@ -35,7 +35,7 @@ enum LevelProgress {
   final String label;
 
   static LevelProgress of(Game game) {
-    if (game.won) return open;
+    if (game.hasWon) return open;
     return game.canUndo ? ajar : closed;
   }
 }

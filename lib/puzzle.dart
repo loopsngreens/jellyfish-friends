@@ -206,6 +206,10 @@ class Game {
     return companies;
   }
 
+  // Replaying saved actions also recovers wins before a restart.
+  bool _hasWon = false;
+  bool get hasWon => _hasWon;
+
   bool get won =>
       completeJellyfish == puzzle.jellyfish.length && companies.length == 1;
 
@@ -240,6 +244,7 @@ class Game {
         change: (strand: strand, added: true, fromUndo: false),
       );
       _actions.add(['connect', first, second]);
+      if (!_hasWon && won) _hasWon = true;
     }
     return result;
   }
