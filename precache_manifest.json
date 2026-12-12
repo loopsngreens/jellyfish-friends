@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.261a275a.bin",
-      "hash": "261a275a",
-      "size": 6788,
+      "url": "assets/AssetManifest.2008b678.bin",
+      "hash": "2008b678",
+      "size": 8628,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.6abbe778.json",
-      "hash": "6abbe778",
-      "size": 9054,
+      "url": "assets/AssetManifest.bin.34186d21.json",
+      "hash": "34186d21",
+      "size": 11506,
       "urlHashed": true
     },
     {
@@ -173,6 +173,96 @@
       "url": "assets/assets/controls/victory-carved-glass.5e9d12fb.webp",
       "hash": "5e9d12fb",
       "size": 104892,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-01.5b44e2c8.webp",
+      "hash": "5b44e2c8",
+      "size": 175144,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-02.f0459bf3.webp",
+      "hash": "f0459bf3",
+      "size": 176572,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-03.ff9762f6.webp",
+      "hash": "ff9762f6",
+      "size": 234446,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-04.08f5aba8.webp",
+      "hash": "08f5aba8",
+      "size": 184214,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-05.c1b4e920.webp",
+      "hash": "c1b4e920",
+      "size": 226340,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-01.5df411b5.webp",
+      "hash": "5df411b5",
+      "size": 143386,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-02.69bda0f4.webp",
+      "hash": "69bda0f4",
+      "size": 145824,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-03.4368e480.webp",
+      "hash": "4368e480",
+      "size": 151150,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-04.9f598057.webp",
+      "hash": "9f598057",
+      "size": 166628,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-05.380b26eb.webp",
+      "hash": "380b26eb",
+      "size": 157352,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-01.34101cdc.webp",
+      "hash": "34101cdc",
+      "size": 168064,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-02.1066cfce.webp",
+      "hash": "1066cfce",
+      "size": 181618,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-03.941a3109.webp",
+      "hash": "941a3109",
+      "size": 159052,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-04.5afc075d.webp",
+      "hash": "5afc075d",
+      "size": 165690,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-05.d59ae82b.webp",
+      "hash": "d59ae82b",
+      "size": 144502,
       "urlHashed": true
     },
     {
@@ -561,7 +651,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "677a3452",
+      "hash": "8ea8198e",
       "size": 15559,
       "urlHashed": false
     },
@@ -578,15 +668,15 @@
       "urlHashed": true
     },
     {
-      "url": "main.dart.b30fa99f.js",
-      "hash": "b30fa99f",
-      "size": 2569390,
+      "url": "main.dart.ab22527b.js",
+      "hash": "ab22527b",
+      "size": 2570343,
       "urlHashed": true
     },
     {
-      "url": "main.dart.e3008458.wasm",
-      "hash": "e3008458",
-      "size": 1938234,
+      "url": "main.dart.fd2a9b2a.wasm",
+      "hash": "fd2a9b2a",
+      "size": 1938927,
       "urlHashed": true
     },
     {
