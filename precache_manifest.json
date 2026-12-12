@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.2008b678.bin",
-      "hash": "2008b678",
-      "size": 8628,
+      "url": "assets/AssetManifest.42878aed.bin",
+      "hash": "42878aed",
+      "size": 8942,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.34186d21.json",
-      "hash": "34186d21",
-      "size": 11506,
+      "url": "assets/AssetManifest.bin.89687e41.json",
+      "hash": "89687e41",
+      "size": 11926,
       "urlHashed": true
     },
     {
@@ -422,6 +422,12 @@
       "urlHashed": true
     },
     {
+      "url": "assets/assets/jellyfish/coral-garden-compact.8c08e2e0.webp",
+      "hash": "8c08e2e0",
+      "size": 19796,
+      "urlHashed": true
+    },
+    {
       "url": "assets/assets/jellyfish/coral-garden-dome.80ac129c.webp",
       "hash": "80ac129c",
       "size": 10942,
@@ -434,6 +440,12 @@
       "urlHashed": true
     },
     {
+      "url": "assets/assets/jellyfish/sea-glass-compact.82c8f976.webp",
+      "hash": "82c8f976",
+      "size": 16178,
+      "urlHashed": true
+    },
+    {
       "url": "assets/assets/jellyfish/sea-glass-dome.cece98ac.webp",
       "hash": "cece98ac",
       "size": 10586,
@@ -443,6 +455,12 @@
       "url": "assets/assets/jellyfish/sea-glass-tentacle.6fb2dfe5.webp",
       "hash": "6fb2dfe5",
       "size": 6556,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sunny-cove-compact.95e39591.webp",
+      "hash": "95e39591",
+      "size": 17020,
       "urlHashed": true
     },
     {
@@ -651,7 +669,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "8ea8198e",
+      "hash": "194a8d48",
       "size": 15559,
       "urlHashed": false
     },
@@ -668,15 +686,15 @@
       "urlHashed": true
     },
     {
-      "url": "main.dart.ab22527b.js",
-      "hash": "ab22527b",
-      "size": 2570343,
+      "url": "main.dart.997f6a2e.js",
+      "hash": "997f6a2e",
+      "size": 2570646,
       "urlHashed": true
     },
     {
-      "url": "main.dart.fd2a9b2a.wasm",
-      "hash": "fd2a9b2a",
-      "size": 1938927,
+      "url": "main.dart.bb10807f.wasm",
+      "hash": "bb10807f",
+      "size": 1939332,
       "urlHashed": true
     },
     {
