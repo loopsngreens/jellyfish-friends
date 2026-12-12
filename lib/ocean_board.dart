@@ -410,11 +410,38 @@ class _OceanBoardState extends State<OceanBoard>
             final geometry = showCompanies || victory != null
                 ? _OutcomeGeometry(game, grid, backdrop)
                 : null;
+            final down = List.filled(fish.length, 0);
+            for (final entry in game.bridges.entries) {
+              final a = entry.key.from;
+              final b = entry.key.to;
+              if (fish[a].column == fish[b].column) {
+                down[fish[a].row < fish[b].row ? a : b] = entry.value;
+              }
+            }
+
             Widget drawStrand(
               BridgeStrand strand,
               int lane, {
               bool retracting = false,
             }) {
+              // Use the layout before connecting, or after disconnecting.
+              _ArmLayout layout(int index, int other) {
+                final addingDown =
+                    !retracting &&
+                    fish[index].column == fish[other].column &&
+                    fish[index].row < fish[other].row;
+                return (
+                  free: game.freeTentacles(index) + (retracting ? 0 : 1),
+                  down: down[index] - (addingDown ? 1 : 0),
+                );
+              }
+
+              final slots = retracting || identical(strand, _arrivingStrand)
+                  ? (
+                      first: layout(strand.first, strand.second),
+                      second: layout(strand.second, strand.first),
+                    )
+                  : null;
               return _BridgeTransition(
                 key: ValueKey(strand),
                 backdrop: backdrop,
@@ -427,20 +454,10 @@ class _OceanBoardState extends State<OceanBoard>
                 animate: !_reduceMotion,
                 texture: _tentacleTexture,
                 onContact: () => _onContact(strand),
-                formationSlots:
-                    identical(strand, _arrivingStrand) &&
-                        game.lastBridgeChange?.fromUndo == true
-                    ? (
-                        first: game.freeTentacles(strand.first) + 1,
-                        second: game.freeTentacles(strand.second) + 1,
-                      )
+                formationSlots: identical(strand, _arrivingStrand)
+                    ? slots
                     : null,
-                retraction: retracting
-                    ? (
-                        first: game.freeTentacles(strand.first),
-                        second: game.freeTentacles(strand.second),
-                      )
-                    : null,
+                retraction: retracting ? slots : null,
                 onRetracted: retracting
                     ? () {
                         if (mounted && _retraction == retraction) {
@@ -549,6 +566,7 @@ class _OceanBoardState extends State<OceanBoard>
                                   backdrop: backdrop,
                                   number: jelly.tentacles,
                                   free: game.freeTentacles(index),
+                                  down: down[index],
                                   retractingSlot: retractingSlot(index),
                                   index: index,
                                   seconds: _seconds,

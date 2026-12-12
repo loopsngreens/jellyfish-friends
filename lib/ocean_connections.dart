@@ -4,6 +4,9 @@ const _contactProgress = .81;
 
 int _bridgeLane(int index, int count) => count == 1 ? 0 : (index == 0 ? -1 : 1);
 
+typedef _ArmLayout = ({int free, int down});
+typedef _ArmLayouts = ({_ArmLayout first, _ArmLayout second});
+
 class _BridgeTransition extends StatefulWidget {
   const _BridgeTransition({
     super.key,
@@ -32,8 +35,8 @@ class _BridgeTransition extends StatefulWidget {
   final bool animate;
   final _TentacleTexture? texture;
   final VoidCallback onContact;
-  final ({int first, int second})? formationSlots;
-  final ({int first, int second})? retraction;
+  final _ArmLayouts? formationSlots;
+  final _ArmLayouts? retraction;
   final VoidCallback? onRetracted;
 
   @override
@@ -43,7 +46,7 @@ class _BridgeTransition extends StatefulWidget {
 class _BridgeTransitionState extends State<_BridgeTransition>
     with SingleTickerProviderStateMixin {
   bool _waitingForContact = false;
-  ({int first, int second})? _formationSlots;
+  _ArmLayouts? _formationSlots;
   late final _progress =
       AnimationController(
           vsync: this,
@@ -164,7 +167,7 @@ class _BridgePainter extends CustomPainter {
   final double lane;
   final double progress;
   final _TentacleTexture? texture;
-  final ({int first, int second})? slots;
+  final _ArmLayouts? slots;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -184,7 +187,7 @@ class _BridgePainter extends CustomPainter {
       texture,
       firstCenter,
       draw.axis,
-      slots?.first ?? strand.firstFree,
+      slots?.first ?? (free: strand.firstFree, down: 0),
       progress,
       leading: true,
     );
@@ -193,7 +196,7 @@ class _BridgePainter extends CustomPainter {
       texture,
       secondCenter,
       -draw.axis,
-      slots?.second ?? strand.secondFree,
+      slots?.second ?? (free: strand.secondFree, down: 0),
       progress,
       leading: false,
     );
@@ -298,12 +301,17 @@ class _LinkDrawing {
     _TentacleTexture? artwork,
     Offset center,
     Offset axis,
-    int free,
+    _ArmLayout layout,
     double progress, {
     required bool leading,
   }) {
-    final index = _FreeTentacleSlot.toward(free, axis);
-    final slot = _FreeTentacleSlot(backdrop, free, index);
+    final index = _FreeTentacleSlot.toward(layout.free, axis);
+    final slot = _FreeTentacleSlot(
+      backdrop,
+      layout.free,
+      index,
+      down: layout.down,
+    );
     final scale = unit / 100;
     final origin = center + (slot.root - const Offset(50, 50)) * scale;
     final turn = _smoothStep(leading ? 0 : .14, leading ? .24 : .42, progress);

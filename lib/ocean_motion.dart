@@ -50,10 +50,26 @@ class _FreeTentacleSlot {
     OceanBackdrop backdrop,
     int free,
     int index, {
+    int down = 0,
     bool mark = false,
   }) {
-    final spacing = math.min(.237, .84 / free);
-    final position = .5 + (index - (free - 1) / 2) * spacing;
+    var spacing = math.min(.237, .84 / free);
+    var position = .5 + (index - (free - 1) / 2) * spacing;
+    if (down > 0) {
+      // Keep the middle clear even with an odd number of free tentacles.
+      final leftCount = (free + 1) ~/ 2;
+      final left = index < leftCount;
+      final count = left ? leftCount : free - leftCount;
+      final fromCenter = left ? leftCount - 1 - index : index - leftCount;
+      final inner = down == 1 ? .125 : .199;
+      final offset = count == 1
+          ? (down == 1 ? .235 : .28)
+          : inner + fromCenter * (.412 - inner) / (count - 1);
+      position = .5 + (left ? -offset : offset);
+      if (count > 1) {
+        spacing = math.min(spacing, (.412 - inner) / (count - 1));
+      }
+    }
     final height = (mark ? 43.0 : 37.0) - math.max(0, free - 3) * 1.4;
     final width = math.min(
       height * backdrop._tentacleAspect,
@@ -83,6 +99,7 @@ class _JellySprite extends StatelessWidget {
     required this.number,
     required this.free,
     required this.emotion,
+    this.down = 0,
     this.index = 0,
     this.seconds,
     this.blink,
@@ -100,6 +117,7 @@ class _JellySprite extends StatelessWidget {
   final OceanBackdrop backdrop;
   final int number;
   final int free;
+  final int down;
   final JellyEmotion emotion;
   final int index;
   final ValueListenable<double>? seconds;
@@ -119,13 +137,24 @@ class _JellySprite extends StatelessWidget {
   static const _domeTop = 8.0;
 
   Widget _freeTentacle(int index) {
-    final slot = _FreeTentacleSlot(backdrop, free, index, mark: mark);
+    final slot = _FreeTentacleSlot(
+      backdrop,
+      free,
+      index,
+      down: down,
+      mark: mark,
+    );
     final root = slot.mirror
         ? 1 - backdrop._tentacleRoot
         : backdrop._tentacleRoot;
     final texture = tentacleTexture;
     final reaches = index == free ~/ 2 && extension > 0 && texture != null;
-    return Positioned(
+    return AnimatedPositioned(
+      key: ValueKey(index < (free + 1) ~/ 2 ? index : index - free),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
       left: slot.root.dx - slot.size.width * root,
       top: slot.root.dy,
       width: slot.size.width,
