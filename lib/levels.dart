@@ -2,19 +2,56 @@ import 'ocean_board.dart';
 import 'puzzle.dart';
 
 enum LevelPack {
-  sandyCove('Песчаная бухта', OceanBackdrop.sunnyCove, 'pearl-bubble'),
-  seaGlass('Стеклянное мелководье', OceanBackdrop.seaGlass, 'moon-pearl'),
-  coralGarden('Коралловый сад', OceanBackdrop.coralGarden, 'first-bud');
+  sandyCove(
+    'Песчаная бухта',
+    OceanBackdrop.sunnyCove,
+    'pearl-bubble',
+    _sandyCoveBoards,
+    'sandy-cove',
+    [2, 3, 1, 4, 5],
+  ),
+  seaGlass(
+    'Стеклянное мелководье',
+    OceanBackdrop.seaGlass,
+    'moon-pearl',
+    _seaGlassBoards,
+    'sea-glass',
+    [5, 3, 2, 1, 4],
+  ),
+  coralGarden(
+    'Коралловый сад',
+    OceanBackdrop.coralGarden,
+    'first-bud',
+    _coralGardenBoards,
+    'coral-garden',
+    [1, 2, 4, 3, 5],
+  );
 
-  const LevelPack(this.title, this.backdrop, this._startArtwork);
+  const LevelPack(
+    this.title,
+    this.backdrop,
+    this._startArtwork,
+    this._boards,
+    this._backgroundPrefix,
+    this._backgroundOrder,
+  );
 
-  static const size = 10;
   final String title;
   final OceanBackdrop backdrop;
   final String _startArtwork;
+  final List<List<String>> _boards;
+  final String _backgroundPrefix;
+  final List<int> _backgroundOrder;
 
-  int get firstLevel => index * size;
-  int get endLevel => firstLevel + size;
+  int get firstLevel =>
+      values.take(index).fold(0, (sum, pack) => sum + pack._boards.length);
+  int get endLevel => firstLevel + _boards.length;
+
+  String backgroundAsset(int level) {
+    final offset = level - firstLevel;
+    final number = _backgroundOrder[offset % _backgroundOrder.length];
+    return 'assets/design/pack-backgrounds/$_backgroundPrefix-0$number.webp';
+  }
 
   String startAsset({required bool wide}) =>
       'assets/backgrounds/start-$_startArtwork${wide ? '-wide' : ''}.webp';
@@ -22,7 +59,10 @@ enum LevelPack {
   String shellAsset(LevelProgress progress) =>
       'assets/level_picker/$name-${progress.name}.webp';
 
-  static LevelPack forLevel(int level) => values[level ~/ size];
+  static LevelPack forLevel(int level) =>
+      values.firstWhere(
+        (pack) => level >= pack.firstLevel && level < pack.endLevel,
+      );
 }
 
 enum LevelProgress {
@@ -41,7 +81,7 @@ enum LevelProgress {
 }
 
 final levels = List<Puzzle>.unmodifiable([
-  for (final (index, board) in _boards.indexed)
+  for (final (index, board) in LevelPack.values.expand((p) => p._boards).indexed)
     Puzzle('Уровень ${index + 1}', [
       for (final (row, line) in board.indexed)
         for (var column = 0; column < line.length; column++)
@@ -50,7 +90,7 @@ final levels = List<Puzzle>.unmodifiable([
     ]),
 ]);
 
-const _boards = [
+const _sandyCoveBoards = [
   ['1..3..2', '.......', '1..2..2', '.......', '.......', '3..5..3'], // 1
   ['2.3..2.', '.......', '5..3.23', '..3...5', '.......', '3.3..13'], // 2
   ['.1.4..2', '4..6.3.', '.1...44', '2..3.1.', '.......', '14.3..1'], // 3
@@ -61,6 +101,9 @@ const _boards = [
   ['243.42.', '.....31', '..2....', '.......', '353.3..', '.....1.'], // 8
   ['3.4....', '.1324.3', '.......', '2.....3', '.12.2.2', '.......'], // 9
   ['...3.53', '.....2.', '.2.43..', '...2.1.', '.1..3..', '...24.3'], // 10
+];
+
+const _seaGlassBoards = [
   ['..12..1', '...31..', '......3', '.......', '...4..4', '..142..'], // 11
   ['2..2...', '...31..', '...4.4.', '4..4...', '2..2.3.', '1......'], // 12
   ['2...3.1', '.......', '.......', '..1.5.4', '2....3.', '..1.242'], // 13
@@ -71,6 +114,9 @@ const _boards = [
   ['.......', '.23...1', '.......', '14.22.3', '.3.2..2', '.354..3'], // 18
   ['....1..', '2..36.2', '.31...2', '.4.1..1', '.2..3..', '2.21...'], // 19
   ['.2.1...', '.3....4', '22.2...', '2313..3', '.2.....', '14.4..1'], // 20
+];
+
+const _coralGardenBoards = [
   ['..12...', '.......', '23.42..', '.......', '2.12.1.', '24..42.'], // 21
   ['..363..', '..3.3..', '1.54...', '.14.5..', '.......', '2..23.1'], // 22
   ['.......', '1.321..', '1..34.1', '.......', '2.1.2..', '2.343.1'], // 23

@@ -7,8 +7,10 @@ import 'package:flutter/widgets.dart'
         AnimatedBuilder,
         Animation,
         AssetImage,
+        BoxDecoration,
         ClipPath,
         CustomPaint,
+        DecoratedBox,
         Image,
         SizedBox,
         Transform,
@@ -67,6 +69,22 @@ Finder levelChoice(int number) =>
 Finder glassControl(String label) => find.byWidgetPredicate(
   (widget) => widget is GlassIconButton && widget.label == label,
 );
+
+void expectFieldArtwork(String file) {
+  final asset = AssetImage('assets/design/pack-backgrounds/$file.webp');
+  expect(
+    find.ancestor(
+      of: find.byType(OceanBoard),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is DecoratedBox &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).image?.image == asset,
+      ),
+    ),
+    findsOneWidget,
+  );
+}
 
 void expectStartArtwork(String scene) {
   expect(find.bySemanticsLabel('Jellyfish Friends'), findsOneWidget);
@@ -609,7 +627,24 @@ void main() {
     expect(size * 1.14, lessThan(distance));
   }, variant: desktop);
 
-  testWidgets('уровни паков используют фиксированные фоны и персонажей', (
+  test('каждая бухта повторяет свой цикл фонов с первого уровня', () async {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final assets = manifest.listAssets();
+    for (final (pack, prefix, order) in [
+      (LevelPack.sandyCove, 'sandy-cove', '23145'),
+      (LevelPack.seaGlass, 'sea-glass', '53214'),
+      (LevelPack.coralGarden, 'coral-garden', '12435'),
+    ]) {
+      for (var level = pack.firstLevel; level < pack.endLevel; level++) {
+        final file = LevelPack.forLevel(level).backgroundAsset(level);
+        final number = order[(level - pack.firstLevel) % order.length];
+        expect(file, endsWith('/$prefix-0$number.webp'));
+        expect(assets, contains(file));
+      }
+    }
+  });
+
+  testWidgets('выбор уровня открывает его фон и персонажа бухты', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1400, 900);
@@ -622,10 +657,13 @@ void main() {
     OceanBackdrop currentBackdrop() =>
         tester.widget<OceanBoard>(find.byType(OceanBoard)).backdrop;
     final first = currentBackdrop();
+    expectFieldArtwork('sandy-cove-02');
 
     await chooseField(tester, 'Уровень 10');
+    expectFieldArtwork('sandy-cove-05');
     expect(currentBackdrop(), OceanBackdrop.sunnyCove);
     await chooseField(tester, 'Уровень 11');
+    expectFieldArtwork('sea-glass-05');
     expect(currentBackdrop(), OceanBackdrop.seaGlass);
     expect(
       find.byWidgetPredicate(
@@ -635,6 +673,7 @@ void main() {
       findsWidgets,
     );
     await chooseField(tester, 'Уровень 21');
+    expectFieldArtwork('coral-garden-01');
     expect(currentBackdrop(), OceanBackdrop.coralGarden);
     expect(
       find.byWidgetPredicate(
@@ -645,10 +684,12 @@ void main() {
       findsWidgets,
     );
     await chooseField(tester, 'Уровень 30');
+    expectFieldArtwork('coral-garden-05');
     expect(currentBackdrop(), OceanBackdrop.coralGarden);
 
     await chooseField(tester, 'Уровень 1');
     expect(currentBackdrop(), first);
+    expectFieldArtwork('sandy-cove-02');
   }, variant: desktop);
 
   testWidgets('выбор, отмена выбора, двойная связь и удаление на телефоне', (
@@ -1126,6 +1167,7 @@ void main() {
       await chooseField(tester, 'Уровень 1');
       expect(find.text('Уровень пройден!'), findsOneWidget);
       await press(tester, 'Следующий уровень');
+      expectFieldArtwork('sandy-cove-03');
       expect(
         tester.widget<OceanBoard>(find.byType(OceanBoard)).game.puzzle,
         same(levels[1]),

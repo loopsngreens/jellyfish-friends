@@ -437,7 +437,7 @@ class _GameScreenState extends State<_GameScreen> {
           decoration: BoxDecoration(
             color: colors.surface,
             image: DecorationImage(
-              image: pack.backdrop.image,
+              image: AssetImage(pack.backgroundAsset(_level)),
               fit: BoxFit.cover,
             ),
           ),

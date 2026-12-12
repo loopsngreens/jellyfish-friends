@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Примерка фонов · Jellyfish Friends</title>
+  <style>
+    @font-face { font-family: Nunito; src: url("../../fonts/Nunito.ttf"); }
+    body { margin: auto; max-width: 1600px; padding: clamp(12px,3vw,44px);
+           background: #f4f8f6; color: #193e44; font: 16px/1.4 Nunito,sans-serif; }
+    a { color: #266967; text-underline-offset: 3px; }
+    h1, h2 { line-height: 1.2; margin: 16px 0; }
+    h1 { font-size: clamp(26px,4vw,44px); }
+    nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+          background: #f4f8f6; padding: 12px 0; position: sticky; top: 0; }
+    select { font: inherit; padding: 8px; border-radius: 8px; color: inherit; }
+    section { margin-bottom: 44px; }
+    .row { display: grid; gap: 12px; grid-template-columns: repeat(6,1fr); }
+    .row a { text-decoration: none; font-weight: 700; }
+    img { display: block; width: 100%; border-radius: 12px; margin-bottom: 8px; }
+    a:hover img, a:focus-visible img { outline: 3px solid #266967; outline-offset: 2px; }
+    @media (max-width: 1050px) { .row { grid-template-columns: repeat(3,1fr); } }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr 1fr; font-size: 14px; } }
+    .pair { max-width: 810px; margin-inline: auto; }
+    .pair .row { grid-template-columns: 1fr 1fr; }
+  </style>
+</head>
+<body>
+  <a href="index.html">← Фоны без игрового поля</a>
+  <h1>Бухты в игре</h1>
+  <p>В каждом ряду одна партия. Нажмите на снимок, чтобы открыть его в полном размере.</p>
+  <nav>
+    <label for="choice">Сравнить</label>
+    <select id="choice">
+      <option value="0">Все фоны</option>
+      <option value="1">Прежний и фон 01</option>
+      <option value="2">Прежний и фон 02</option>
+      <option value="3">Прежний и фон 03</option>
+      <option value="4">Прежний и фон 04</option>
+      <option value="5">Прежний и фон 05</option>
+    </select>
+  </nav>
+  <main>
+  <section>
+    <h2>Песчаная бухта · Уровень 1</h2>
+    <div class="row">
+      <a href="levels/sandy-cove-0.webp"><img src="levels/sandy-cove-0.webp" alt="">Прежний фон</a>
+      <a href="levels/sandy-cove-1.webp"><img src="levels/sandy-cove-1.webp" alt="">01 · Солнечные террасы</a>
+      <a href="levels/sandy-cove-2.webp"><img src="levels/sandy-cove-2.webp" alt="">02 · Песчаные волны</a>
+      <a href="levels/sandy-cove-3.webp"><img src="levels/sandy-cove-3.webp" alt="">03 · Фарфоровый риф</a>
+      <a href="levels/sandy-cove-4.webp"><img src="levels/sandy-cove-4.webp" alt="">04 · Пузырьковый ключ</a>
+      <a href="levels/sandy-cove-5.webp"><img src="levels/sandy-cove-5.webp" alt="">05 · Закат в бухте</a>
+    </div>
+  </section>
+  <section>
+    <h2>Стеклянное мелководье · Уровень 16</h2>
+    <div class="row">
+      <a href="levels/sea-glass-0.webp"><img src="levels/sea-glass-0.webp" alt="">Прежний фон</a>
+      <a href="levels/sea-glass-1.webp"><img src="levels/sea-glass-1.webp" alt="">01 · Лунная дорожка</a>
+      <a href="levels/sea-glass-2.webp"><img src="levels/sea-glass-2.webp" alt="">02 · Стеклянные ступени</a>
+      <a href="levels/sea-glass-3.webp"><img src="levels/sea-glass-3.webp" alt="">03 · Сиреневый прилив</a>
+      <a href="levels/sea-glass-4.webp"><img src="levels/sea-glass-4.webp" alt="">04 · Подводный грот</a>
+      <a href="levels/sea-glass-5.webp"><img src="levels/sea-glass-5.webp" alt="">05 · Перламутровая отмель</a>
+    </div>
+  </section>
+  <section>
+    <h2>Коралловый сад · Уровень 26</h2>
+    <div class="row">
+      <a href="levels/coral-garden-0.webp"><img src="levels/coral-garden-0.webp" alt="">Прежний фон</a>
+      <a href="levels/coral-garden-1.webp"><img src="levels/coral-garden-1.webp" alt="">01 · Первые бутоны</a>
+      <a href="levels/coral-garden-2.webp"><img src="levels/coral-garden-2.webp" alt="">02 · Зелёное течение</a>
+      <a href="levels/coral-garden-3.webp"><img src="levels/coral-garden-3.webp" alt="">03 · Кружевные веера</a>
+      <a href="levels/coral-garden-4.webp"><img src="levels/coral-garden-4.webp" alt="">04 · Цветущие чаши</a>
+      <a href="levels/coral-garden-5.webp"><img src="levels/coral-garden-5.webp" alt="">05 · Вечерний сад</a>
+    </div>
+  </section>
+  </main>
+  <script>
+    const choice = document.querySelector('#choice');
+    function compare() {
+      const selected = Number(choice.value);
+      document.querySelector('main').classList.toggle('pair', selected > 0);
+      for (const row of document.querySelectorAll('.row')) {
+        Array.from(row.children).forEach((link, index) => {
+          link.hidden = selected > 0 && index !== 0 && index !== selected;
+        });
+      }
+    }
+    choice.addEventListener('change', compare);
+    compare();
+  </script>
+</body>
+</html>

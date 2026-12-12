@@ -44,6 +44,21 @@ flutter:
     - assets/backgrounds/start-first-bud-wide.webp
     - assets/backgrounds/sea-glass.webp
     - assets/backgrounds/coral-garden.webp
+    - assets/design/pack-backgrounds/sandy-cove-01.webp
+    - assets/design/pack-backgrounds/sandy-cove-02.webp
+    - assets/design/pack-backgrounds/sandy-cove-03.webp
+    - assets/design/pack-backgrounds/sandy-cove-04.webp
+    - assets/design/pack-backgrounds/sandy-cove-05.webp
+    - assets/design/pack-backgrounds/sea-glass-01.webp
+    - assets/design/pack-backgrounds/sea-glass-02.webp
+    - assets/design/pack-backgrounds/sea-glass-03.webp
+    - assets/design/pack-backgrounds/sea-glass-04.webp
+    - assets/design/pack-backgrounds/sea-glass-05.webp
+    - assets/design/pack-backgrounds/coral-garden-01.webp
+    - assets/design/pack-backgrounds/coral-garden-02.webp
+    - assets/design/pack-backgrounds/coral-garden-03.webp
+    - assets/design/pack-backgrounds/coral-garden-04.webp
+    - assets/design/pack-backgrounds/coral-garden-05.webp
   fonts:
     - family: Nunito
       fonts:
