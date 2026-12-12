@@ -144,29 +144,61 @@ class _JellySprite extends StatelessWidget {
       down: down,
       mark: mark,
     );
-    final root = slot.mirror
-        ? 1 - backdrop._tentacleRoot
+    final compact = number >= 5;
+    final anchor = compact
+        ? switch (backdrop) {
+            OceanBackdrop.sunnyCove => .63,
+            OceanBackdrop.seaGlass => .57,
+            OceanBackdrop.coralGarden => .65,
+          }
         : backdrop._tentacleRoot;
+    final root = slot.mirror ? 1 - anchor : anchor;
+    final width = compact
+        ? math.min(
+            slot.size.width * 1.05,
+            backdrop == OceanBackdrop.coralGarden ? 15.0 : 17.0,
+          )
+        : slot.size.width;
     final texture = tentacleTexture;
-    final reaches = index == free ~/ 2 && extension > 0 && texture != null;
+    final reaches = index == free ~/ 2 && extension > 0;
+    Widget arm;
+    if (compact) {
+      // Keep the tip at its natural aspect ratio and hide excess stem under the dome.
+      arm = Image(
+        image: backdrop.compactTentacle,
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.bottomCenter,
+      );
+      if (reaches) {
+        arm = Transform.rotate(
+          alignment: Alignment.topCenter,
+          angle: -.13 * extension,
+          child: Transform.scale(
+            alignment: Alignment.topCenter,
+            scaleX: 1,
+            scaleY: 1 + 10 * extension / slot.size.height,
+            child: arm,
+          ),
+        );
+      }
+    } else if (reaches && texture != null) {
+      arm = CustomPaint(
+        painter: _TentacleReachPainter(backdrop, texture, extension),
+      );
+    } else {
+      arm = Image(image: backdrop.tentacle, fit: BoxFit.fill);
+    }
     return AnimatedPositioned(
       key: ValueKey(index < (free + 1) ~/ 2 ? index : index - free),
       duration: reduceMotion
           ? Duration.zero
           : const Duration(milliseconds: 200),
       curve: Curves.easeOut,
-      left: slot.root.dx - slot.size.width * root,
+      left: slot.root.dx - width * root,
       top: slot.root.dy,
-      width: slot.size.width,
+      width: width,
       height: slot.size.height,
-      child: Transform.flip(
-        flipX: slot.mirror,
-        child: reaches
-            ? CustomPaint(
-                painter: _TentacleReachPainter(backdrop, texture, extension),
-              )
-            : Image(image: backdrop.tentacle, fit: BoxFit.fill),
-      ),
+      child: Transform.flip(flipX: slot.mirror, child: arm),
     );
   }
 

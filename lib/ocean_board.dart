@@ -88,6 +88,8 @@ enum OceanBackdrop {
   AssetImage get image => AssetImage('assets/backgrounds/$file');
   AssetImage get dome => AssetImage('$_assetRoot$_asset-dome.webp');
   AssetImage get tentacle => AssetImage('$_assetRoot$_asset-tentacle.webp');
+  AssetImage get compactTentacle =>
+      AssetImage('$_assetRoot$_asset-compact.webp');
 }
 
 class OceanBoard extends StatefulWidget {

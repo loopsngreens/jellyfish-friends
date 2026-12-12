@@ -31,10 +31,13 @@ flutter:
     - assets/level_picker/
     - assets/jellyfish/sunny-cove-dome.webp
     - assets/jellyfish/sunny-cove-tentacle.webp
+    - assets/jellyfish/sunny-cove-compact.webp
     - assets/jellyfish/sea-glass-dome.webp
     - assets/jellyfish/sea-glass-tentacle.webp
+    - assets/jellyfish/sea-glass-compact.webp
     - assets/jellyfish/coral-garden-dome.webp
     - assets/jellyfish/coral-garden-tentacle.webp
+    - assets/jellyfish/coral-garden-compact.webp
     - assets/backgrounds/sunny-cove.webp
     - assets/backgrounds/start-pearl-bubble.webp
     - assets/backgrounds/start-pearl-bubble-wide.webp

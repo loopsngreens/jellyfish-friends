@@ -9,9 +9,14 @@ void main() {
       tester,
     ) async {
       for (var total = 2; total <= 8; total++) {
-        final game = Game(
-          Puzzle('Тест', [Jellyfish(0, 0, total), const Jellyfish(0, 1, 2)]),
+        var game = Game(
+          Puzzle('Тест', [
+            Jellyfish(0, 0, total),
+            const Jellyfish(0, 1, 2),
+            const Jellyfish(1, 0, 2),
+          ]),
         );
+        final target = find.byKey(ValueKey((game.puzzle, 0)));
         Future<List<Rect>> render() async {
           await tester.pumpWidget(
             MediaQuery(
@@ -30,17 +35,25 @@ void main() {
             ),
           );
           await tester.pump();
-          final arms = find.byWidgetPredicate(
-            (w) => w is Image && w.image == backdrop.tentacle,
+          final arms = find.descendant(
+            of: target,
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is Image &&
+                  w.image ==
+                      (total >= 5
+                          ? backdrop.compactTentacle
+                          : backdrop.tentacle),
+            ),
           );
           return [
             for (var i = 0; i < arms.evaluate().length; i++)
-              if (tester.getCenter(arms.at(i)).dy < 300)
-                tester.getRect(arms.at(i)),
+              tester.getRect(arms.at(i)),
           ];
         }
 
         final initial = await render();
+        final center = tester.getCenter(target).dx;
         expect(initial, hasLength(total));
         game.connect(1, 0);
         final single = await render();
@@ -49,11 +62,23 @@ void main() {
         for (final (count, arms) in [(1, single), (2, pair)]) {
           final free = total - count;
           expect(arms, hasLength(free));
-          expect(arms.where((r) => r.right < 400), hasLength((free + 1) ~/ 2));
-          expect(arms.where((r) => r.left > 400), hasLength(free ~/ 2));
+          expect(
+            arms.where((r) => r.right < center),
+            hasLength((free + 1) ~/ 2),
+          );
+          expect(arms.where((r) => r.left > center), hasLength(free ~/ 2));
           for (var i = 1; i < arms.length; i++) {
             expect(arms[i - 1].right, lessThan(arms[i].left));
           }
+        }
+        if (total == 5) {
+          game.connect(0, 2);
+          game.connect(2, 0);
+          game = Game.restore(game.puzzle, game.savedActions)!;
+          expect(await render(), hasLength(1));
+          game.undo();
+          game.undo();
+          expect(await render(), pair);
         }
         game.undo();
         expect(await render(), single);
