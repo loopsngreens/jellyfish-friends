@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.bin.f2ced8fb.json",
-      "hash": "f2ced8fb",
-      "size": 12050,
+      "url": "assets/AssetManifest.9358bc37.bin",
+      "hash": "9358bc37",
+      "size": 9242,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.e26d5835.bin",
-      "hash": "e26d5835",
-      "size": 9034,
+      "url": "assets/AssetManifest.bin.3065f246.json",
+      "hash": "3065f246",
+      "size": 12326,
       "urlHashed": true
     },
     {
@@ -476,6 +476,18 @@
       "urlHashed": true
     },
     {
+      "url": "assets/assets/level_picker/aquariums-square.4d35b805.webp",
+      "hash": "4d35b805",
+      "size": 260882,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/aquariums-wide.d51f1670.webp",
+      "hash": "d51f1670",
+      "size": 315736,
+      "urlHashed": true
+    },
+    {
       "url": "assets/assets/level_picker/aquariums.ed9b826e.webp",
       "hash": "ed9b826e",
       "size": 486282,
@@ -675,7 +687,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "11ec7f02",
+      "hash": "21803708",
       "size": 15572,
       "urlHashed": false
     },
@@ -686,21 +698,21 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.58142930.js",
-      "hash": "58142930",
-      "size": 2571250,
-      "urlHashed": true
-    },
-    {
       "url": "main.dart.6a035f6b.mjs",
       "hash": "6a035f6b",
       "size": 30551,
       "urlHashed": true
     },
     {
-      "url": "main.dart.8d61cf92.wasm",
-      "hash": "8d61cf92",
-      "size": 1941624,
+      "url": "main.dart.8573ae61.js",
+      "hash": "8573ae61",
+      "size": 2575769,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.c7510d6b.wasm",
+      "hash": "c7510d6b",
+      "size": 1948697,
       "urlHashed": true
     },
     {
