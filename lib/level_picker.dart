@@ -34,38 +34,94 @@ class _PackPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _PickerPage(
-      title: 'Выбрать бухту',
-      content: (height) => ConstrainedBox(
-        constraints: BoxConstraints(minHeight: height),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-            child: SizedBox(
-              width: 368,
-              child: LayoutBuilder(
-                builder: (context, bounds) {
-                  const spacing = 14.0;
-                  final side = ((bounds.maxWidth - spacing) / 2)
-                      .floorToDouble();
-                  return Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: spacing,
-                    runSpacing: spacing,
-                    children: [
-                      for (final pack in LevelPack.values)
-                        SizedBox(
-                          width: side,
-                          child: _CoveWindow(
-                            pack: pack,
-                            onTap: () => _openPack(context, pack),
+    return Scaffold(
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: OceanBackdrop.sunnyCove.image,
+            fit: BoxFit.fill,
+          ),
+        ),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, viewport) {
+              final width = viewport.maxWidth.clamp(
+                0.0,
+                (viewport.maxWidth <= viewport.maxHeight * .58
+                        ? viewport.maxWidth
+                        : viewport.maxHeight / 2)
+                    .clamp(320.0, 640.0),
+              );
+              // Keep the pearl and all three tanks in view. On short displays
+              // the empty seabed can fall below the fold.
+              final scale = width / 863;
+              final vertical = (viewport.maxHeight / 1823).clamp(
+                scale,
+                scale * 1.16,
+              );
+              return Center(
+                child: SingleChildScrollView(
+                  child: SizedBox(
+                    width: width,
+                    height: viewport.maxHeight.clamp(
+                      1560 * scale,
+                      1823 * vertical,
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: 1823 * vertical,
+                          child: const Image(
+                            image: AssetImage('${_art}aquariums.webp'),
+                            fit: BoxFit.fill,
+                            excludeFromSemantics: true,
                           ),
                         ),
-                    ],
-                  );
-                },
-              ),
-            ),
+                        Positioned(
+                          left: 12 * scale,
+                          top: 35 * vertical,
+                          width: 146 * scale,
+                          height: 146 * vertical,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: Semantics(
+                              button: true,
+                              label: MaterialLocalizations.of(context)
+                                  .backButtonTooltip,
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => Navigator.of(context).maybePop(),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: 180 * vertical,
+                          left: 0,
+                          right: 0,
+                          height: 130 * vertical,
+                          child: Semantics(
+                            header: true,
+                            label: 'Выбрать бухту',
+                          ),
+                        ),
+                        for (final pack in LevelPack.values)
+                          _Aquarium(
+                            pack: pack,
+                            scale: scale,
+                            vertical: vertical,
+                            onTap: () => _openPack(context, pack),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -73,80 +129,85 @@ class _PackPicker extends StatelessWidget {
   }
 }
 
-class _CoveWindow extends StatelessWidget {
-  const _CoveWindow({required this.pack, required this.onTap});
+class _Aquarium extends StatelessWidget {
+  const _Aquarium({
+    required this.pack,
+    required this.scale,
+    required this.vertical,
+    required this.onTap,
+  });
 
   final LevelPack pack;
+  final double scale;
+  final double vertical;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final range = '${pack.firstLevel + 1}–${pack.endLevel}';
-    final tint = switch (pack) {
-      LevelPack.sandyCove => const Color(0xffb6eedc),
-      LevelPack.seaGlass => const Color(0xffbdd8ff),
-      LevelPack.coralGarden => const Color(0xffffd4c6),
+    // Tank bounds and badge centres in the 863 × 1823 illustration.
+    final (top, bottom, x, y) = switch (pack) {
+      LevelPack.sandyCove => (336, 731, 593, 601),
+      LevelPack.seaGlass => (731, 1122, 600, 983),
+      LevelPack.coralGarden => (1122, 1560, 608, 1369),
     };
-    return Semantics(
-      label: '${pack.title}. Уровни $range',
-      button: true,
-      child: ButtonFeedback(
-        builder: (states) => InkWell(
-          statesController: states,
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: ExcludeSemantics(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AspectRatio(
-                  aspectRatio: 1,
-                  child: LayoutBuilder(
-                    builder: (context, bounds) {
-                      final width = bounds.maxWidth;
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.all(width * .105),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(width * .14),
-                              child: Image.asset(
-                                '$_art${pack.name}-window.webp',
-                                fit: BoxFit.cover,
+    final range = '${pack.firstLevel + 1}–${pack.endLevel}';
+    return Positioned(
+      top: top * vertical,
+      height: (bottom - top) * vertical,
+      left: 0,
+      right: 0,
+      child: Semantics(
+        button: true,
+        label: '${pack.title}. Уровни $range',
+        child: ButtonFeedback(
+          builder: (states) => Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              statesController: states,
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(160 * scale),
+              focusColor: const Color(0x55fff0a0),
+              child: ExcludeSemantics(
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: (x - 110) * scale,
+                      top: (y - top - 34) * vertical,
+                      width: 220 * scale,
+                      height: 68 * vertical,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(40),
+                          border: Border.all(color: const Color(0xfffffff0)),
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0xfffffff9),
+                              Color(0xffb9eeea),
+                              Color(0xffeffff5),
+                            ],
+                          ),
+                        ),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              range,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 50 * scale,
+                                height: 1,
+                                color: const Color(0xff03494d),
                               ),
                             ),
                           ),
-                          Image.asset(
-                            '${_art}porthole-glass.webp',
-                            fit: BoxFit.contain,
-                            color: tint,
-                            colorBlendMode: BlendMode.modulate,
-                          ),
-                          Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: width * .21,
-                              ),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: CeramicStamp(range, size: width * .26),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  pack.title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ],
+              ),
             ),
           ),
         ),

@@ -382,23 +382,25 @@ void main() {
     await skipTutorial(tester);
     await goHome(tester);
     await press(tester, 'Уровни');
-    expect(find.text('Выбрать бухту'), findsOneWidget);
-    for (final pack in LevelPack.values) {
-      expect(find.text(pack.title), findsOneWidget);
-    }
-    final frames = find.byWidgetPredicate(
-      (widget) =>
-          widget is Image &&
-          widget.image ==
-              const AssetImage('assets/level_picker/porthole-glass.webp'),
+    expect(find.bySemanticsLabel('Выбрать бухту'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/level_picker/aquariums.webp')),
+      findsOneWidget,
     );
-    expect(frames, findsNWidgets(3));
-    expect(find.text('Выбрать'), findsNothing);
-    final windows = List.generate(3, (i) => tester.getCenter(frames.at(i)));
-    expect(windows[0].dy, windows[1].dy);
-    expect(windows[0].dx, lessThan(windows[1].dx));
-    expect(windows[2].dy, greaterThan(windows[0].dy));
-    expect(windows[2].dx, closeTo((windows[0].dx + windows[1].dx) / 2, .5));
+    double previousBottom = 0;
+    for (final pack in LevelPack.values) {
+      final button = cove(pack);
+      expect(button, findsOneWidget);
+      expect(
+        find.text('${pack.firstLevel + 1}–${pack.endLevel}'),
+        findsOneWidget,
+      );
+      final rect = tester.getRect(button);
+      expect(rect.width, 320);
+      expect(rect.top, greaterThanOrEqualTo(previousBottom - .01));
+      expect(rect.bottom, lessThanOrEqualTo(640));
+      previousBottom = rect.bottom;
+    }
     await tapChoice(tester, cove(LevelPack.coralGarden));
     expect(find.text('Коралловый сад'), findsOneWidget);
     expect(glassControl('Играть'), findsNothing);
@@ -424,7 +426,7 @@ void main() {
     );
     expect(find.text('30'), findsOneWidget);
     await tapControl(tester, 'Назад');
-    expect(find.text('Выбрать бухту'), findsOneWidget);
+    expect(find.bySemanticsLabel('Выбрать бухту'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Назад'));
     await tester.pumpAndSettle();
     expect(glassControl('Играть'), findsOneWidget);
