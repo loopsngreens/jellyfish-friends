@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Янтарный лес · Jellyfish Friends</title>
+<style>
+@font-face{font-family:Nunito;src:url(Nunito.ttf)}
+*{box-sizing:border-box}
+:root{--ink:#083e42;--gold:#ffda87;--sand:#fff9eb}
+body{margin:0;color:var(--ink);background:var(--sand);font:17px/1.5 Nunito,system-ui,sans-serif}
+main,nav,footer{width:min(1120px,92%);margin:auto}
+nav,footer,.switch,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav,footer{padding:22px 0;font-size:15px;font-weight:800}
+nav a,footer a{color:inherit;text-underline-offset:5px}
+h1,h2,p,figure{margin:0}h1,h2{font-family:Georgia,serif;letter-spacing:-.035em;line-height:1.04}
+h1{font-size:clamp(45px,6.6vw,86px);color:#ffe7b0}h2{font-size:clamp(32px,4vw,52px)}
+p{max-width:650px;margin:15px 0 23px}
+section{padding:48px 0;border-bottom:1px solid #b6c9bb}
+img{display:block;width:100%;border-radius:16px}
+#stage{background:radial-gradient(ellipse at 90% 12%,#196260,#083d43 54%,#052e37);border-radius:28px;color:#fff6e2;display:grid;grid-template-columns:1.3fr 1fr;align-items:center;padding:clamp(20px,4vw,52px);gap:4%}
+small{font-size:12px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:18px}
+#scene{width:min(100%,345px);margin:auto;text-align:center}
+#main{aspect-ratio:390/844;object-fit:cover;box-shadow:0 15px 45px #001d2799}
+#scene a{display:block}
+#scene figcaption{font-size:14px;margin-top:14px}
+button{font:inherit;font-size:15px;font-weight:850;background:none;color:inherit;border:1px solid #8cbdb8;border-radius:99px;cursor:pointer;padding:9px 15px}
+button[aria-pressed=true],button:hover{background:var(--gold);color:#153938;border-color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:3px solid #e8932d;outline-offset:4px}
+.switch{gap:9px;justify-content:flex-start}
+#options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:26px 0}
+#options button{padding:3px;border-radius:13px;border-color:transparent;font-size:14px}
+#options img{border-radius:10px;aspect-ratio:1/1.53;object-fit:cover}
+#options span{display:block;line-height:1.15;padding:8px 0}
+.photos,.faces,.shells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+figcaption{font-size:16px;font-weight:800;margin-top:10px}
+.faces{grid-template-columns:repeat(4,minmax(0,1fr));margin:26px 0;text-align:center}
+.jelly{aspect-ratio:1/.94;display:block;position:relative;max-width:215px;margin:auto}
+.jelly img{position:absolute;border-radius:0}
+.bell{width:100%;height:75%;top:0;left:0}
+.expression{width:66.67%;height:39.6%;left:18.17%;top:26.5%;object-fit:contain}
+.arm{height:36%;width:22%;top:60%;left:25%}
+.arm.r{left:auto;right:25%;transform:scaleX(-1)}
+.lab{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:6%}
+.tank{position:relative;container-type:inline-size;width:100%;display:block}
+.tank strong{position:absolute;top:24%;left:48%;width:40%;font:1000 8cqw/.93 Nunito,sans-serif;letter-spacing:-.05em;text-align:center;color:#063f42;text-shadow:0 0 8px white}
+.tank b{position:absolute;right:6%;top:24%;font:800 13cqw/1.5 Nunito;color:#fff1d9;text-shadow:1px 2px 3px #733e12}
+.shells{align-items:end;text-align:center;margin-top:22px}
+.shells img{border-radius:0}
+a{color:#096862}
+.row{justify-content:flex-start;gap:12px 24px;margin-top:22px}
+.row a{font-weight:800;text-underline-offset:4px}
+figure a:hover img{filter:brightness(1.045)}
+@media(max-width:770px){#stage,.lab{display:block}#scene{margin:23px auto 0}#options{gap:3px;margin:18px 0}#options button{font-size:12px}.faces{grid-template-columns:1fr 1fr}.photos{gap:10px;grid-template-columns:1fr 1fr}.photos figure:last-child{grid-column:1/-1;width:64%;margin:auto}section{padding:36px 0}#stage{padding:20px 12px}.switch{gap:6px}button{padding:8px 10px;font-size:14px}nav{gap:5px}figcaption{font-size:14px}}
+@media(max-width:450px){#options span{font-size:0}#options span:before{content:attr(data-idx);font-size:15px}#stage p{font-size:15px}.shells{gap:8px}.shells figcaption{font-size:12px}}
+</style>
+<nav><a href="../">Jellyfish Friends</a><a href="#friends">Медузки</a><a href="#shells">Ракушки</a><a href="#screens">Экраны</a></nav>
+<main>
+<section id="stage">
+<div><small>Примерка в игре · Поле № 16</small>
+<h1>Янтарный лес</h1>
+<p>Как меняется одна и та же партия от первых лучей до сумерек? Выбери свет, а затем убери медузок, чтобы рассмотреть пейзаж.</p>
+<div id="options" aria-label="Пять пейзажей"></div>
+<div class="switch"><button id="board">С медузками</button><button id="bare">Только фон</button></div>
+<p>Посмотри, как щупальца тянутся навстречу друг другу. На месте соединения раскрываются два золотых листочка.</p>
+<div class="switch"><button id="play">▶ Показать «Росток»</button><button id="slow">Вдвое медленнее</button></div>
+</div>
+<figure id="scene"><a href="views/light-3.webp"><img id="main" src="views/light-3.webp" alt="Золотая поляна"></a><figcaption aria-live="polite" id="status"></figcaption></figure>
+</section>
+<section id="friends"><h2>Листочек в янтаре</h2>
+<p>Золотая веточка осталась слева. Справа на куполе достаточно места для жемчужины с цифрой. Нажми на лицо, чтобы увидеть его отдельным слоем.</p>
+<div class="faces" id="faces"></div>
+<div class="row"><a href="art/dome.webp">Купол</a><a href="art/tentacle.webp">Свободное щупальце</a><a href="art/compact.webp">Компактное щупальце</a><a href="views/compact.webp">На поле № 46</a></div>
+</section>
+<section id="shells"><div class="lab"><div>
+<h2>В аквариуме</h2><p>Отдельная строка для выбора бухты. Название лежит поверх иллюстрации. Место под ним остаётся свободным для диапазона уровней.</p>
+<a class="tank" href="art/aquarium.webp"><img src="art/aquarium.webp" alt="Янтарная медузка в аквариуме"><strong>Янтарный<br>лес</strong><b>›</b></a>
+</div><div><div class="shells">
+<figure><a href="art/closed.webp"><img src="art/closed.webp" alt="Закрытая створка"></a><figcaption>Не начат</figcaption></figure>
+<figure><a href="art/ajar.webp"><img src="art/ajar.webp" alt="Видна щёлочка"></a><figcaption>Начат</figcaption></figure>
+<figure><a href="art/open.webp"><img src="art/open.webp" alt="Раскрытая ракушка"></a><figcaption>Пройден</figcaption></figure>
+</div><p>На створках виден тот же лист, что и на медузке. В раскрытой ракушке для списка появляется номер, а при победе светится жемчужина.</p></div></div></section>
+<section id="screens"><h2>От первой встречи до победы</h2><p>Снимки локальной примерки Flutter. Номера и состояния ракушек взяты для сравнения. На иллюстрации можно нажать.</p>
+<div class="photos">
+<figure><a href="views/home.webp"><img src="views/home.webp" alt="Заставка со всеми кнопками"></a><figcaption>«Что внутри?»</figcaption></figure>
+<figure><a href="views/shell-list.webp"><img src="views/shell-list.webp" alt="Список с тремя состояниями ракушек"></a><figcaption>Выбор уровня</figcaption></figure>
+<figure><a href="views/victory.webp"><img src="views/victory.webp" alt="Победа на уровне 16"></a><figcaption>Победа</figcaption></figure></div>
+<div class="row"><a href="views/start.webp">До первого хода</a><a href="views/select.webp">Ореол и пузырьки</a><a href="views/small.webp">На 320 × 568</a><a href="views/forest.webp">Пять полей рядом</a><a href="art/picker.webp">Фон списка</a></div>
+</section>
+<section><h2>Янтарная капля</h2><p>На широком экране лес уходит вдаль, а маленькая находка остаётся в центре.</p>
+<a href="views/wide.webp"><img width="1280" height="800" style="height:auto" src="views/wide.webp" alt="Панорамная заставка с игровыми кнопками"></a>
+<div class="row"><a href="art/portrait.webp">Портрет без кнопок</a><a href="art/wide.webp">Панорама без кнопок</a></div>
+</section>
+</main>
+<footer><a href="../">Открыть игру</a><a href="#stage">Наверх ↑</a></footer>
+<script>
+const $=id=>document.getElementById(id), img=$('main');
+const lights=['Просвет','Высокие стебли','Золотая поляна','Лесная тень','Янтарные огоньки'], files=['dawn','stems','meadow','shade','evening'];
+let current=2,plain=false;
+function show(file,title){
+  img.src=img.parentElement.href=file;
+  img.alt=$('status').textContent=title;
+}
+function update(){
+  [...$('options').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
+  $('board').setAttribute('aria-pressed',!plain);
+  $('bare').setAttribute('aria-pressed',plain);
+  show((plain?'art/'+files[current]:'views/light-'+(current+1))+'.webp',lights[current]+' · '+(plain?'пейзаж':'уровень 16'));
+}
+lights.forEach((text,i)=>{
+  const button=document.createElement('button');
+  button.innerHTML='<img alt="" src="art/'+files[i]+'.webp"><span data-idx="'+(i+1)+'">'+text+'</span>';
+  button.setAttribute('aria-label',text);
+  button.onclick=()=>{current=i;update()};
+  $('options').append(button);
+});
+$('board').onclick=()=>{plain=false;update()};
+$('bare').onclick=()=>{plain=true;update()};
+function play(slow){
+  document.querySelectorAll('#stage button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  show('views/sprout'+(slow?'-slow':'')+'.webp?play='+Date.now(),'«Росток» · Лесная тень'+(slow?' · × 0,5':''));
+  if (innerWidth<=770) $('scene').scrollIntoView({block:'center'});
+}
+$('play').onclick=()=>play(false);
+$('slow').onclick=()=>play(true);
+for(const [id,name] of [['sad','Грусть'],['calm','Спокойствие'],['joyful','Радость'],['confused','Замешательство']]){
+  const tile=document.createElement('figure');
+  tile.innerHTML='<a class="jelly" href="art/'+id+'.webp">'+(id==='sad'||id==='calm'?'<img class="arm" src="art/tentacle.webp" alt="">':'')+(id==='sad'?'<img class="arm r" src="art/tentacle.webp" alt="">':'')+'<img alt="" class="bell" src="art/dome.webp"><img class="expression" alt="'+name+'" src="art/'+id+'.webp"></a><figcaption>'+name+'</figcaption>';
+  $('faces').append(tile);
+}
+update();
+</script></html>
+
