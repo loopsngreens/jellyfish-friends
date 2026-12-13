@@ -1,3 +1,4 @@
+import 'dart:ui' as ui show Image, ImageShader, PictureRecorder;
 import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
@@ -35,96 +36,169 @@ class _PackPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: OceanBackdrop.sunnyCove.image,
-            fit: BoxFit.fill,
-          ),
-        ),
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, viewport) {
-              final width = viewport.maxWidth.clamp(
-                0.0,
-                (viewport.maxWidth <= viewport.maxHeight * .58
-                        ? viewport.maxWidth
-                        : viewport.maxHeight / 2)
-                    .clamp(320.0, 640.0),
-              );
-              // Keep the pearl and all three tanks in view. On short displays
-              // the empty seabed can fall below the fold.
-              final scale = width / 863;
-              final vertical = (viewport.maxHeight / 1823).clamp(
-                scale,
-                scale * 1.16,
-              );
-              return Center(
-                child: SingleChildScrollView(
-                  child: SizedBox(
-                    width: width,
-                    height: viewport.maxHeight.clamp(
-                      1560 * scale,
-                      1823 * vertical,
-                    ),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Positioned(
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          height: 1823 * vertical,
-                          child: const Image(
-                            image: AssetImage('${_art}aquariums.webp'),
-                            fit: BoxFit.fill,
-                            excludeFromSemantics: true,
+      backgroundColor: const Color(0xff25c4cc),
+      body: LayoutBuilder(
+        builder: (context, screen) {
+          final padding = MediaQuery.paddingOf(context);
+          final viewport = screen.deflate(padding);
+          final width = viewport.maxWidth.clamp(
+            0.0,
+            (viewport.maxWidth <= viewport.maxHeight * .58
+                    ? viewport.maxWidth
+                    : viewport.maxHeight / 2)
+                .clamp(320.0, 640.0),
+          );
+          // Keep the pearl and all three tanks in view. On short displays
+          // the empty seabed can fall below the fold.
+          final scale = width / 863;
+          final vertical = (viewport.maxHeight / 1823).clamp(
+            scale,
+            scale * 1.16,
+          );
+
+          final height = viewport.maxHeight.clamp(
+            1560 * scale,
+            1823 * vertical,
+          );
+          final wide = width < screen.maxWidth || height < screen.maxHeight;
+          final panoramic = screen.maxWidth >= 1.3 * screen.maxHeight;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (wide)
+                Image(
+                  image: panoramic
+                      ? const AssetImage('${_art}aquariums-wide.webp')
+                      : const AssetImage('${_art}aquariums-square.webp'),
+                  fit: screen.maxWidth < screen.maxHeight
+                      ? BoxFit.cover
+                      : BoxFit.fill,
+                  gaplessPlayback: true,
+                  excludeFromSemantics: true,
+                ),
+              SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: SizedBox(
+                      width: width,
+                      height: height,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 1823 * vertical,
+                            child: _AquariumArtwork(blend: wide),
                           ),
-                        ),
-                        Positioned(
-                          left: 12 * scale,
-                          top: 35 * vertical,
-                          width: 146 * scale,
-                          height: 146 * vertical,
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: Semantics(
-                              button: true,
-                              label: MaterialLocalizations.of(context)
-                                  .backButtonTooltip,
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: () => Navigator.of(context).maybePop(),
+                          Positioned(
+                            left: 12 * scale,
+                            top: 35 * vertical,
+                            width: 146 * scale,
+                            height: 146 * vertical,
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: Semantics(
+                                button: true,
+                                label: MaterialLocalizations.of(context)
+                                    .backButtonTooltip,
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: () => Navigator.of(context).maybePop(),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Positioned(
-                          top: 180 * vertical,
-                          left: 0,
-                          right: 0,
-                          height: 130 * vertical,
-                          child: Semantics(
-                            header: true,
-                            label: 'Выбрать бухту',
+                          Positioned(
+                            top: 180 * vertical,
+                            left: 0,
+                            right: 0,
+                            height: 130 * vertical,
+                            child: Semantics(
+                              header: true,
+                              label: 'Выбрать бухту',
+                            ),
                           ),
-                        ),
-                        for (final pack in LevelPack.values)
-                          _Aquarium(
-                            pack: pack,
-                            scale: scale,
-                            vertical: vertical,
-                            onTap: () => _openPack(context, pack),
-                          ),
-                      ],
+                          for (final pack in LevelPack.values)
+                            _Aquarium(
+                              pack: pack,
+                              scale: scale,
+                              vertical: vertical,
+                              onTap: () => _openPack(context, pack),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              );
-            },
-          ),
-        ),
+              ),
+            ],
+          );
+        },
       ),
+    );
+  }
+}
+
+// The mask follows the painted controls in the original 863 × 1823 artwork.
+// Keep a soft rim of their own water, without a rectangular edge on the reef.
+class _AquariumArtwork extends StatelessWidget {
+  const _AquariumArtwork({required this.blend});
+
+  final bool blend;
+
+  static final _mask = _makeMask();
+
+  static ui.Image _makeMask() {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    void glow(Rect bounds, double radius, double blur) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(bounds, Radius.circular(radius)),
+        Paint()
+          ..color = const Color(0xffffffff)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
+      );
+    }
+
+    glow(Rect.fromCircle(center: Offset(85, 108), radius: 68), 68, 5);
+    glow(const Rect.fromLTRB(52, 149, 830, 333), 82, 18);
+    glow(const Rect.fromLTRB(40, 310, 823, 1545), 140, 28);
+    glow(const Rect.fromLTRB(5, 357, 854, 719), 169, 4);
+    glow(const Rect.fromLTRB(6, 739, 856, 1111), 153, 4);
+    glow(const Rect.fromLTRB(5, 1132, 857, 1529), 173, 4);
+    // The tentacles and headpieces extend beyond the glass.
+    glow(const Rect.fromLTRB(21, 331, 290, 733), 80, 4);
+    glow(const Rect.fromLTRB(7, 733, 283, 1119), 130, 4);
+    glow(const Rect.fromLTRB(7, 1129, 294, 1562), 115, 4);
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(863, 1823);
+    picture.dispose();
+    return image;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const art = Image(
+      image: AssetImage('${_art}aquariums.webp'),
+      fit: BoxFit.fill,
+      excludeFromSemantics: true,
+    );
+    if (!blend) return art;
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => ui.ImageShader(
+        _mask,
+        TileMode.clamp,
+        TileMode.clamp,
+        Matrix4.diagonal3Values(
+          bounds.width / 863,
+          bounds.height / 1823,
+          1,
+        ).storage,
+      ),
+      child: art,
     );
   }
 }

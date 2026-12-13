@@ -419,6 +419,25 @@ void main() {
       expect(rect.bottom, lessThanOrEqualTo(640));
       previousBottom = rect.bottom;
     }
+    const reef = AssetImage('assets/level_picker/aquariums-wide.webp');
+    const square = AssetImage('assets/level_picker/aquariums-square.webp');
+    expect(find.image(reef), findsNothing);
+    expect(find.image(square), findsNothing);
+    tester.view.physicalSize = const Size(850, 864);
+    await tester.pumpAndSettle();
+    expect(find.image(square), findsOneWidget);
+    tester.view.physicalSize = const Size(1280, 720);
+    await tester.pumpAndSettle();
+    expect(find.image(reef), findsOneWidget);
+    for (final pack in LevelPack.values) {
+      final rect = tester.getRect(cove(pack));
+      expect(rect.center.dx, closeTo(640, .01));
+      expect(rect.width, 360);
+      expect(rect.bottom, lessThanOrEqualTo(720));
+    }
+    tester.view.physicalSize = const Size(320, 640);
+    await tester.pumpAndSettle();
+    expect(find.image(reef), findsNothing);
     await tapChoice(tester, cove(LevelPack.coralGarden));
     expect(find.text('Коралловый сад'), findsOneWidget);
     expect(glassControl('Играть'), findsNothing);
