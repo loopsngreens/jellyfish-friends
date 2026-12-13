@@ -38,8 +38,8 @@ figcaption{font-size:16px;font-weight:800;margin-top:10px}
 .jelly img{position:absolute;border-radius:0}
 .bell{width:100%;height:75%;top:0;left:0}
 .expression{width:66.67%;height:39.6%;left:18.17%;top:26.5%;object-fit:contain}
-.arm{height:36%;width:18%;top:60%;left:27%}
-.arm.r{left:auto;right:25%;transform:scaleX(-1)}
+.arm{height:36%;width:22%;top:60%;left:26%}
+.arm.r{left:auto;right:26%;transform:scaleX(-1)}
 .lab{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:6%}
 .tank{position:relative;container-type:inline-size;width:100%;display:block}
 .tank strong{position:absolute;top:24%;left:48%;width:40%;font:1000 8cqw/.93 Nunito,sans-serif;letter-spacing:-.05em;text-align:center;color:#063f42;text-shadow:0 0 8px white}
@@ -64,31 +64,31 @@ figure a:hover img{filter:brightness(1.045)}
 <p>Посмотри, как щупальца тянутся навстречу друг другу. На месте соединения раскрываются два золотых листочка.</p>
 <div class="switch"><button id="play">▶ Показать «Росток»</button><button id="slow">Вдвое медленнее</button></div>
 </div>
-<figure id="scene"><a href="views/light-3.webp"><img id="main" src="views/light-3.webp" alt="Золотая поляна"></a><figcaption aria-live="polite" id="status"></figcaption></figure>
+<figure id="scene"><a href="views/light-3.webp?v=hazel-shoots"><img id="main" src="views/light-3.webp?v=hazel-shoots" alt="Золотая поляна"></a><figcaption aria-live="polite" id="status"></figcaption></figure>
 </section>
-<section id="friends"><h2>Листочек в янтаре</h2>
-<p>Золотая веточка осталась слева. Справа на куполе достаточно места для жемчужины с цифрой. Нажми на лицо, чтобы увидеть его отдельным слоем.</p>
+<section id="friends"><h2>«Орешки» и «Побеги»</h2>
+<p>У медузок зелёно-золотые глаза и веснушки. Щупальца похожи на резные листья с завитком, как на заставке. Нажми на лицо, чтобы увидеть его отдельным слоем.</p>
 <div class="faces" id="faces"></div>
-<div class="row"><a href="art/dome.webp">Купол</a><a href="art/tentacle.webp">Свободное щупальце</a><a href="art/compact.webp">Компактное щупальце</a><a href="views/compact.webp">На поле № 46</a></div>
+<div class="row"><a href="art/dome.webp?v=hazel-shoots">Купол</a><a href="art/tentacle.webp?v=hazel-shoots">Свободное щупальце</a><a href="art/compact.webp?v=hazel-shoots">Компактное щупальце</a><a href="views/compact.webp?v=hazel-shoots">На поле № 46</a></div>
 </section>
 <section id="shells"><div class="lab"><div>
 <h2>В аквариуме</h2><p>Отдельная строка для выбора бухты. Название лежит поверх иллюстрации. Место под ним остаётся свободным для диапазона уровней.</p>
-<a class="tank" href="art/aquarium.webp"><img src="art/aquarium.webp" alt="Янтарная медузка в аквариуме"><strong>Янтарный<br>лес</strong><b>›</b></a>
+<a class="tank" href="art/aquarium.webp?v=hazel-shoots"><img src="art/aquarium.webp?v=hazel-shoots" alt="Янтарная медузка в аквариуме"><strong>Янтарный<br>лес</strong><b>›</b></a>
 </div><div><div class="shells">
-<figure><a href="art/closed.webp"><img src="art/closed.webp" alt="Закрытая створка"></a><figcaption>Не начат</figcaption></figure>
-<figure><a href="art/ajar.webp"><img src="art/ajar.webp" alt="Видна щёлочка"></a><figcaption>Начат</figcaption></figure>
-<figure><a href="art/open.webp"><img src="art/open.webp" alt="Раскрытая ракушка"></a><figcaption>Пройден</figcaption></figure>
+<figure><a href="art/closed.webp?v=hazel-shoots"><img src="art/closed.webp?v=hazel-shoots" alt="Закрытая створка"></a><figcaption>Не начат</figcaption></figure>
+<figure><a href="art/ajar.webp?v=hazel-shoots"><img src="art/ajar.webp?v=hazel-shoots" alt="Видна щёлочка"></a><figcaption>Начат</figcaption></figure>
+<figure><a href="art/open.webp?v=hazel-shoots"><img src="art/open.webp?v=hazel-shoots" alt="Раскрытая ракушка"></a><figcaption>Пройден</figcaption></figure>
 </div><p>На створках виден тот же лист, что и на медузке. В раскрытой ракушке для списка появляется номер, а при победе светится жемчужина.</p></div></div></section>
 <section id="screens"><h2>От первой встречи до победы</h2><p>Снимки локальной примерки Flutter. Номера и состояния ракушек взяты для сравнения. На иллюстрации можно нажать.</p>
 <div class="photos">
-<figure><a href="views/home.webp"><img src="views/home.webp" alt="Заставка со всеми кнопками"></a><figcaption>«Что внутри?»</figcaption></figure>
-<figure><a href="views/shell-list.webp"><img src="views/shell-list.webp" alt="Список с тремя состояниями ракушек"></a><figcaption>Выбор уровня</figcaption></figure>
-<figure><a href="views/victory.webp"><img src="views/victory.webp" alt="Победа на уровне 16"></a><figcaption>Победа</figcaption></figure></div>
-<div class="row"><a href="views/start.webp">До первого хода</a><a href="views/select.webp">Ореол и пузырьки</a><a href="views/small.webp">На 320 × 568</a><a href="views/forest.webp">Пять полей рядом</a><a href="art/picker.webp">Фон списка</a></div>
+<figure><a href="views/home.webp?v=hazel-shoots"><img src="views/home.webp?v=hazel-shoots" alt="Заставка со всеми кнопками"></a><figcaption>«Что внутри?»</figcaption></figure>
+<figure><a href="views/shell-list.webp?v=hazel-shoots"><img src="views/shell-list.webp?v=hazel-shoots" alt="Список с тремя состояниями ракушек"></a><figcaption>Выбор уровня</figcaption></figure>
+<figure><a href="views/victory.webp?v=hazel-shoots"><img src="views/victory.webp?v=hazel-shoots" alt="Победа на уровне 16"></a><figcaption>Победа</figcaption></figure></div>
+<div class="row"><a href="views/start.webp?v=hazel-shoots">До первого хода</a><a href="views/select.webp?v=hazel-shoots">Ореол и пузырьки</a><a href="views/small.webp?v=hazel-shoots">На 320 × 568</a><a href="views/forest.webp?v=hazel-shoots">Пять полей рядом</a><a href="art/picker.webp?v=hazel-shoots">Фон списка</a></div>
 </section>
 <section><h2>Янтарная капля</h2><p>На широком экране лес уходит вдаль, а маленькая находка остаётся в центре.</p>
-<a href="views/wide.webp"><img width="1280" height="800" style="height:auto" src="views/wide.webp" alt="Панорамная заставка с игровыми кнопками"></a>
-<div class="row"><a href="art/portrait.webp">Портрет без кнопок</a><a href="art/wide.webp">Панорама без кнопок</a></div>
+<a href="views/wide.webp?v=hazel-shoots"><img width="1280" height="800" style="height:auto" src="views/wide.webp?v=hazel-shoots" alt="Панорамная заставка с игровыми кнопками"></a>
+<div class="row"><a href="art/portrait.webp?v=hazel-shoots">Портрет без кнопок</a><a href="art/wide.webp?v=hazel-shoots">Панорама без кнопок</a></div>
 </section>
 </main>
 <footer><a href="../silk-fjord/">← 4 · Шёлковый фьорд</a><a href="#stage">Наверх ↑</a></footer>
@@ -104,11 +104,11 @@ function update(){
   [...$('options').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
   $('board').setAttribute('aria-pressed',!plain);
   $('bare').setAttribute('aria-pressed',plain);
-  show((plain?'art/'+files[current]:'views/light-'+(current+1))+'.webp',lights[current]+' · '+(plain?'пейзаж':'уровень 16'));
+  show((plain?'art/'+files[current]:'views/light-'+(current+1))+'.webp?v=hazel-shoots',lights[current]+' · '+(plain?'пейзаж':'уровень 16'));
 }
 lights.forEach((text,i)=>{
   const button=document.createElement('button');
-  button.innerHTML='<img alt="" src="art/'+files[i]+'.webp"><span data-idx="'+(i+1)+'">'+text+'</span>';
+  button.innerHTML='<img alt="" src="art/'+files[i]+'.webp?v=hazel-shoots"><span data-idx="'+(i+1)+'">'+text+'</span>';
   button.setAttribute('aria-label',text);
   button.onclick=()=>{current=i;update()};
   $('options').append(button);
@@ -117,17 +117,16 @@ $('board').onclick=()=>{plain=false;update()};
 $('bare').onclick=()=>{plain=true;update()};
 function play(slow){
   document.querySelectorAll('#stage button').forEach(b=>b.setAttribute('aria-pressed','false'));
-  show('views/sprout'+(slow?'-slow':'')+'.webp?play='+Date.now(),'«Росток» · Лесная тень'+(slow?' · × 0,5':''));
+  show('views/sprout'+(slow?'-slow':'')+'.webp?v=hazel-shoots&play='+Date.now(),'«Росток» · Лесная тень'+(slow?' · × 0,5':''));
   if (innerWidth<=770) $('scene').scrollIntoView({block:'center'});
 }
 $('play').onclick=()=>play(false);
 $('slow').onclick=()=>play(true);
 for(const [id,name] of [['sad','Грусть'],['calm','Спокойствие'],['joyful','Радость'],['confused','Замешательство']]){
   const tile=document.createElement('figure');
-  tile.innerHTML='<a class="jelly" href="art/'+id+'.webp">'+(id==='sad'||id==='calm'?'<img class="arm" src="art/tentacle.webp" alt="">':'')+(id==='sad'?'<img class="arm r" src="art/tentacle.webp" alt="">':'')+'<img alt="" class="bell" src="art/dome.webp"><img class="expression" alt="'+name+'" src="art/'+id+'.webp"></a><figcaption>'+name+'</figcaption>';
+  tile.innerHTML='<a class="jelly" href="art/'+id+'.webp?v=hazel-shoots">'+(id==='sad'||id==='calm'?'<img class="arm" style="left:'+(id==='calm'?38:26)+'%" src="art/tentacle.webp?v=hazel-shoots" alt="">':'')+(id==='sad'?'<img class="arm r" src="art/tentacle.webp?v=hazel-shoots" alt="">':'')+'<img alt="" class="bell" src="art/dome.webp?v=hazel-shoots"><img class="expression" alt="'+name+'" src="art/'+id+'.webp?v=hazel-shoots"></a><figcaption>'+name+'</figcaption>';
   $('faces').append(tile);
 }
 update();
 </script></html>
-
 
