@@ -85,13 +85,13 @@
 
 | Бухта | 1 и 6 | 2 и 7 | 3 и 8 | 4 и 9 | 5 и 10 |
 | --- | --- | --- | --- | --- | --- |
-| Песчаная бухта | [02 · Песчаные волны](assets/design/pack-backgrounds/sandy-cove-02.webp) | [03 · Фарфоровый риф](assets/design/pack-backgrounds/sandy-cove-03.webp) | [01 · Солнечные террасы](assets/design/pack-backgrounds/sandy-cove-01.webp) | [04 · Пузырьковый ключ](assets/design/pack-backgrounds/sandy-cove-04.webp) | [05 · Закат в бухте](assets/design/pack-backgrounds/sandy-cove-05.webp) |
-| Стеклянное мелководье | [05 · Перламутровая отмель](assets/design/pack-backgrounds/sea-glass-05.webp) | [03 · Сиреневый прилив](assets/design/pack-backgrounds/sea-glass-03.webp) | [02 · Стеклянные ступени](assets/design/pack-backgrounds/sea-glass-02.webp) | [01 · Лунная дорожка](assets/design/pack-backgrounds/sea-glass-01.webp) | [04 · Подводный грот](assets/design/pack-backgrounds/sea-glass-04.webp) |
-| Коралловый сад | [01 · Первые бутоны](assets/design/pack-backgrounds/coral-garden-01.webp) | [02 · Зелёное течение](assets/design/pack-backgrounds/coral-garden-02.webp) | [04 · Цветущие чаши](assets/design/pack-backgrounds/coral-garden-04.webp) | [03 · Кружевные веера](assets/design/pack-backgrounds/coral-garden-03.webp) | [05 · Вечерний сад](assets/design/pack-backgrounds/coral-garden-05.webp) |
+| Песчаная бухта | [02 · Утренняя дымка](assets/design/pack-backgrounds/sandy-cove-02.webp) | [03 · Косые лучи](assets/design/pack-backgrounds/sandy-cove-03.webp) | [01 · Солнце в зените](assets/design/pack-backgrounds/sandy-cove-01.webp) | [04 · Тень от волны](assets/design/pack-backgrounds/sandy-cove-04.webp) | [05 · Жемчужный вечер](assets/design/pack-backgrounds/sandy-cove-05.webp) |
+| Стеклянное мелководье | [05 · Матовое утро](assets/design/pack-backgrounds/sea-glass-05.webp) | [03 · Ранние лучи](assets/design/pack-backgrounds/sea-glass-03.webp) | [02 · Стеклянный полдень](assets/design/pack-backgrounds/sea-glass-02.webp) | [01 · Длинные тени](assets/design/pack-backgrounds/sea-glass-01.webp) | [04 · Сапфировые сумерки](assets/design/pack-backgrounds/sea-glass-04.webp) |
+| Коралловый сад | [01 · Сонные бутоны](assets/design/pack-backgrounds/coral-garden-01.webp) | [02 · Сквозь листья](assets/design/pack-backgrounds/coral-garden-02.webp) | [04 · Солнечная поляна](assets/design/pack-backgrounds/coral-garden-04.webp) | [03 · В тени сада](assets/design/pack-backgrounds/coral-garden-03.webp) | [05 · Светлячки рифа](assets/design/pack-backgrounds/coral-garden-05.webp) |
 
-Песчаная бухта проходит от мягкого утра через солнечный полдень к закату. Стеклянное мелководье темнеет от сиреневых сумерек до ночного грота. Коралловый сад начинается с бутонов и заканчивается тёплым вечерним светом.
+В каждой бухте сохраняем свою палитру от утра до сумерек. В Песчаной бухте свет скользит по кремовому песку в бирюзовой воде, в Мелководье преломляется в сиреневом стекле на васильковом фоне, в Саду пробивается сквозь зелень и подсвечивает персиковые кораллы.
 
-Иллюстрация заполняет экран с сохранением пропорций и обрезкой по центру (`BoxFit.cover`). Выразительные детали сосредоточены у поверхности, по краям и на дне. Центр оставляем спокойным, чтобы на нём различались тонкие связи, свободные щупальца и пузырьки выбора. [Сравнить на игровом поле](assets/design/pack-backgrounds/levels.html)
+Иллюстрация заполняет экран с сохранением пропорций и обрезкой по центру (`BoxFit.cover`). Выразительные детали сосредоточены у поверхности, по краям и на дне. Центр оставляем спокойным, чтобы на нём различались тонкие связи, свободные щупальца и пузырьки выбора. [Архив прежних примерок](assets/design/pack-backgrounds/levels.html)
 
 ## Компоненты и правила применения
 
@@ -139,7 +139,7 @@
 | Каталог | Что участвует в текущем оформлении |
 | --- | --- |
 | `assets/backgrounds/` | Три постоянных фона бухт для списков и шесть иллюстраций главного экрана — портрет и панорама для каждой бухты. В обучении сохраняется исходный фон Песчаной бухты. |
-| `assets/design/pack-backgrounds/` | В сборку входят 15 портретных WebP с номерами 01–05, всего около 2,5 МиБ. Галереи и сравнительные снимки остаются в библиотеке дизайна. |
+| `assets/design/pack-backgrounds/` | В сборку входят 15 портретных WebP с номерами 01–05, всего около 1,8 МиБ. Галереи и сравнительные снимки остаются в библиотеке дизайна. |
 | `assets/branding/` | Общая для всех стартовых экранов надпись «Молочная жемчужина» на прозрачном фоне. |
 | `assets/jellyfish/` | Девять WebP. У каждой бухты есть купол, исходное и компактное щупальца. Шестнадцать PNG из прежних наборов находятся вне текущего списка ресурсов. |
 | `assets/faces/` | Двенадцать WebP — четыре выражения для каждой из трёх бухт. |
