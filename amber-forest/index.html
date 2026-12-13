@@ -38,7 +38,7 @@ figcaption{font-size:16px;font-weight:800;margin-top:10px}
 .jelly img{position:absolute;border-radius:0}
 .bell{width:100%;height:75%;top:0;left:0}
 .expression{width:66.67%;height:39.6%;left:18.17%;top:26.5%;object-fit:contain}
-.arm{height:36%;width:22%;top:60%;left:25%}
+.arm{height:36%;width:18%;top:60%;left:27%}
 .arm.r{left:auto;right:25%;transform:scaleX(-1)}
 .lab{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:6%}
 .tank{position:relative;container-type:inline-size;width:100%;display:block}
@@ -53,10 +53,10 @@ figure a:hover img{filter:brightness(1.045)}
 @media(max-width:770px){#stage,.lab{display:block}#scene{margin:23px auto 0}#options{gap:3px;margin:18px 0}#options button{font-size:12px}.faces{grid-template-columns:1fr 1fr}.photos{gap:10px;grid-template-columns:1fr 1fr}.photos figure:last-child{grid-column:1/-1;width:64%;margin:auto}section{padding:36px 0}#stage{padding:20px 12px}.switch{gap:6px}button{padding:8px 10px;font-size:14px}nav{gap:5px}figcaption{font-size:14px}}
 @media(max-width:450px){#options span{font-size:0}#options span:before{content:attr(data-idx);font-size:15px}#stage p{font-size:15px}.shells{gap:8px}.shells figcaption{font-size:12px}}
 </style>
-<nav><a href="../">Jellyfish Friends</a><a href="#friends">Медузки</a><a href="#shells">Ракушки</a><a href="#screens">Экраны</a></nav>
+<nav><a href="../">Jellyfish Friends</a><a href="#friends">Медузки</a><a href="#shells">Ракушки</a><a href="#screens">Экраны</a><a href="../silk-fjord/">← 4 · Шёлковый фьорд</a></nav>
 <main>
 <section id="stage">
-<div><small>Примерка в игре · Поле № 16</small>
+<div><small>Бухта № 5 · Примерка на поле 16</small>
 <h1>Янтарный лес</h1>
 <p>Как меняется одна и та же партия от первых лучей до сумерек? Выбери свет, а затем убери медузок, чтобы рассмотреть пейзаж.</p>
 <div id="options" aria-label="Пять пейзажей"></div>
@@ -91,7 +91,7 @@ figure a:hover img{filter:brightness(1.045)}
 <div class="row"><a href="art/portrait.webp">Портрет без кнопок</a><a href="art/wide.webp">Панорама без кнопок</a></div>
 </section>
 </main>
-<footer><a href="../">Открыть игру</a><a href="#stage">Наверх ↑</a></footer>
+<footer><a href="../silk-fjord/">← 4 · Шёлковый фьорд</a><a href="#stage">Наверх ↑</a></footer>
 <script>
 const $=id=>document.getElementById(id), img=$('main');
 const lights=['Просвет','Высокие стебли','Золотая поляна','Лесная тень','Янтарные огоньки'], files=['dawn','stems','meadow','shade','evening'];
@@ -129,4 +129,5 @@ for(const [id,name] of [['sad','Грусть'],['calm','Спокойствие']
 }
 update();
 </script></html>
+
 
