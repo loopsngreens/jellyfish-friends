@@ -48,34 +48,22 @@ class _PackPicker extends StatelessWidget {
                     : viewport.maxHeight / 2)
                 .clamp(320.0, 640.0),
           );
-          // Keep the pearl and all three tanks in view. On short displays
-          // the empty seabed can fall below the fold.
           final scale = width / 863;
-          final vertical = (viewport.maxHeight / 1823).clamp(
-            scale,
-            scale * 1.16,
-          );
-
-          final height = viewport.maxHeight.clamp(
-            1560 * scale,
-            1823 * vertical,
-          );
-          final wide = width < screen.maxWidth || height < screen.maxHeight;
+          final height = (1560 + 390 * _PreviewBay.values.length + 44) * scale;
           final panoramic = screen.maxWidth >= 1.3 * screen.maxHeight;
           return Stack(
             fit: StackFit.expand,
             children: [
-              if (wide)
-                Image(
-                  image: panoramic
-                      ? const AssetImage('${_art}aquariums-wide.webp')
-                      : const AssetImage('${_art}aquariums-square.webp'),
-                  fit: screen.maxWidth < screen.maxHeight
-                      ? BoxFit.cover
-                      : BoxFit.fill,
-                  gaplessPlayback: true,
-                  excludeFromSemantics: true,
-                ),
+              Image(
+                image: panoramic
+                    ? const AssetImage('${_art}aquariums-wide.webp')
+                    : const AssetImage('${_art}aquariums-square.webp'),
+                fit: screen.maxWidth < screen.maxHeight
+                    ? BoxFit.cover
+                    : BoxFit.fill,
+                gaplessPlayback: true,
+                excludeFromSemantics: true,
+              ),
               SafeArea(
                 child: Center(
                   child: SingleChildScrollView(
@@ -89,14 +77,14 @@ class _PackPicker extends StatelessWidget {
                             top: 0,
                             left: 0,
                             right: 0,
-                            height: 1823 * vertical,
-                            child: _AquariumArtwork(blend: wide),
+                            height: 1823 * scale,
+                            child: const _AquariumArtwork(),
                           ),
                           Positioned(
                             left: 12 * scale,
-                            top: 35 * vertical,
+                            top: 35 * scale,
                             width: 146 * scale,
-                            height: 146 * vertical,
+                            height: 146 * scale,
                             child: Material(
                               type: MaterialType.transparency,
                               child: Semantics(
@@ -111,10 +99,10 @@ class _PackPicker extends StatelessWidget {
                             ),
                           ),
                           Positioned(
-                            top: 180 * vertical,
+                            top: 180 * scale,
                             left: 0,
                             right: 0,
-                            height: 130 * vertical,
+                            height: 130 * scale,
                             child: Semantics(
                               header: true,
                               label: 'Выбрать бухту',
@@ -124,8 +112,15 @@ class _PackPicker extends StatelessWidget {
                             _Aquarium(
                               pack: pack,
                               scale: scale,
-                              vertical: vertical,
                               onTap: () => _openPack(context, pack),
+                            ),
+                          for (final bay in _PreviewBay.values)
+                            Positioned(
+                              top: (1560 + 390 * bay.index) * scale,
+                              left: 0,
+                              right: 0,
+                              height: 390 * scale,
+                              child: _PreviewTank(bay, scale),
                             ),
                         ],
                       ),
@@ -141,12 +136,204 @@ class _PackPicker extends StatelessWidget {
   }
 }
 
+enum _PreviewBay {
+  silk('Шёлковый фьорд', 'silk-fjord'),
+  amber('Янтарный лес', 'amber-forest');
+
+  const _PreviewBay(this.title, this.id);
+  final String title;
+  final String id;
+  String image(String kind) => '${_art}$id-$kind.webp';
+}
+
+class _PreviewTank extends StatelessWidget {
+  const _PreviewTank(this.bay, this.scale);
+  final _PreviewBay bay;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '${bay.title}. Скоро',
+      child: ButtonFeedback(
+        builder: (states) => InkWell(
+          statesController: states,
+          borderRadius: BorderRadius.circular(160 * scale),
+          onTap: () => Navigator.of(context)
+              .push<void>(MaterialPageRoute(builder: (_) => _BayPreview(bay))),
+          child: ExcludeSemantics(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(bay.image('aquarium'), fit: BoxFit.contain),
+                Positioned(
+                  left: 412 * scale,
+                  top: 90 * scale,
+                  width: 364 * scale,
+                  height: 144 * scale,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: Text(
+                      bay.title.replaceFirst(' ', '\n'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 68,
+                        height: .98,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xff03494d),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 484 * scale,
+                  top: 257 * scale,
+                  width: 220 * scale,
+                  height: 68 * scale,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xddf5fffa),
+                      borderRadius: BorderRadius.circular(40),
+                      border: Border.all(color: const Color(0xfffffff0)),
+                    ),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'Скоро',
+                          style: TextStyle(
+                            fontSize: 46 * scale,
+                            height: 1,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xff03494d),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 40 * scale,
+                  top: 158 * scale,
+                  child: Transform.rotate(
+                    angle: .785398,
+                    child: Container(
+                      width: 44 * scale,
+                      height: 44 * scale,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(
+                            width: 14 * scale,
+                            color: const Color(0xfffff5df),
+                          ),
+                          right: BorderSide(
+                            width: 14 * scale,
+                            color: const Color(0xfffff5df),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BayPreview extends StatelessWidget {
+  const _BayPreview(this.bay);
+  final _PreviewBay bay;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).aspectRatio > 1;
+    const glow = [
+      Shadow(color: Color(0xff003e47), blurRadius: 9, offset: Offset(0, 2)),
+      Shadow(color: Color(0xff003e47), blurRadius: 4),
+    ];
+    return Scaffold(
+      backgroundColor: const Color(0xff064855),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            bay.image(wide ? 'wide' : 'portrait'),
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            excludeFromSemantics: true,
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Stack(
+                children: [
+                  GlassIconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    label: MaterialLocalizations.of(context).backButtonTooltip,
+                    icon: const GameIcon(GameSymbol.back),
+                  ),
+                  Positioned(
+                    top: wide ? 6 : 58,
+                    left: wide ? 56 : 6,
+                    right: wide ? 56 : 6,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          bay.title,
+                          style: const TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xfffff9e8),
+                            shadows: glow,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Align(
+                    alignment: Alignment(0, .9),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Color(0xc003424b),
+                        borderRadius: BorderRadius.all(Radius.circular(32)),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 10,
+                        ),
+                        child: Text(
+                          'Здесь пока нет уровней',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xfffff9e8),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // The mask follows the painted controls in the original 863 × 1823 artwork.
 // Keep a soft rim of their own water, without a rectangular edge on the reef.
 class _AquariumArtwork extends StatelessWidget {
-  const _AquariumArtwork({required this.blend});
-
-  final bool blend;
+  const _AquariumArtwork();
 
   static final _mask = _makeMask();
 
@@ -208,7 +395,7 @@ class _AquariumArtwork extends StatelessWidget {
       fit: BoxFit.fill,
       excludeFromSemantics: true,
     );
-    if (!blend) return art;
+
     return ShaderMask(
       blendMode: BlendMode.dstIn,
       shaderCallback: (bounds) => ui.ImageShader(
@@ -230,13 +417,11 @@ class _Aquarium extends StatelessWidget {
   const _Aquarium({
     required this.pack,
     required this.scale,
-    required this.vertical,
     required this.onTap,
   });
 
   final LevelPack pack;
   final double scale;
-  final double vertical;
   final VoidCallback onTap;
 
   @override
@@ -249,8 +434,8 @@ class _Aquarium extends StatelessWidget {
     };
     final range = '${pack.firstLevel + 1}–${pack.endLevel}';
     return Positioned(
-      top: top * vertical,
-      height: (bottom - top) * vertical,
+      top: top * scale,
+      height: (bottom - top) * scale,
       left: 0,
       right: 0,
       child: Semantics(
@@ -269,9 +454,9 @@ class _Aquarium extends StatelessWidget {
                   children: [
                     Positioned(
                       left: (x - 110) * scale,
-                      top: (y - top - 34) * vertical,
+                      top: (y - top - 34) * scale,
                       width: 220 * scale,
-                      height: 68 * vertical,
+                      height: 68 * scale,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(40),

@@ -422,7 +422,7 @@ void main() {
     const reef = AssetImage('assets/level_picker/aquariums-wide.webp');
     const square = AssetImage('assets/level_picker/aquariums-square.webp');
     expect(find.image(reef), findsNothing);
-    expect(find.image(square), findsNothing);
+    expect(find.image(square), findsOneWidget);
     tester.view.physicalSize = const Size(850, 864);
     await tester.pumpAndSettle();
     expect(find.image(square), findsOneWidget);
@@ -438,6 +438,18 @@ void main() {
     tester.view.physicalSize = const Size(320, 640);
     await tester.pumpAndSettle();
     expect(find.image(reef), findsNothing);
+    for (final title in ['Шёлковый фьорд', 'Янтарный лес']) {
+      final tank = find.bySemanticsLabel('$title. Скоро');
+      await tester.ensureVisible(tank);
+      await tester.pumpAndSettle();
+      final position = tester.getTopLeft(tank);
+      await tapChoice(tester, tank);
+      expect(find.text(title), findsOneWidget);
+      expect(find.text('Здесь пока нет уровней'), findsOneWidget);
+      await tester.tap(find.byType(GlassIconButton));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(tank), position);
+    }
     await tapChoice(tester, cove(LevelPack.coralGarden));
     expect(find.text('Коралловый сад'), findsOneWidget);
     expect(glassControl('Играть'), findsNothing);
@@ -464,6 +476,7 @@ void main() {
     expect(find.text('30'), findsOneWidget);
     await tapControl(tester, 'Назад');
     expect(find.bySemanticsLabel('Выбрать бухту'), findsOneWidget);
+    await tester.ensureVisible(find.bySemanticsLabel('Назад'));
     await tester.tap(find.bySemanticsLabel('Назад'));
     await tester.pumpAndSettle();
     expect(glassControl('Играть'), findsOneWidget);
