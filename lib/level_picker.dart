@@ -172,6 +172,29 @@ class _AquariumArtwork extends StatelessWidget {
     glow(const Rect.fromLTRB(21, 331, 290, 733), 80, 4);
     glow(const Rect.fromLTRB(7, 733, 283, 1119), 130, 4);
     glow(const Rect.fromLTRB(7, 1129, 294, 1562), 115, 4);
+    // The two sprigs outside the first tank grow from the portrait edges.
+    // Leave the continuous reef visible there, up to the curved glass rim.
+    final sprigs = Path()
+      ..moveTo(0, 207)
+      ..lineTo(80, 207)
+      ..lineTo(84, 293)
+      ..lineTo(118, 311)
+      ..lineTo(118, 370)
+      ..quadraticBezierTo(37, 394, 0, 480)
+      ..close()
+      ..moveTo(863, 211)
+      ..lineTo(812, 211)
+      ..lineTo(803, 292)
+      ..lineTo(742, 311)
+      ..lineTo(739, 362)
+      ..quadraticBezierTo(823, 385, 863, 480)
+      ..close();
+    canvas.drawPath(
+      sprigs,
+      Paint()
+        ..blendMode = BlendMode.dstOut
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
     final picture = recorder.endRecording();
     final image = picture.toImageSync(863, 1823);
     picture.dispose();
