@@ -1,0 +1,923 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "url": "assets/AssetManifest.bin.61a6fba4.json",
+      "hash": "61a6fba4",
+      "size": 17026,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/AssetManifest.fdcc7ed4.bin",
+      "hash": "fdcc7ed4",
+      "size": 12768,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/FontManifest.5753c66f.json",
+      "hash": "5753c66f",
+      "size": 341,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/NOTICES.8b1845a6",
+      "hash": "8b1845a6",
+      "size": 1364170,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/coral-garden.af2f6995.webp",
+      "hash": "af2f6995",
+      "size": 45996,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/sea-glass.ca464349.webp",
+      "hash": "ca464349",
+      "size": 34028,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/start-first-bud-wide.9060793c.webp",
+      "hash": "9060793c",
+      "size": 380388,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/start-first-bud.7eb459e1.webp",
+      "hash": "7eb459e1",
+      "size": 439620,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/start-moon-pearl-wide.95b4f102.webp",
+      "hash": "95b4f102",
+      "size": 313292,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/start-moon-pearl.694dda86.webp",
+      "hash": "694dda86",
+      "size": 482352,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/start-pearl-bubble-wide.353ed755.webp",
+      "hash": "353ed755",
+      "size": 296378,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/start-pearl-bubble.f302b91a.webp",
+      "hash": "f302b91a",
+      "size": 230850,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/backgrounds/sunny-cove.55475c33.webp",
+      "hash": "55475c33",
+      "size": 33014,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/branding/title-milk-pearl.19e04e75.webp",
+      "hash": "19e04e75",
+      "size": 311776,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/abalone-rules.a4b919f4.png",
+      "hash": "a4b919f4",
+      "size": 39147,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/home-glass.eba5c1dc.webp",
+      "hash": "eba5c1dc",
+      "size": 22862,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/home-sand.8f105282.webp",
+      "hash": "8f105282",
+      "size": 23374,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/icon-glass.36023e75.webp",
+      "hash": "36023e75",
+      "size": 30586,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/nautilus-undo.76da4014.webp",
+      "hash": "76da4014",
+      "size": 18498,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-cockle.fa52929c.webp",
+      "hash": "fa52929c",
+      "size": 36788,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-cowrie.080654d5.webp",
+      "hash": "080654d5",
+      "size": 27896,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-glass.91e2033e.webp",
+      "hash": "91e2033e",
+      "size": 108704,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-limpet.abd68387.webp",
+      "hash": "abd68387",
+      "size": 53290,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/pause-sand.4c052090.webp",
+      "hash": "4c052090",
+      "size": 99236,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/scallop-pause.30451413.webp",
+      "hash": "30451413",
+      "size": 16640,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/stone-home.747e016a.webp",
+      "hash": "747e016a",
+      "size": 15940,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/stone-restart.c968a5c3.webp",
+      "hash": "c968a5c3",
+      "size": 16540,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/stone-resume.0abbf467.webp",
+      "hash": "0abbf467",
+      "size": 15852,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/controls/victory-carved-glass.5e9d12fb.webp",
+      "hash": "5e9d12fb",
+      "size": 104892,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/amber-forest-01.c22e1f64.webp",
+      "hash": "c22e1f64",
+      "size": 152230,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/amber-forest-02.ef3213d7.webp",
+      "hash": "ef3213d7",
+      "size": 187810,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/amber-forest-03.6405593a.webp",
+      "hash": "6405593a",
+      "size": 182066,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/amber-forest-04.596fe2f3.webp",
+      "hash": "596fe2f3",
+      "size": 171600,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/amber-forest-05.1c46f0bb.webp",
+      "hash": "1c46f0bb",
+      "size": 200938,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-01.e70895af.webp",
+      "hash": "e70895af",
+      "size": 104046,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-02.4d591001.webp",
+      "hash": "4d591001",
+      "size": 150162,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-03.5e708747.webp",
+      "hash": "5e708747",
+      "size": 146508,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-04.6150bce3.webp",
+      "hash": "6150bce3",
+      "size": 181350,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/coral-garden-05.44187486.webp",
+      "hash": "44187486",
+      "size": 104238,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-01.222b344e.webp",
+      "hash": "222b344e",
+      "size": 150330,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-02.a2e980c4.webp",
+      "hash": "a2e980c4",
+      "size": 70090,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-03.e4131a4a.webp",
+      "hash": "e4131a4a",
+      "size": 136890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-04.e82baad5.webp",
+      "hash": "e82baad5",
+      "size": 128244,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sandy-cove-05.af6e2656.webp",
+      "hash": "af6e2656",
+      "size": 117264,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-01.b0830165.webp",
+      "hash": "b0830165",
+      "size": 123462,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-02.8ded863c.webp",
+      "hash": "8ded863c",
+      "size": 152764,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-03.af98564e.webp",
+      "hash": "af98564e",
+      "size": 131788,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-04.ba143cd2.webp",
+      "hash": "ba143cd2",
+      "size": 80544,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/sea-glass-05.4267a0d8.webp",
+      "hash": "4267a0d8",
+      "size": 66770,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/silk-fjord-01.4c3548b1.webp",
+      "hash": "4c3548b1",
+      "size": 216782,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/silk-fjord-02.4ef8279d.webp",
+      "hash": "4ef8279d",
+      "size": 164796,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/silk-fjord-03.b1406fc1.webp",
+      "hash": "b1406fc1",
+      "size": 225806,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/silk-fjord-04.36b32cc5.webp",
+      "hash": "36b32cc5",
+      "size": 217410,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/design/pack-backgrounds/silk-fjord-05.b9b8c88a.webp",
+      "hash": "b9b8c88a",
+      "size": 240306,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/amber-calm.1969df8f.webp",
+      "hash": "1969df8f",
+      "size": 71886,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/amber-confused.fdbeb05a.webp",
+      "hash": "fdbeb05a",
+      "size": 70034,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/amber-joyful.630ef6f8.webp",
+      "hash": "630ef6f8",
+      "size": 57806,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/amber-sad.190148bd.webp",
+      "hash": "190148bd",
+      "size": 79226,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/glass-calm.f71f8b4f.webp",
+      "hash": "f71f8b4f",
+      "size": 12352,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/glass-confused.d882b1c1.webp",
+      "hash": "d882b1c1",
+      "size": 13214,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/glass-joyful.5c307392.webp",
+      "hash": "5c307392",
+      "size": 14562,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/glass-sad.abac6221.webp",
+      "hash": "abac6221",
+      "size": 13136,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/paper-calm.2a12b470.webp",
+      "hash": "2a12b470",
+      "size": 11906,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/paper-confused.1e629047.webp",
+      "hash": "1e629047",
+      "size": 11822,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/paper-joyful.202f9640.webp",
+      "hash": "202f9640",
+      "size": 12654,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/paper-sad.707ce338.webp",
+      "hash": "707ce338",
+      "size": 13098,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/puppet-calm.bac3c876.webp",
+      "hash": "bac3c876",
+      "size": 12506,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/puppet-confused.67c739e7.webp",
+      "hash": "67c739e7",
+      "size": 12908,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/puppet-joyful.3929b318.webp",
+      "hash": "3929b318",
+      "size": 14650,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/puppet-sad.8419eb81.webp",
+      "hash": "8419eb81",
+      "size": 13126,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/silk-calm.93cd055a.webp",
+      "hash": "93cd055a",
+      "size": 51834,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/silk-confused.18d91724.webp",
+      "hash": "18d91724",
+      "size": 54424,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/silk-joyful.6704cbbf.webp",
+      "hash": "6704cbbf",
+      "size": 48826,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/silk-sad.0bb69b23.webp",
+      "hash": "0bb69b23",
+      "size": 51698,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/BreeSerif-OFL.fbe0442a.txt",
+      "hash": "fbe0442a",
+      "size": 4411,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/BreeSerif-Regular.fd080582.ttf",
+      "hash": "fd080582",
+      "size": 46572,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/Nunito.bb55a5ca.ttf",
+      "hash": "bb55a5ca",
+      "size": 276932,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/OFL.580df76c.txt",
+      "hash": "580df76c",
+      "size": 4385,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/close.51decf74.png",
+      "hash": "51decf74",
+      "size": 11631,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/lagoon-pearl/back.b9381bde.webp",
+      "hash": "b9381bde",
+      "size": 9356,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/lagoon-pearl/home.4efe6610.webp",
+      "hash": "4efe6610",
+      "size": 14242,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/lagoon-pearl/levels.69d2c573.webp",
+      "hash": "69d2c573",
+      "size": 19158,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/lagoon-pearl/pause.da2281ff.webp",
+      "hash": "da2281ff",
+      "size": 16130,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/lagoon-pearl/play.265f9e67.webp",
+      "hash": "265f9e67",
+      "size": 12470,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/lagoon-pearl/restart.f8f1726b.webp",
+      "hash": "f8f1726b",
+      "size": 16310,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/lagoon-pearl/rules.f0b9e046.webp",
+      "hash": "f0b9e046",
+      "size": 15380,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/lagoon-pearl/undo.89c9fb05.webp",
+      "hash": "89c9fb05",
+      "size": 14864,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/icons/portrait.2ab9db91.png",
+      "hash": "2ab9db91",
+      "size": 8796,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/amber-forest-compact.f22399df.webp",
+      "hash": "f22399df",
+      "size": 36960,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/amber-forest-dome.0d9f9b60.webp",
+      "hash": "0d9f9b60",
+      "size": 123664,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/amber-forest-tentacle.535388ea.webp",
+      "hash": "535388ea",
+      "size": 65898,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/coral-garden-compact.8c08e2e0.webp",
+      "hash": "8c08e2e0",
+      "size": 19796,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/coral-garden-dome.80ac129c.webp",
+      "hash": "80ac129c",
+      "size": 10942,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/coral-garden-tentacle.3c839818.webp",
+      "hash": "3c839818",
+      "size": 4468,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sea-glass-compact.82c8f976.webp",
+      "hash": "82c8f976",
+      "size": 16178,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sea-glass-dome.cece98ac.webp",
+      "hash": "cece98ac",
+      "size": 10586,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sea-glass-tentacle.6fb2dfe5.webp",
+      "hash": "6fb2dfe5",
+      "size": 6556,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/silk-fjord-compact.20750edf.webp",
+      "hash": "20750edf",
+      "size": 37514,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/silk-fjord-dome.71810e08.webp",
+      "hash": "71810e08",
+      "size": 117096,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/silk-fjord-tentacle.aa9c4aed.webp",
+      "hash": "aa9c4aed",
+      "size": 35256,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sunny-cove-compact.95e39591.webp",
+      "hash": "95e39591",
+      "size": 17020,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sunny-cove-dome.e76215fe.webp",
+      "hash": "e76215fe",
+      "size": 12252,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/sunny-cove-tentacle.dcc6650a.webp",
+      "hash": "dcc6650a",
+      "size": 5700,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/amber-forest-aquarium.e1ae7829.webp",
+      "hash": "e1ae7829",
+      "size": 527632,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/amber-forest-portrait.a6ec5019.webp",
+      "hash": "a6ec5019",
+      "size": 528866,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/amber-forest-wide.36184dff.webp",
+      "hash": "36184dff",
+      "size": 543454,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/aquariums-square.4d35b805.webp",
+      "hash": "4d35b805",
+      "size": 260882,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/aquariums-wide.d51f1670.webp",
+      "hash": "d51f1670",
+      "size": 315736,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/aquariums.ed9b826e.webp",
+      "hash": "ed9b826e",
+      "size": 486282,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/coral-garden-aquarium.9dc6634f.webp",
+      "hash": "9dc6634f",
+      "size": 631030,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/coralGarden-ajar.7bd30bd0.webp",
+      "hash": "7bd30bd0",
+      "size": 1934544,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/coralGarden-closed.daa7d9e1.webp",
+      "hash": "daa7d9e1",
+      "size": 1919084,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/coralGarden-open.fbe7802e.webp",
+      "hash": "fbe7802e",
+      "size": 1718080,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/coralGarden-window.fbbd770c.webp",
+      "hash": "fbbd770c",
+      "size": 14094,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/porthole-glass.5506c0e6.webp",
+      "hash": "5506c0e6",
+      "size": 62202,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/porthole-sand.a94d5329.webp",
+      "hash": "a94d5329",
+      "size": 44306,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/sandy-cove-aquarium.d827d787.webp",
+      "hash": "d827d787",
+      "size": 598326,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/sandyCove-ajar.aac7b548.webp",
+      "hash": "aac7b548",
+      "size": 1772538,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/sandyCove-closed.d867bb58.webp",
+      "hash": "d867bb58",
+      "size": 1794168,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/sandyCove-open.3ab46104.webp",
+      "hash": "3ab46104",
+      "size": 1571534,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/sandyCove-window.628ed02b.webp",
+      "hash": "628ed02b",
+      "size": 11510,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/sea-glass-aquarium.9e5c560e.webp",
+      "hash": "9e5c560e",
+      "size": 567116,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/seaGlass-ajar.2086941f.webp",
+      "hash": "2086941f",
+      "size": 1717506,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/seaGlass-closed.1522e380.webp",
+      "hash": "1522e380",
+      "size": 1776260,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/seaGlass-open.2d980e86.webp",
+      "hash": "2d980e86",
+      "size": 1654866,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/seaGlass-window.8cdfc2f2.webp",
+      "hash": "8cdfc2f2",
+      "size": 12556,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/silk-fjord-aquarium.02a1347d.webp",
+      "hash": "02a1347d",
+      "size": 588448,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/silk-fjord-portrait.2b3e1bfa.webp",
+      "hash": "2b3e1bfa",
+      "size": 518228,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/silk-fjord-wide.8ce3d66c.webp",
+      "hash": "8ce3d66c",
+      "size": 552730,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/fonts/MaterialIcons-Regular.b33df3dd.otf",
+      "hash": "b33df3dd",
+      "size": 1644,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/fonts/fallback/Roboto-Regular.79e85140.ttf",
+      "hash": "79e85140",
+      "size": 171676,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/packages/material_ui/shaders/ink_sparkle.2dca5ab9.frag",
+      "hash": "2dca5ab9",
+      "size": 8890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/ink_sparkle.2dca5ab9.frag",
+      "hash": "2dca5ab9",
+      "size": 8890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/stretch_effect.ab412f07.frag",
+      "hash": "ab412f07",
+      "size": 6737,
+      "urlHashed": true
+    },
+    {
+      "url": "canvaskit/canvaskit.js",
+      "hash": "4719b51c",
+      "size": 87031,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/canvaskit.wasm",
+      "hash": "f3c2ff16",
+      "size": 7315452,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/chromium/canvaskit.js",
+      "hash": "b836e30a",
+      "size": 86270,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/chromium/canvaskit.wasm",
+      "hash": "e269e717",
+      "size": 5463539,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm.js",
+      "hash": "02e82120",
+      "size": 63987,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm.wasm",
+      "hash": "eee8d996",
+      "size": 3612593,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm_heavy.js",
+      "hash": "545e678b",
+      "size": 64100,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/skwasm_heavy.wasm",
+      "hash": "7f038b46",
+      "size": 5232730,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/webparagraph/canvaskit.js",
+      "hash": "6a95972e",
+      "size": 76114,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/webparagraph/canvaskit.wasm",
+      "hash": "01f0337c",
+      "size": 3753480,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/wimp.js",
+      "hash": "7a8fd95f",
+      "size": 59634,
+      "urlHashed": false
+    },
+    {
+      "url": "canvaskit/wimp.wasm",
+      "hash": "01d9aac3",
+      "size": 3604775,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter.js",
+      "hash": "d2e7708f",
+      "size": 13169,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter_bootstrap.js",
+      "hash": "0f6d3e2f",
+      "size": 15559,
+      "urlHashed": false
+    },
+    {
+      "url": "index.html",
+      "hash": "587c0955",
+      "size": 797,
+      "urlHashed": false
+    },
+    {
+      "url": "main.dart.45786378.js",
+      "hash": "45786378",
+      "size": 3096922,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.9c6e138b.mjs",
+      "hash": "9c6e138b",
+      "size": 33461,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.b662330d.wasm",
+      "hash": "b662330d",
+      "size": 2412855,
+      "urlHashed": true
+    },
+    {
+      "url": "version.json",
+      "hash": "9a7fd206",
+      "size": 104,
+      "urlHashed": false
+    }
+  ]
+}
