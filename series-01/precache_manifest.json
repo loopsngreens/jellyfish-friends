@@ -2,20 +2,20 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.bin.61a6fba4.json",
-      "hash": "61a6fba4",
-      "size": 17026,
+      "url": "assets/AssetManifest.421d491e.bin",
+      "hash": "421d491e",
+      "size": 13632,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.fdcc7ed4.bin",
-      "hash": "fdcc7ed4",
-      "size": 12768,
+      "url": "assets/AssetManifest.bin.4791bd7c.json",
+      "hash": "4791bd7c",
+      "size": 18178,
       "urlHashed": true
     },
     {
-      "url": "assets/FontManifest.5753c66f.json",
-      "hash": "5753c66f",
+      "url": "assets/FontManifest.632317c7.json",
+      "hash": "632317c7",
       "size": 341,
       "urlHashed": true
     },
@@ -620,9 +620,33 @@
       "urlHashed": true
     },
     {
+      "url": "assets/assets/level_picker/amber-forest-ajar.1d19c6aa.webp",
+      "hash": "1d19c6aa",
+      "size": 383640,
+      "urlHashed": true
+    },
+    {
       "url": "assets/assets/level_picker/amber-forest-aquarium.e1ae7829.webp",
       "hash": "e1ae7829",
       "size": 527632,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/amber-forest-closed.4dadf13a.webp",
+      "hash": "4dadf13a",
+      "size": 352380,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/amber-forest-open.6e071a03.webp",
+      "hash": "6e071a03",
+      "size": 543628,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/amber-forest-picker.6a8ec89f.webp",
+      "hash": "6a8ec89f",
+      "size": 122700,
       "urlHashed": true
     },
     {
@@ -758,9 +782,33 @@
       "urlHashed": true
     },
     {
+      "url": "assets/assets/level_picker/silk-fjord-ajar.328df13f.webp",
+      "hash": "328df13f",
+      "size": 398696,
+      "urlHashed": true
+    },
+    {
       "url": "assets/assets/level_picker/silk-fjord-aquarium.02a1347d.webp",
       "hash": "02a1347d",
       "size": 588448,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/silk-fjord-closed.14925b7e.webp",
+      "hash": "14925b7e",
+      "size": 371648,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/silk-fjord-open.c77651cc.webp",
+      "hash": "c77651cc",
+      "size": 542006,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/silk-fjord-picker.03d01dc2.webp",
+      "hash": "03d01dc2",
+      "size": 208530,
       "urlHashed": true
     },
     {
@@ -776,9 +824,9 @@
       "urlHashed": true
     },
     {
-      "url": "assets/fonts/MaterialIcons-Regular.b33df3dd.otf",
-      "hash": "b33df3dd",
-      "size": 1644,
+      "url": "assets/fonts/MaterialIcons-Regular.a8760d1c.otf",
+      "hash": "a8760d1c",
+      "size": 1712,
       "urlHashed": true
     },
     {
@@ -885,7 +933,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "0f6d3e2f",
+      "hash": "b74b8bb3",
       "size": 15559,
       "urlHashed": false
     },
@@ -896,21 +944,21 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.45786378.js",
-      "hash": "45786378",
-      "size": 3096922,
+      "url": "main.dart.2fb3d821.wasm",
+      "hash": "2fb3d821",
+      "size": 2458186,
+      "urlHashed": true
+    },
+    {
+      "url": "main.dart.6ce50ef6.js",
+      "hash": "6ce50ef6",
+      "size": 3152970,
       "urlHashed": true
     },
     {
       "url": "main.dart.9c6e138b.mjs",
       "hash": "9c6e138b",
       "size": 33461,
-      "urlHashed": true
-    },
-    {
-      "url": "main.dart.b662330d.wasm",
-      "hash": "b662330d",
-      "size": 2412855,
       "urlHashed": true
     },
     {
