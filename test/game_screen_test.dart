@@ -402,8 +402,10 @@ void main() {
     await press(tester, 'Уровни');
     expect(find.bySemanticsLabel('Выбрать бухту'), findsOneWidget);
     expect(
-      find.image(const AssetImage('assets/level_picker/aquariums.webp')),
-      findsOneWidget,
+      find.image(
+        const AssetImage('assets/level_picker/sandy-cove-aquarium.webp'),
+      ),
+      findsWidgets,
     );
     double previousBottom = 0;
     for (final pack in LevelPack.values) {
@@ -414,7 +416,11 @@ void main() {
         findsOneWidget,
       );
       final rect = tester.getRect(button);
-      expect(rect.width, 320);
+      expect(rect.width, 300);
+      expect(rect.height, closeTo(129, .01));
+      if (previousBottom > 0) {
+        expect(rect.top - previousBottom, closeTo(27, .01));
+      }
       expect(rect.top, greaterThanOrEqualTo(previousBottom - .01));
       expect(rect.bottom, lessThanOrEqualTo(640));
       previousBottom = rect.bottom;
@@ -432,17 +438,20 @@ void main() {
     for (final pack in LevelPack.values) {
       final rect = tester.getRect(cove(pack));
       expect(rect.center.dx, closeTo(640, .01));
-      expect(rect.width, 360);
+      expect(rect.width, 367);
       expect(rect.bottom, lessThanOrEqualTo(720));
     }
     tester.view.physicalSize = const Size(320, 640);
     await tester.pumpAndSettle();
     expect(find.image(reef), findsNothing);
+    final header = tester.getTopLeft(find.text('Выбрать бухту'));
     for (final title in ['Шёлковый фьорд', 'Янтарный лес']) {
       final tank = find.bySemanticsLabel('$title. Скоро');
       await tester.ensureVisible(tank);
       await tester.pumpAndSettle();
       final position = tester.getTopLeft(tank);
+      expect(tester.getSize(tank), const Size(300, 129));
+      expect(tester.getTopLeft(find.text('Выбрать бухту')), header);
       await tapChoice(tester, tank);
       expect(find.text(title), findsOneWidget);
       expect(find.text('Здесь пока нет уровней'), findsOneWidget);

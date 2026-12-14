@@ -1,4 +1,4 @@
-import 'dart:ui' as ui show Image, ImageShader, PictureRecorder;
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
@@ -36,208 +36,422 @@ class _PackPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xff25c4cc),
-      body: LayoutBuilder(
-        builder: (context, screen) {
-          final padding = MediaQuery.paddingOf(context);
-          final viewport = screen.deflate(padding);
-          final width = viewport.maxWidth.clamp(
-            0.0,
-            (viewport.maxWidth <= viewport.maxHeight * .58
-                    ? viewport.maxWidth
-                    : viewport.maxHeight / 2)
-                .clamp(320.0, 640.0),
-          );
-          final scale = width / 863;
-          final height = (1560 + 390 * _PreviewBay.values.length + 44) * scale;
-          final panoramic = screen.maxWidth >= 1.3 * screen.maxHeight;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Image(
-                image: panoramic
-                    ? const AssetImage('${_art}aquariums-wide.webp')
-                    : const AssetImage('${_art}aquariums-square.webp'),
-                fit: screen.maxWidth < screen.maxHeight
-                    ? BoxFit.cover
-                    : BoxFit.fill,
-                gaplessPlayback: true,
-                excludeFromSemantics: true,
-              ),
-              SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: SizedBox(
-                      width: width,
-                      height: height,
+      backgroundColor: const Color(0xff21bdcb),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            MediaQuery.sizeOf(context).aspectRatio >= 1.3
+                ? '${_art}aquariums-wide.webp'
+                : '${_art}aquariums-square.webp',
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            excludeFromSemantics: true,
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, screen) {
+                final h = screen.maxHeight;
+                final w = math.min(
+                  math.max(1.0, screen.maxWidth - 20),
+                  (h * .51).floorToDouble().clamp(360.0, 510.0),
+                );
+                final gap = (w * .055 + (h >= 800 ? 12 : 10)).ceilToDouble();
+                final tanks = [
+                  for (final pack in LevelPack.values)
+                    _Tank(
+                      art: _packArt(pack),
+                      title: pack.title,
+                      status: '${pack.firstLevel + 1}–${pack.endLevel}',
+                      width: w,
+                      onTap: () => _openPack(context, pack),
+                    ),
+                  for (final bay in _PreviewBay.values)
+                    _Tank(
+                      art: bay.art,
+                      title: bay.title,
+                      width: w,
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(builder: (_) => _BayPreview(bay)),
+                      ),
+                    ),
+                ];
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: w,
+                      height: 72,
                       child: Stack(
-                        fit: StackFit.expand,
+                        alignment: Alignment.center,
                         children: [
                           Positioned(
-                            top: 0,
                             left: 0,
-                            right: 0,
-                            height: 1823 * scale,
-                            child: const _AquariumArtwork(),
-                          ),
-                          Positioned(
-                            left: 12 * scale,
-                            top: 35 * scale,
-                            width: 146 * scale,
-                            height: 146 * scale,
                             child: Material(
-                              type: MaterialType.transparency,
-                              child: Semantics(
-                                button: true,
-                                label: MaterialLocalizations.of(context)
-                                    .backButtonTooltip,
+                              shape: const CircleBorder(),
+                              elevation: 3,
+                              shadowColor: const Color(0x77006666),
+                              child: Ink(
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    center: Alignment(-.4, -.56),
+                                    radius: .95,
+                                    colors: [
+                                      Color(0xffffffff),
+                                      Color(0xfffff8d9),
+                                      Color(0xfff4cedd),
+                                      Color(0xffb4eef2),
+                                      Color(0xfffff1ce),
+                                    ],
+                                  ),
+                                ),
                                 child: InkWell(
                                   customBorder: const CircleBorder(),
                                   onTap: () => Navigator.of(context).maybePop(),
+                                  child: SizedBox.square(
+                                    dimension: 46,
+                                    child: Semantics(
+                                      button: true,
+                                      label: MaterialLocalizations.of(context)
+                                          .backButtonTooltip,
+                                      child: const Icon(
+                                        Icons.chevron_left_rounded,
+                                        size: 38,
+                                        color: Color(0xff13636b),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                           Positioned(
-                            top: 180 * scale,
-                            left: 0,
-                            right: 0,
-                            height: 130 * scale,
+                            left: 48,
+                            right: math.max(0.0, 48 - w * .08),
                             child: Semantics(
                               header: true,
-                              label: 'Выбрать бухту',
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  'Выбрать бухту',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: math.min(40.0, w * .085),
+                                    color: _ink,
+                                    shadows: const [
+                                      Shadow(
+                                        color: Color(0xffffffff),
+                                        offset: Offset(0, 2),
+                                      ),
+                                      Shadow(
+                                        color: Color(0xffffffff),
+                                        blurRadius: 9,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                          for (final pack in LevelPack.values)
-                            _Aquarium(
-                              pack: pack,
-                              scale: scale,
-                              onTap: () => _openPack(context, pack),
-                            ),
-                          for (final bay in _PreviewBay.values)
-                            Positioned(
-                              top: (1560 + 390 * bay.index) * scale,
-                              left: 0,
-                              right: 0,
-                              height: 390 * scale,
-                              child: _PreviewTank(bay, scale),
-                            ),
                         ],
                       ),
                     ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+                    Flexible(
+                      child: ScrollConfiguration(
+                        behavior: ScrollConfiguration.of(context)
+                            .copyWith(scrollbars: false),
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.only(
+                            top: 20,
+                            bottom: 14 + w * .08,
+                          ),
+                          child: SizedBox(
+                            width: screen.maxWidth,
+                            child: Column(
+                              children: [
+                                for (final (index, tank) in tanks.indexed) ...[
+                                  if (index > 0) SizedBox(height: gap),
+                                  tank,
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-enum _PreviewBay {
-  silk('Шёлковый фьорд', 'silk-fjord'),
-  amber('Янтарный лес', 'amber-forest');
+const _ink = Color(0xff03494d);
 
-  const _PreviewBay(this.title, this.id);
-  final String title;
+// Measure the glass rim, ignoring protruding tentacles and highlights.
+// See DESIGN_SYSTEM.md for the template and the registration checklist.
+class _TankArt {
+  const _TankArt(
+    this.id,
+    this.source,
+    this.rim, {
+    this.font = .0765,
+    this.squeeze = .94,
+    this.shift = 0,
+  });
   final String id;
-  String image(String kind) => '${_art}$id-$kind.webp';
+  final Size source;
+  final Rect rim;
+  final double font, squeeze, shift;
+
+  Widget artwork(double w) {
+    final scale = w * .43 / rim.height;
+
+    final left = source.width * .451;
+    final right = rim.right - source.width * .18;
+    final seam = (left - rim.left) * scale;
+    final end = w - (rim.right - right) * scale;
+
+    // Three views of the same cached image. Unlike drawImageNine, the
+    // regular Image path filters tiny highlights when downsampling on web.
+    Widget slice(double x, double to, double start, double stop) {
+      final sx = (to - x) / (stop - start);
+      return Positioned(
+        left: x,
+        width: to - x,
+        top: 0,
+        bottom: 0,
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              left: -start * sx,
+              width: source.width * sx,
+              top: 0,
+              bottom: 0,
+              child: Image.asset(
+                '${_art}$id-aquarium.webp',
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.medium,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final margin = rim.left * scale;
+    return Positioned(
+      left: -margin,
+      top: -rim.top * scale,
+      width: w + margin + (source.width - rim.right) * scale,
+      height: source.height * scale,
+      child: Stack(
+        children: [
+          slice(0, seam + margin, 0, left),
+          slice(seam + margin, end + margin, left, right),
+          slice(
+            end + margin,
+            w + margin + (source.width - rim.right) * scale,
+            right,
+            source.width,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _PreviewTank extends StatelessWidget {
-  const _PreviewTank(this.bay, this.scale);
-  final _PreviewBay bay;
-  final double scale;
+_TankArt _packArt(LevelPack pack) => switch (pack) {
+  LevelPack.sandyCove => const _TankArt(
+    'sandy-cove',
+    Size(1873, 840),
+    Rect.fromLTRB(5, 57, 1864, 783),
+  ),
+  LevelPack.seaGlass => const _TankArt(
+    'sea-glass',
+    Size(1816, 866),
+    Rect.fromLTRB(15, 71, 1800, 793),
+    font: .071,
+    squeeze: .86,
+  ),
+  LevelPack.coralGarden => const _TankArt(
+    'coral-garden',
+    Size(1816, 866),
+    Rect.fromLTRB(2, 37, 1794, 759),
+    font: .071,
+    squeeze: .86,
+  ),
+};
+
+enum _PreviewBay {
+  silk(
+    'Шёлковый фьорд',
+    _TankArt(
+      'silk-fjord',
+      Size(1882, 836),
+      Rect.fromLTRB(0, 63, 1881, 772),
+      font: .071,
+      shift: .025,
+    ),
+  ),
+  amber(
+    'Янтарный лес',
+    _TankArt('amber-forest', Size(1818, 865), Rect.fromLTRB(6, 68, 1812, 733)),
+  );
+
+  const _PreviewBay(this.title, this.art);
+  final String title;
+  final _TankArt art;
+  String image(String kind) => '${_art}${art.id}-$kind.webp';
+}
+
+class _Tank extends StatelessWidget {
+  const _Tank({
+    required this.art,
+    required this.title,
+    required this.width,
+    required this.onTap,
+    this.status,
+  });
+  final _TankArt art;
+  final String title;
+  final String? status;
+  final double width;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '${bay.title}. Скоро',
-      child: ButtonFeedback(
-        builder: (states) => InkWell(
-          statesController: states,
-          borderRadius: BorderRadius.circular(160 * scale),
-          onTap: () => Navigator.of(context)
-              .push<void>(MaterialPageRoute(builder: (_) => _BayPreview(bay))),
-          child: ExcludeSemantics(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(bay.image('aquarium'), fit: BoxFit.contain),
-                Positioned(
-                  left: 412 * scale,
-                  top: 90 * scale,
-                  width: 364 * scale,
-                  height: 144 * scale,
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    child: Text(
-                      bay.title.replaceFirst(' ', '\n'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 68,
-                        height: .98,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xff03494d),
+    final w = width;
+    final h = w * .43;
+    final label = status == null ? 'Скоро' : 'Уровни $status';
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Semantics(
+        button: true,
+        label: '$title. $label',
+        child: ButtonFeedback(
+          builder: (states) => Stack(
+            clipBehavior: Clip.none,
+            fit: StackFit.expand,
+            children: [
+              ExcludeSemantics(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    art.artwork(w),
+                    Positioned(
+                      left: w * .47,
+                      width: w * .43,
+                      top: art.shift * h,
+                      height: h,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            height: w * art.font * 1.97,
+                            child: OverflowBox(
+                              maxWidth: w * .43 / art.squeeze,
+                              child: Transform.scale(
+                                scaleX: art.squeeze,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    title.replaceFirst(' ', '\n'),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: w * art.font,
+                                      letterSpacing: -w * .0022,
+                                      fontWeight: FontWeight.w900,
+                                      height: .95,
+                                      color: const Color(0xff01353b),
+                                      shadows: [
+                                        Shadow(
+                                          color: const Color(0xa6ffffff),
+                                          offset: Offset(0, w * .0022),
+                                          blurRadius: w * .0027,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: w * .019),
+                          Container(
+                            height: w * .075,
+                            constraints: BoxConstraints(minWidth: w * .25),
+                            padding: EdgeInsets.symmetric(horizontal: w * .019),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(w * .05),
+                              border: Border.all(
+                                color: const Color(0xe3ffffff),
+                                width: w * .003,
+                              ),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xeffffef7),
+                                  Color(0xedcaf5ec),
+                                  Color(0xeffffff7),
+                                ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0x40124957),
+                                  offset: Offset(0, w * .004),
+                                  blurRadius: w * .01,
+                                ),
+                              ],
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                status ?? 'Скоро',
+                                style: TextStyle(
+                                  color: _ink,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1,
+                                  fontSize: w * .053,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ),
-                Positioned(
-                  left: 484 * scale,
-                  top: 257 * scale,
-                  width: 220 * scale,
-                  height: 68 * scale,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xddf5fffa),
-                      borderRadius: BorderRadius.circular(40),
-                      border: Border.all(color: const Color(0xfffffff0)),
-                    ),
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          'Скоро',
-                          style: TextStyle(
-                            fontSize: 46 * scale,
-                            height: 1,
-                            fontWeight: FontWeight.w900,
-                            color: const Color(0xff03494d),
-                          ),
-                        ),
+                    Positioned(
+                      right: w * .04,
+                      top: h * .40,
+                      width: w * .05,
+                      height: w * .08,
+                      child: const RotatedBox(
+                        quarterTurns: 2,
+                        child: GameIcon(GameSymbol.back),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-                Positioned(
-                  right: 40 * scale,
-                  top: 158 * scale,
-                  child: Transform.rotate(
-                    angle: .785398,
-                    child: Container(
-                      width: 44 * scale,
-                      height: 44 * scale,
-                      decoration: BoxDecoration(
-                        border: Border(
-                          top: BorderSide(
-                            width: 14 * scale,
-                            color: const Color(0xfffff5df),
-                          ),
-                          right: BorderSide(
-                            width: 14 * scale,
-                            color: const Color(0xfffff5df),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+              ),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  statesController: states,
+                  onTap: onTap,
+                  customBorder: const StadiumBorder(),
+                  focusColor: const Color(0x55fff0a0),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -325,174 +539,6 @@ class _BayPreview extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// The mask follows the painted controls in the original 863 × 1823 artwork.
-// Keep a soft rim of their own water, without a rectangular edge on the reef.
-class _AquariumArtwork extends StatelessWidget {
-  const _AquariumArtwork();
-
-  static final _mask = _makeMask();
-
-  static ui.Image _makeMask() {
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-    void glow(Rect bounds, double radius, double blur) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(bounds, Radius.circular(radius)),
-        Paint()
-          ..color = const Color(0xffffffff)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
-      );
-    }
-
-    glow(Rect.fromCircle(center: Offset(85, 108), radius: 68), 68, 5);
-    glow(const Rect.fromLTRB(52, 149, 830, 333), 82, 18);
-    glow(const Rect.fromLTRB(40, 310, 823, 1545), 140, 28);
-    glow(const Rect.fromLTRB(5, 357, 854, 719), 169, 4);
-    glow(const Rect.fromLTRB(6, 739, 856, 1111), 153, 4);
-    glow(const Rect.fromLTRB(5, 1132, 857, 1529), 173, 4);
-    // The tentacles and headpieces extend beyond the glass.
-    glow(const Rect.fromLTRB(21, 331, 290, 733), 80, 4);
-    glow(const Rect.fromLTRB(7, 733, 283, 1119), 130, 4);
-    glow(const Rect.fromLTRB(7, 1129, 294, 1562), 115, 4);
-    // The two sprigs outside the first tank grow from the portrait edges.
-    // Leave the continuous reef visible there, up to the curved glass rim.
-    final sprigs = Path()
-      ..moveTo(0, 207)
-      ..lineTo(80, 207)
-      ..lineTo(84, 293)
-      ..lineTo(118, 311)
-      ..lineTo(118, 370)
-      ..quadraticBezierTo(37, 394, 0, 480)
-      ..close()
-      ..moveTo(863, 211)
-      ..lineTo(812, 211)
-      ..lineTo(803, 292)
-      ..lineTo(742, 311)
-      ..lineTo(739, 362)
-      ..quadraticBezierTo(823, 385, 863, 480)
-      ..close();
-    canvas.drawPath(
-      sprigs,
-      Paint()
-        ..blendMode = BlendMode.dstOut
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-    );
-    final picture = recorder.endRecording();
-    final image = picture.toImageSync(863, 1823);
-    picture.dispose();
-    return image;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const art = Image(
-      image: AssetImage('${_art}aquariums.webp'),
-      fit: BoxFit.fill,
-      excludeFromSemantics: true,
-    );
-
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (bounds) => ui.ImageShader(
-        _mask,
-        TileMode.clamp,
-        TileMode.clamp,
-        Matrix4.diagonal3Values(
-          bounds.width / 863,
-          bounds.height / 1823,
-          1,
-        ).storage,
-      ),
-      child: art,
-    );
-  }
-}
-
-class _Aquarium extends StatelessWidget {
-  const _Aquarium({
-    required this.pack,
-    required this.scale,
-    required this.onTap,
-  });
-
-  final LevelPack pack;
-  final double scale;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // Tank bounds and badge centres in the 863 × 1823 illustration.
-    final (top, bottom, x, y) = switch (pack) {
-      LevelPack.sandyCove => (336, 731, 593, 601),
-      LevelPack.seaGlass => (731, 1122, 600, 983),
-      LevelPack.coralGarden => (1122, 1560, 608, 1369),
-    };
-    final range = '${pack.firstLevel + 1}–${pack.endLevel}';
-    return Positioned(
-      top: top * scale,
-      height: (bottom - top) * scale,
-      left: 0,
-      right: 0,
-      child: Semantics(
-        button: true,
-        label: '${pack.title}. Уровни $range',
-        child: ButtonFeedback(
-          builder: (states) => Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              statesController: states,
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(160 * scale),
-              focusColor: const Color(0x55fff0a0),
-              child: ExcludeSemantics(
-                child: Stack(
-                  children: [
-                    Positioned(
-                      left: (x - 110) * scale,
-                      top: (y - top - 34) * scale,
-                      width: 220 * scale,
-                      height: 68 * scale,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(40),
-                          border: Border.all(color: const Color(0xfffffff0)),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0xfffffff9),
-                              Color(0xffb9eeea),
-                              Color(0xffeffff5),
-                            ],
-                          ),
-                        ),
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              range,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 50 * scale,
-                                height: 1,
-                                color: const Color(0xff03494d),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
