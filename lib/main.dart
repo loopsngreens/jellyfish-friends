@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'game_icon.dart';
+import 'depths.dart';
+import 'depth_boards.dart';
+import 'game_mode.dart';
 import 'game_rules_button.dart';
 import 'glass_icon_button.dart';
 import 'level_picker.dart';
@@ -116,9 +119,18 @@ class _GameSession extends StatefulWidget {
 }
 
 class _GameSessionState extends State<_GameSession> {
-  final _games = levels.map(Game.new).toList();
-  final _visited = <int>[];
+  final _waters = levels.map(Game.new).toList();
+  final _depths = depthLevels.map(Game.new).toList();
+  final _waterVisits = <int>[];
+  final _depthVisits = <int>[];
+  Object? _previousGlass;
+  bool get _deep => _mode == GameMode.depths;
+  List<Game> get _games => _deep ? _depths : _waters;
+  List<int> get _visited => _deep ? _depthVisits : _waterVisits;
   bool _tutorialSeen = tutorialWasSeen();
+  GameMode _mode = const bool.fromEnvironment('NEW_RULES')
+      ? GameMode.depths
+      : GameMode.waters;
   bool _loading = true;
   Future<void> _writes = Future.value();
 
@@ -133,21 +145,61 @@ class _GameSessionState extends State<_GameSession> {
     if (saved != null) {
       try {
         final data = jsonDecode(saved);
-        if (data is Map && data['version'] == 1) {
+        if (data is Map && const {1, 2, 3}.contains(data['version'])) {
           _tutorialSeen = _tutorialSeen || data['tutorialSeen'] == true;
+          // Never replay a valid-looking move on a different puzzle.
+          bool sameBoard(int index) => switch (data['version']) {
+            3 => true,
+            2 => index + 1 >= 42 && index + 1 != 46,
+            _ => false,
+          };
           final games = data['games'];
           if (games is List) {
-            for (var i = 0; i < min(games.length, _games.length); i++) {
+            for (var i = 0; i < min(games.length, _waters.length); i++) {
+              if (!sameBoard(i)) continue;
               final restored = Game.restore(levels[i], games[i]);
-              if (restored != null) _games[i] = restored;
+              if (restored != null) _waters[i] = restored;
             }
           }
           final visited = data['visited'];
           if (visited is List) {
             for (final value in visited) {
-              if (value is int && value >= 0 && value < _games.length) {
-                _visited.remove(value);
-                _visited.add(value);
+              if (value is int &&
+                  value >= 0 &&
+                  value < _waters.length &&
+                  sameBoard(value)) {
+                _waterVisits.remove(value);
+                _waterVisits.add(value);
+              }
+            }
+          }
+          final deep = data['depths1'];
+          if (deep is Map && deep['games'] is List) {
+            final actions = deep['games'] as List;
+            final currentGlass = deep['glassEdition'] == 2;
+            final limit = currentGlass ? _depths.length : depthBoards.length;
+            _previousGlass = currentGlass
+                ? deep['previousGlass']
+                : {
+                    'games': actions.skip(depthBoards.length).toList(),
+                    'visited':
+                        (deep['visited'] is List
+                                ? deep['visited'] as List
+                                : const [])
+                            .whereType<int>()
+                            .where((i) => i >= depthBoards.length)
+                            .toList(),
+                  };
+            for (var i = 0; i < min(actions.length, limit); i++) {
+              _depths[i] =
+                  Game.restore(depthLevels[i], actions[i]) ?? _depths[i];
+            }
+            if (deep['visited'] is List) {
+              for (final i in deep['visited']) {
+                if (i is int && i >= 0 && i < limit) {
+                  _depthVisits.remove(i);
+                  _depthVisits.add(i);
+                }
               }
             }
           }
@@ -161,10 +213,16 @@ class _GameSessionState extends State<_GameSession> {
 
   void _saveProgress() {
     final value = jsonEncode({
-      'version': 1,
+      'version': 3,
       'tutorialSeen': _tutorialSeen,
-      'visited': _visited,
-      'games': [for (final game in _games) game.savedActions],
+      'visited': _waterVisits,
+      'games': [for (final game in _waters) game.savedActions],
+      'depths1': {
+        'glassEdition': 2,
+        if (_previousGlass != null) 'previousGlass': _previousGlass,
+        'visited': _depthVisits,
+        'games': [for (final game in _depths) game.savedActions],
+      },
     });
     _writes = _writes.then((_) => saveProgress(value));
   }
@@ -183,6 +241,7 @@ class _GameSessionState extends State<_GameSession> {
       MaterialPageRoute(
         builder: (_) => _GameScreen(
           games: _games,
+          mode: _mode,
           initialLevel: level,
           onLevelOpened: _rememberLevel,
           onChanged: _saveProgress,
@@ -223,12 +282,20 @@ class _GameSessionState extends State<_GameSession> {
   }
 
   Future<void> _showRules() async {
+    if (_deep) return showDepthRules(context);
     final practice = await showRulesSheet(context, offerTutorial: true);
     if (mounted && practice == true) await _openTutorial(firstPlay: false);
   }
 
   Future<void> _chooseField() async {
-    final level = await pickField(context, games: _games);
+    final level = await pickField(
+      context,
+      games: _waters,
+      depths: _depths,
+      mode: _mode,
+      tutorialSeen: _tutorialSeen,
+      onMode: (mode) => setState(() => _mode = mode),
+    );
     if (mounted && level != null) await _play(level);
   }
 
@@ -240,13 +307,16 @@ class _GameSessionState extends State<_GameSession> {
     final targetLevel =
         resumeLevel ?? max(0, _games.indexWhere((game) => !game.hasWon));
     return StartScreen(
-      pack: LevelPack.forLevel(targetLevel),
+      mode: _mode,
+      onSwitch: () => setState(() => _mode = _mode.other),
+      pack: _deep ? depthPack(targetLevel) : LevelPack.forLevel(targetLevel),
       resumeTitle: resumeLevel == null
           ? null
           : _games[resumeLevel].puzzle.title,
-      onPlay: () =>
-          resumeLevel == null ? _start(targetLevel) : _play(targetLevel),
-      onChooseField: _tutorialSeen ? _chooseField : null,
+      onPlay: () => _deep || resumeLevel != null
+          ? _play(targetLevel)
+          : _start(targetLevel),
+      onChooseField: _deep || _tutorialSeen ? _chooseField : null,
       onRules: _showRules,
     );
   }
@@ -256,6 +326,7 @@ enum _PartyAction { home, restart }
 
 class _GameScreen extends StatefulWidget {
   const _GameScreen({
+    required this.mode,
     required this.games,
     required this.initialLevel,
     required this.onLevelOpened,
@@ -263,6 +334,7 @@ class _GameScreen extends StatefulWidget {
   });
 
   final List<Game> games;
+  final GameMode mode;
   final int initialLevel;
   final ValueChanged<int> onLevelOpened;
   final VoidCallback onChanged;
@@ -283,7 +355,8 @@ class _GameScreenState extends State<_GameScreen> {
   BridgeStrand? _pendingVictory;
 
   Game get _game => widget.games[_level];
-  LevelPack get _pack => LevelPack.forLevel(_level);
+  bool get _deep => widget.mode == GameMode.depths;
+  LevelPack get _pack => _deep ? depthPack(_level) : LevelPack.forLevel(_level);
   bool get _reduceMotion =>
       MediaQuery.disableAnimationsOf(context) ||
       MediaQuery.reduceMotionOf(context);
@@ -297,6 +370,22 @@ class _GameScreenState extends State<_GameScreen> {
   }
 
   void _prepareShell() {
+    if (_game.puzzle.stars.isNotEmpty) {
+      for (final asset in [
+        Feature.star.gardenAsset,
+        Feature.crab.gardenAsset,
+        Feature.seahorse.gardenAsset,
+        'assets/depths/rose-bud.webp',
+        'assets/depths/rose-open.webp',
+      ]) {
+        precacheImage(AssetImage(asset), context);
+      }
+    } else if (_game.puzzle.crabs.isNotEmpty) {
+      for (final emotion in JellyEmotion.values) {
+        precacheImage(AssetImage(Feature.crab.sprite(emotion)), context);
+        precacheImage(AssetImage(Feature.seahorse.sprite(emotion)), context);
+      }
+    }
     for (final progress in [LevelProgress.closed, LevelProgress.open]) {
       precacheImage(AssetImage(_pack.shellAsset(progress)), context);
     }
@@ -322,7 +411,13 @@ class _GameScreenState extends State<_GameScreen> {
           _selected = index;
           _message = null;
         } else {
-          _message = 'Эта медуза уже заняла все щупальца. Нажми на связь, чтобы убрать её.';
+          _message = _game.puzzle.stars.containsKey(index)
+              ? 'Все цветы раскрыты, все связи звёздочки двойные.'
+              : _game.puzzle.seahorses.contains(index)
+              ? 'У конька уже две двойные связи.'
+              : _game.puzzle.crabs.contains(index)
+              ? 'Крабик уже нашёл двух друзей. Нажми на связь, чтобы убрать линию.'
+              : 'Эта медуза уже заняла все щупальца. Нажми на связь, чтобы убрать её.';
         }
         return;
       }
@@ -334,19 +429,41 @@ class _GameScreenState extends State<_GameScreen> {
         _pendingVictory = _animateVictory && !_reduceMotion
             ? _game.lastConnection
             : null;
-      } else if (_game.freeTentacles(index) > 0) {
+      } else if (result != BridgeResult.blocked &&
+          result != BridgeResult.thirdFriend &&
+          result != BridgeResult.sameAxis &&
+          result != BridgeResult.starFull &&
+          result != BridgeResult.singleOnly &&
+          _game.freeTentacles(index) > 0) {
         _selected = index;
         _message = null;
         return;
       }
       _message = switch (result) {
         BridgeResult.allowed => null,
+        BridgeResult.blocked => Feature.coral.rule,
+        BridgeResult.singleOnly => Feature.algae.rule,
+        BridgeResult.starFull =>
+          'Все цветы раскрыты. Звёздочке больше не нужны новые друзья.',
+        BridgeResult.sameAxis =>
+          'Друзья конька должны образовать угол. Выбери соседа по другой оси.',
+        BridgeResult.thirdFriend =>
+          'У крабика уже два друга. Нажми на связь, чтобы убрать линию.',
         BridgeResult.notNeighbors =>
-          'Выбери ближайшую медузу в том же ряду или столбце.',
+          'Выбери ближайшего соседа в том же ряду или столбце.',
         BridgeResult.doubleBridge => 'У этой пары уже два соединения.',
-        BridgeResult.noFreeTentacle => 'У этой медузы уже заняты все щупальца.',
+        BridgeResult.noFreeTentacle =>
+          _game.puzzle.stars.containsKey(index)
+              ? 'Все цветы раскрыты, все связи звёздочки двойные.'
+              : _game.puzzle.seahorses.contains(index)
+              ? 'У конька уже две двойные связи.'
+              : _game.puzzle.crabs.contains(index)
+              ? 'У крабика уже есть все три линии.'
+              : 'У этой медузы уже заняты все щупальца.',
         BridgeResult.crossesBridge =>
-          'На пути уже есть связь. Щупальца не пересекаются.',
+          _deep
+              ? 'Пересекать связи можно только в водовороте.'
+              : 'На пути уже есть связь. Щупальца не пересекаются.',
       };
     });
   }
@@ -408,7 +525,10 @@ class _GameScreenState extends State<_GameScreen> {
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
         constraints: const BoxConstraints(maxWidth: 320),
-        child: _PausePanel(canRestart: _game.bridgeCount > 0),
+        child: _PausePanel(
+          mode: widget.mode,
+          canRestart: _game.bridgeCount > 0,
+        ),
       ),
     );
     if (!mounted) return;
@@ -468,7 +588,13 @@ class _GameScreenState extends State<_GameScreen> {
                 minimum: insets,
                 child: Column(
                   children: [
-                    if (!won) const GameRulesButton(),
+                    if (!won)
+                      GameRulesButton(
+                        onPressed: _deep
+                            ? () =>
+                                  showDepthRules(context, puzzle: _game.puzzle)
+                            : null,
+                      ),
                     Expanded(
                       child: showVictory
                           ? VictoryPanel(
@@ -543,20 +669,72 @@ class _GameScreenState extends State<_GameScreen> {
     );
   }
 
+  String _depthStatus() {
+    final puzzle = _game.puzzle;
+    if (puzzle.stars.isNotEmpty &&
+        (_selected == null || puzzle.stars.containsKey(_selected))) {
+      final star = puzzle.stars.keys.single;
+      final count = _game.friendCount(star);
+      final goal = puzzle.stars[star]!;
+      if (count == goal)
+        return 'Все цветы раскрыты. У звёздочки есть все друзья.';
+      return 'Друзей у звёздочки — $count из $goal. Каждый новый друг раскрывает один бутон.';
+    }
+    if (puzzle.seahorses.isNotEmpty && !puzzle.crabs.contains(_selected)) {
+      final i = _selected;
+      if (i != null && puzzle.seahorses.contains(i)) {
+        if (_game.friendCount(i) == 2)
+          return 'Угол собран. Можно добавить вторую линию к другу.';
+        if (_game.friendCount(i) == 1) {
+          final edge = _game.bridges.keys.firstWhere(
+            (e) => e.from == i || e.to == i,
+          );
+          return puzzle.horizontal(edge)
+              ? 'Второй друг конька нужен сверху или снизу.'
+              : 'Второй друг конька нужен слева или справа.';
+        }
+      }
+      if (_game.bridgeCount == 0 || puzzle.seahorses.contains(i))
+        return 'Коньку нужны два друга. Один по горизонтали, другой по вертикали.';
+    }
+    if (puzzle.crabs.isNotEmpty) {
+      final selected = _selected;
+      if (selected != null && puzzle.crabs.contains(selected)) {
+        final free = _game.freeTentacles(selected);
+        if (_game.friendCount(selected) == 2)
+          return 'Добавь вторую линию к одному из двух друзей.';
+        if (free == 1) return 'Осталась одна линия к другому другу.';
+        if (free == 2)
+          return 'Осталось две линии. В итоге у крабика должно быть два друга.';
+      }
+      if (_game.bridgeCount == 0 || puzzle.crabs.contains(selected)) {
+        return 'Крабику нужны два друга. С одним — одна линия, с другим — две.';
+      }
+    }
+    final items = puzzle.features.values.toSet();
+    if (_game.bridgeCount == 0 && items.length == 1) return items.first.rule;
+    return '${puzzle.title} · ${items.map((f) => f.title).join(" · ")}';
+  }
+
   Widget _buildBoard(BuildContext context, bool won) {
     final separated = _game.completeJellyfish == _game.puzzle.jellyfish.length;
     final status = won
         ? null
         : _message ??
               (separated
-                  ? 'Получилось несколько компаний. Освободи щупальца и соедини группы.'
+                  ? _game.missing?.rule ?? 'Получилось несколько компаний. Освободи щупальца и соедини группы.'
+                  : _deep
+                  ? _depthStatus()
                   : null);
     final surface = Theme.of(context).colorScheme.surface;
 
     return LayoutBuilder(
       builder: (context, viewport) {
         final boardWidth = (viewport.maxWidth - 12).clamp(0.0, 620.0);
-        final statusHeight = (viewport.maxHeight - 370).clamp(40.0, 92.0);
+        final statusHeight = (viewport.maxHeight - 370).clamp(
+          _deep ? 84.0 : 40.0,
+          92.0,
+        );
         const boardPadding = 8.0;
         const topClearance = GameRulesButton.boardClearance - boardPadding;
         final boardHeight = max(
@@ -623,7 +801,8 @@ class _GameScreenState extends State<_GameScreen> {
 }
 
 class _PausePanel extends StatelessWidget {
-  const _PausePanel({required this.canRestart});
+  const _PausePanel({required this.mode, required this.canRestart});
+  final GameMode mode;
 
   final bool canRestart;
 
@@ -647,6 +826,7 @@ class _PausePanel extends StatelessWidget {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  ModeEmblem(mode, size: 46),
                   Semantics(
                     header: true,
                     child: const Text(

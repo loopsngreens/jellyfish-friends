@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart';
 
 import 'button_feedback.dart' show ButtonScale;
 import 'ceramic_stamp.dart';
+import 'grid_spacing.dart';
+import 'garden_star.dart';
 import 'puzzle.dart';
 
 part 'ocean_motion.dart';
@@ -21,9 +23,18 @@ const _assetRoot = 'assets/jellyfish/';
 typedef _Blink = ({int index, double openness});
 
 enum _JellyFaceStyle {
+  ceramic,
+  lagoon,
   puppet,
   glass,
+  honey,
   paper;
+
+  Size get size => switch (this) {
+    ceramic || lagoon => const Size(100, 75),
+    honey => const Size(100, 72),
+    _ => const Size(64, 37),
+  };
 
   AssetImage image(JellyEmotion emotion) =>
       AssetImage('assets/faces/$name-${emotion.name}.webp');
@@ -41,7 +52,7 @@ enum OceanBackdrop {
     .72,
     Color(0xffdafff0),
     Color(0xff4f948a),
-    _JellyFaceStyle.puppet,
+    _JellyFaceStyle.ceramic,
   ),
   seaGlass(
     'sea-glass',
@@ -51,7 +62,7 @@ enum OceanBackdrop {
     .88,
     Color(0xfff4f7ff),
     Color(0xff788da9),
-    _JellyFaceStyle.glass,
+    _JellyFaceStyle.lagoon,
   ),
   coralGarden(
     'coral-garden',
@@ -61,7 +72,7 @@ enum OceanBackdrop {
     .53,
     Color(0xffffe7bf),
     Color(0xffaa826c),
-    _JellyFaceStyle.paper,
+    _JellyFaceStyle.honey,
   );
 
   const OceanBackdrop(
@@ -119,6 +130,26 @@ class OceanBoard extends StatefulWidget {
   final ValueChanged<BridgeStrand>? onVictoryFinished;
 
   static const tutorialRatio = 1.5;
+
+  /// Logical dimensions of the unframed board at rest, before any selection.
+  static Map<String, double> measurements(Size size, Puzzle puzzle) {
+    final fish = puzzle.jellyfish;
+    final grid = _Grid(size, fish, stretch: true);
+    var shortest = double.infinity;
+    for (final e in puzzle.neighbors) {
+      final a = fish[e.from], b = fish[e.to];
+      final box = grid.bridgeHitbox(a, b);
+      shortest = math.min(shortest, a.row == b.row ? box.width : box.height);
+    }
+    return {
+      'fieldWidth': size.width,
+      'fieldHeight': size.height,
+      'target': grid.jellySize,
+      'digit': grid.jellySize * .25, // 25 on the 100-unit sprite.
+      'bridgeWidth': grid._hitThickness,
+      'bridgeLength': shortest.isFinite ? shortest : 0,
+    };
+  }
 
   @override
   State<OceanBoard> createState() => _OceanBoardState();
@@ -506,6 +537,20 @@ class _OceanBoardState extends State<OceanBoard>
                     shapes: geometry!.companyShapes(_companies),
                     animate: _animateCompanies,
                   ),
+                for (final entry in game.puzzle.paths.entries)
+                  Positioned.fromRect(
+                    rect: Rect.fromCenter(
+                      center: grid.at(entry.key.$1, entry.key.$2),
+                      width: grid.jellySize * .76,
+                      height: grid.jellySize * .76,
+                    ),
+                    child: IgnorePointer(
+                      child: Image.asset(
+                        game.puzzle.features[entry.key]!.asset,
+                        semanticLabel: game.puzzle.features[entry.key]!.title,
+                      ),
+                    ),
+                  ),
                 Positioned.fill(
                   child: IgnorePointer(
                     child: RepaintBoundary(
@@ -545,8 +590,17 @@ class _OceanBoardState extends State<OceanBoard>
                       height: grid.jellySize,
                     ),
                     child: _BoardButton(
-                      label:
-                          'Медуза ${index + 1}. Число ${jelly.tentacles}. Свободных щупалец ${game.freeTentacles(index)}',
+                      label: game.puzzle.stars.containsKey(index)
+                          ? 'Звёздочка. Друзей: ${game.friendCount(index)} из ${game.puzzle.stars[index]}.'
+                          : game.puzzle.seahorses.contains(index)
+                          ? 'Морской конёк ${index + 1}. Друзей: ${game.friendCount(index)} из двух.'
+                          : game.puzzle.crabs.contains(index)
+                          ? 'Крабик ${index + 1}. Друзей: ${game.friendCount(index)} из двух. Осталось линий: ${game.freeTentacles(index)}.'
+                          : game.puzzle.hidden == index
+                          ? game.won
+                                ? 'Медуза ${index + 1}. Число ${jelly.tentacles - game.freeTentacles(index)}. Свободных щупалец 0'
+                                : 'Медуза ${index + 1}. Число скрыто ракушкой'
+                          : 'Медуза ${index + 1}. Число ${jelly.tentacles}. Свободных щупалец ${game.freeTentacles(index)}',
                       value: switch (emotions[index]) {
                         JellyEmotion.sad => 'Грустит',
                         JellyEmotion.calm => 'Спокойна',
@@ -565,9 +619,28 @@ class _OceanBoardState extends State<OceanBoard>
                             curve: Curves.easeInOutCubic,
                             builder: (context, extension, child) =>
                                 _JellySprite(
+                                  starGoal: game.puzzle.stars[index],
+                                  starFriends:
+                                      game.puzzle.stars.containsKey(index)
+                                      ? game.friendCount(index)
+                                      : 0,
+                                  hero: game.puzzle.stars.containsKey(index)
+                                      ? Feature.star
+                                      : game.puzzle.crabs.contains(index)
+                                      ? Feature.crab
+                                      : game.puzzle.seahorses.contains(index)
+                                      ? Feature.seahorse
+                                      : null,
                                   backdrop: backdrop,
-                                  number: jelly.tentacles,
-                                  free: game.freeTentacles(index),
+                                  number: game.puzzle.hidden == index
+                                      ? (game.won
+                                            ? jelly.tentacles -
+                                                  game.freeTentacles(index)
+                                            : 0)
+                                      : jelly.tentacles,
+                                  free: game.puzzle.hidden == index
+                                      ? 0
+                                      : game.freeTentacles(index),
                                   down: down[index],
                                   retractingSlot: retractingSlot(index),
                                   index: index,
@@ -661,8 +734,8 @@ class _Grid {
   }) {
     final columns = fish.map((jelly) => jelly.column).toSet().toList()..sort();
     final rows = fish.map((jelly) => jelly.row).toSet().toList()..sort();
-    final widthStep = size.width / (columns.length + .55);
-    final heightStep = size.height / (rows.length + .55);
+    final widthStep = gridStep(size.width, columns.length);
+    final heightStep = gridStep(size.height, rows.length);
     final shortStep = math.min(widthStep, heightStep);
     final centered = _Grid._(
       size,
@@ -763,11 +836,13 @@ class _Grid {
         verticalOffset,
   );
 
+  double get _hitThickness => math.min(_step * .84, 44.0);
+
   Rect bridgeHitbox(Jellyfish first, Jellyfish second) {
     final a = at(first.column, first.row);
     final b = at(second.column, second.row);
     final length = math.max(0.0, (b - a).distance - jellySize);
-    final thickness = math.min(_step * .84, 44.0);
+    final thickness = _hitThickness;
     final horizontal = a.dy == b.dy;
     return Rect.fromCenter(
       center: (a + b) / 2,

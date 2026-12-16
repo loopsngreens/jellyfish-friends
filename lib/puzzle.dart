@@ -14,23 +14,76 @@ class Jellyfish {
   final int tentacles;
 }
 
+enum Feature {
+  coral('c', 'Коралл', 'Через коралл нельзя провести связь.'),
+  algae(
+    'a',
+    'Водоросли',
+    'Через водоросли можно провести одну линию или оставить путь пустым.',
+  ),
+  bubble('b', 'Пузырёк', 'Проведи через пузырёк хотя бы одну линию.'),
+  pearl('p', 'Жемчужина', 'Проведи через жемчужину двойную связь.'),
+  shell(
+    '?',
+    'Ракушка',
+    'Ракушка скрывает число медузы. Определи его по соседям. Оно откроется при победе.',
+  ),
+  whirlpool(
+    'w',
+    'Водоворот',
+    'В водовороте пути могут пересекаться. В месте пересечения они не соединяются.',
+  ),
+  crab(
+    'C',
+    'Крабик',
+    'Крабику нужны два друга. С одним — одна линия, с другим — две. Полоски на клешнях напоминают о числе линий. Сторона клешни не важна.',
+  ),
+  seahorse(
+    'H',
+    'Морской конёк',
+    'Коньку нужны два друга под прямым углом. Один по горизонтали, другой по вертикали. Каждая связь может быть одинарной или двойной.',
+  ),
+  star(
+    'S',
+    'Морская звёздочка',
+    'Каждому бутону нужен свой друг. Раскрой все цветы. Двойная связь с одним другом раскрывает только один цветок.',
+  );
+
+  const Feature(this.code, this.title, this.rule);
+  final String code, title, rule;
+  String get asset => this == star
+      ? gardenAsset
+      : this == crab || this == seahorse
+      ? sprite(JellyEmotion.calm)
+      : 'assets/depths/$name.webp';
+  String sprite(JellyEmotion mood) => 'assets/depths/$name-${mood.name}.webp';
+  String get gardenAsset => 'assets/depths/garden-$name.webp';
+}
+
+typedef Cell = (int, int);
+
 class Puzzle {
-  Puzzle(this.title, List<Jellyfish> jellyfish)
-    : jellyfish = List.unmodifiable(jellyfish) {
+  Puzzle(
+    this.title,
+    List<Jellyfish> jellyfish, {
+    int columnCount = columns,
+    int rowCount = rows,
+    this.features = const {},
+  }) : jellyfish = List.unmodifiable(jellyfish) {
     final positions = {
       for (final (index, jelly) in jellyfish.indexed)
         (jelly.column, jelly.row): index,
     };
     final edges = <Bridge>{};
     for (final (index, jelly) in jellyfish.indexed) {
-      for (var x = jelly.column + 1; x < columns; x++) {
+      for (var x = jelly.column + 1; x < columnCount; x++) {
         final other = positions[(x, jelly.row)];
         if (other != null) {
           edges.add(bridgeBetween(index, other));
           break;
         }
       }
-      for (var y = jelly.row + 1; y < rows; y++) {
+      for (var y = jelly.row + 1; y < rowCount; y++) {
         final other = positions[(jelly.column, y)];
         if (other != null) {
           edges.add(bridgeBetween(index, other));
@@ -39,7 +92,44 @@ class Puzzle {
       }
     }
     neighbors = Set.unmodifiable(edges);
+    for (final entry in features.entries) {
+      final (x, y) = entry.key;
+      if (entry.value == Feature.star) {
+        final index = positions[entry.key]!;
+        // The line capacity allows a double to every friend.
+        stars[index] = jellyfish[index].tentacles ~/ 2;
+        continue;
+      }
+      if (entry.value == Feature.seahorse) {
+        seahorses.add(positions[entry.key]!);
+        continue;
+      }
+      if (entry.value == Feature.crab) {
+        crabs.add(positions[entry.key]!);
+        continue;
+      }
+      if (entry.value == Feature.shell) {
+        hidden = positions[entry.key]!;
+        continue;
+      }
+      paths[entry.key] = [
+        for (final edge in edges)
+          if (jellyfish[edge.from].column <= x &&
+              x <= jellyfish[edge.to].column &&
+              jellyfish[edge.from].row <= y &&
+              y <= jellyfish[edge.to].row)
+            edge,
+      ];
+    }
   }
+
+  final Map<Cell, Feature> features;
+  final crabs = <int>{};
+  final seahorses = <int>{};
+  final stars = <int, int>{};
+  bool horizontal(Bridge e) => jellyfish[e.from].row == jellyfish[e.to].row;
+  final Map<Cell, List<Bridge>> paths = {};
+  int? hidden;
 
   static const columns = 7;
   static const rows = 6;
@@ -56,7 +146,8 @@ class Puzzle {
     final secondHorizontal = c.row == d.row;
     if (firstHorizontal == secondHorizontal) return false;
     if (!firstHorizontal) return crosses(second, first);
-    return c.column > math.min(a.column, b.column) &&
+    return features[(c.column, a.row)] != Feature.whirlpool &&
+        c.column > math.min(a.column, b.column) &&
         c.column < math.max(a.column, b.column) &&
         a.row > math.min(c.row, d.row) &&
         a.row < math.max(c.row, d.row);
@@ -69,6 +160,11 @@ enum BridgeResult {
   doubleBridge,
   noFreeTentacle,
   crossesBridge,
+  blocked,
+  singleOnly,
+  thirdFriend,
+  sameAxis,
+  starFull,
 }
 
 enum JellyEmotion { sad, calm, joyful, confused }
@@ -166,19 +262,46 @@ class Game {
   }
 
   int get completeJellyfish => puzzle.jellyfish.indexed
-      .where((entry) => freeTentacles(entry.$1) == 0)
+      .where(
+        (entry) => puzzle.stars.containsKey(entry.$1)
+            ? friendCount(entry.$1) == puzzle.stars[entry.$1]
+            : puzzle.seahorses.contains(entry.$1)
+            ? friendCount(entry.$1) == 2
+            : entry.$1 == puzzle.hidden || freeTentacles(entry.$1) == 0,
+      )
       .length;
+
+  Feature? get missing {
+    for (final entry in puzzle.paths.entries) {
+      final kind = puzzle.features[entry.key]!;
+      final needed = kind == Feature.pearl
+          ? 2
+          : kind == Feature.bubble
+          ? 1
+          : 0;
+      if (needed > 0 && !entry.value.any((e) => (bridges[e] ?? 0) >= needed))
+        return kind;
+    }
+    return null;
+  }
 
   List<JellyEmotion> get emotions {
     final remaining = [
       for (final (index, _) in puzzle.jellyfish.indexed) freeTentacles(index),
     ];
-    if (remaining.every((free) => free == 0) && !won) {
+    if (completeJellyfish == remaining.length && !won) {
       return List.filled(remaining.length, JellyEmotion.confused);
     }
     return [
       for (final (index, free) in remaining.indexed)
-        if (free == 0)
+        if (puzzle.stars.containsKey(index) &&
+            friendCount(index) == puzzle.stars[index])
+          JellyEmotion.joyful
+        else if (puzzle.seahorses.contains(index) && friendCount(index) == 2)
+          JellyEmotion.joyful
+        else if (index == puzzle.hidden)
+          won ? JellyEmotion.joyful : JellyEmotion.calm
+        else if (free == 0)
           JellyEmotion.joyful
         else if (free == puzzle.jellyfish[index].tentacles)
           JellyEmotion.sad
@@ -211,12 +334,46 @@ class Game {
   bool get hasWon => _hasWon;
 
   bool get won =>
-      completeJellyfish == puzzle.jellyfish.length && companies.length == 1;
+      completeJellyfish == puzzle.jellyfish.length &&
+      missing == null &&
+      companies.length == 1;
+
+  int friendCount(int index) =>
+      bridges.keys.where((e) => e.from == index || e.to == index).length;
 
   BridgeResult canConnect(int first, int second) {
     final bridge = bridgeBetween(first, second);
     if (!puzzle.neighbors.contains(bridge)) return BridgeResult.notNeighbors;
+    for (final entry in puzzle.paths.entries) {
+      if (!entry.value.contains(bridge)) continue;
+      final kind = puzzle.features[entry.key];
+      if (kind == Feature.coral) return BridgeResult.blocked;
+      if (kind == Feature.algae && bridges.containsKey(bridge))
+        return BridgeResult.singleOnly;
+    }
     if (bridges[bridge] == 2) return BridgeResult.doubleBridge;
+    if (!bridges.containsKey(bridge)) {
+      for (final i in [first, second]) {
+        final target = puzzle.stars[i];
+        if (target != null && friendCount(i) >= target)
+          return BridgeResult.starFull;
+        if (puzzle.seahorses.contains(i) &&
+            bridges.keys.any(
+              (e) =>
+                  (e.from == i || e.to == i) &&
+                  puzzle.horizontal(e) == puzzle.horizontal(bridge),
+            )) {
+          return BridgeResult.sameAxis;
+        }
+      }
+    }
+    // Three lines to at most two friends can only split 1 + 2.
+    if (!bridges.containsKey(bridge) && puzzle.crabs.isNotEmpty) {
+      for (final i in [first, second]) {
+        if (puzzle.crabs.contains(i) && friendCount(i) >= 2)
+          return BridgeResult.thirdFriend;
+      }
+    }
     if (freeTentacles(first) == 0 || freeTentacles(second) == 0) {
       return BridgeResult.noFreeTentacle;
     }

@@ -1,0 +1,25 @@
+if(progress > .77){
+      final phase=_smoothStep(.77,1,progress);
+      final flip=math.sin(phase*math.pi);
+      final w=draw.width;
+      final length=(draw.gap/(w*5)).clamp(.42,1.0);
+      canvas.save();
+      canvas.translate(draw.joint.dx,draw.joint.dy);
+      canvas.rotate(math.atan2(draw.axis.dy,draw.axis.dx));
+      canvas.scale(length*w*_smoothStep(.77,.82,progress),w*(1-lane.abs()*.20));
+      final rise=.80+.75*flip;
+      for(final direction in [-1.0,1.0]){
+        canvas.save();
+        canvas.scale(direction,direction);
+        final fold=Path()..moveTo(-.25,.42)
+          ..cubicTo(.38,-rise,1.12,-rise,2.2,-.48)
+          ..lineTo(2.2,.44)
+          ..cubicTo(1.12,.25,.7,rise,-.25,.42);
+        canvas.drawPath(fold,Paint()..shader=LinearGradient(colors:[
+          const Color(0xffa61c5c),Color.lerp(const Color(0xffffaad2),const Color(0xffffffff),flip)!,
+          const Color(0xffee5f9d)]).createShader(fold.getBounds()));
+        canvas.drawPath(fold,Paint()..style=PaintingStyle.stroke..color=const Color(0xffffddea)..strokeWidth=.08);
+        canvas.restore();
+      }
+      canvas.restore();
+    }

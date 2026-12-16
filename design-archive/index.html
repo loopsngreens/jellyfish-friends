@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Путешествие по бухтам · Архив Jellyfish Friends</title>
+<style>
+@font-face{font-family:Nunito;src:url(journey-50/img/Nunito.ttf)}
+*{box-sizing:border-box}
+:root{--ink:#103f44;--pine:#00685f;--sand:#faf8f1;--line:#c7d9d3}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+h1,h2,h3,p,figure{margin:0}
+a{color:var(--pine);text-underline-offset:4px;font-weight:800}
+:focus-visible{outline:3px solid #ea813a;outline-offset:4px}
+main,header,footer{width:min(1160px,92%);margin:auto}
+header,nav,footer,.bar,.links{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:20px 0}
+header a,footer a{text-decoration:none}
+nav a:hover,footer a:hover{text-decoration:underline}
+.brand{display:flex;gap:10px;align-items:center;font: bold 22px Georgia,serif;color:var(--ink)}
+.brand img{height:39px;width:45px;object-fit:contain}
+.hero{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;position:relative;isolation:isolate;border-radius:32px;background:#084456;color:#fff;align-items:center}
+.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#053b43 0%,#004a52e6 35%,#09636c52 70%,#05485a11),url(current-map/10.webp) center 30%/cover}
+.intro{padding:clamp(24px,4vw,58px) 0 clamp(24px,4vw,58px) clamp(24px,4vw,58px)}
+small,.eyebrow{display:block;text-transform:uppercase;letter-spacing:.115em;font-weight:900;font-size:12px}
+.eyebrow{color:#a1ecda}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.035em;line-height:1.04}
+h1{font-size:clamp(42px,5vw,68px);margin:20px 0}
+.intro p{max-width:415px;font-size:18px;color:#ecfffc}
+.cta{display:inline-block;margin-top:26px;padding:13px 22px;border-radius:28px;background:#ffe8b6;color:#153f3f;font-weight:900;text-decoration:none}
+.cta:hover{background:white}
+.trip{display:flex;align-items:center;justify-content:center;padding:36px 6%}
+.trip img{width:35%;border:4px solid #fff9e9;border-radius:22px;box-shadow:0 12px 28px #002e416b;transform:rotate(-8deg) translateY(4%)}
+.trip img:nth-child(2){transform:scale(1.09);z-index:1;margin:0 -3%}
+.trip img:last-child{transform:rotate(8deg) translateY(4%)}
+section{padding:52px 0 34px;border-bottom:1px solid var(--line)}
+section small{color:var(--pine);margin-bottom:10px}
+h2{font-size:clamp(29px,4vw,41px)}
+h3{font-size:21px;margin-top:24px}
+section>p{max-width:770px;margin:14px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:20px;margin:22px 0}
+figure{min-width:0}
+figure a{display:block;overflow:hidden;border-radius:15px;background:#e1efeb;box-shadow:0 2px 8px #1646420d}
+figure img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .2s}
+figure a:hover img{transform:scale(1.025)}
+figcaption{margin-top:9px;font-size:15px;font-weight:800;line-height:1.3}
+figcaption span{display:block;font-size:14px;color:#456763;font-weight:600;margin-top:4px}
+#ideas figure a{aspect-ratio:9/19}
+#ideas figure:nth-child(2) a{outline:3px solid #0e8775;outline-offset:3px}
+#ideas figure:nth-child(2) span{color:#007161;font-weight:900}
+#boards figure a{aspect-ratio:1.78}
+#materials figure a{aspect-ratio:1.45}
+#parts figure a{aspect-ratio:1;background:linear-gradient(#c4efed,#e8e4ff)}
+#parts img{padding:7%}
+#light{display:grid;grid-template-columns:minmax(220px,2fr) 3fr;gap:5%;align-items:center}
+#light p{margin:18px 0}
+#light figcaption{font-size:14px}
+.details{font-size:15px;color:#4c6766}
+.links{margin:18px 0}
+dialog{width:100%;height:100%;max-width:none;max-height:none;border:none;margin:0;padding:12px;color:white;background:#04292ffc}
+dialog[open]{display:grid;grid-template-rows:auto 1fr auto;gap:10px}
+body:has(dialog[open]){overflow:hidden}
+.bar{justify-content:space-between;padding:0 1%;gap:8px}
+dialog img{width:100%;height:100%;min-height:0;object-fit:contain}
+dialog a{color:#ffecbf}
+button{font:inherit;font-weight:bold;border:1px solid #8cbbbd;background:transparent;border-radius:30px;padding:8px 16px;color:white;cursor:pointer}
+button:hover{background:#166769}
+#caption{flex:1;text-align:center}
+footer{font-size:14px;padding-bottom:44px}
+@media(max-width:920px){.grid{grid-template-columns:repeat(3,1fr)}#boards,#materials{grid-template-columns:repeat(2,1fr)}.trip img{border-width:2px;border-radius:13px}nav{gap:12px}.intro p{font-size:16px}}
+@media(max-width:720px){.hero,#light{display:block}.intro{padding:28px 24px 0}.trip{max-width:410px;margin:auto;padding:34px 9% 36px}h1{margin:10px 0 16px}.cta{margin-top:20px}nav{font-size:14px}section{padding:36px 0 24px}.grid{gap:16px 10px}#ideas,#materials{grid-template-columns:repeat(2,1fr)}#boards{grid-template-columns:1fr}#light figure{max-width:390px;margin:0 auto 26px}figcaption{font-size:14px}.bar,button{font-size:14px}button{padding:8px 12px}}
+@media(max-width:389px){h1{font-size:10.9vw}header nav{width:100%;justify-content:space-between;gap:3px;font-size:clamp(12px,3.6vw,14px)}.intro{padding:22px 18px 0}.eyebrow{font-size:10px}.cta{font-size:15px}.brand{font-size:20px}}
+@media(prefers-reduced-motion:reduce){figure a:hover img{transform:none}figure img{transition:none}}
+</style>
+<header id="top"><a class="brand" href="#top"><img src="current-map/4.webp" alt="">Jellyfish Friends</a>
+<nav><a href="#difficulty">Сложность</a><a href="#tour">Путь игрока</a><a href="#currents">Карта</a><a href="#concepts">Эскизы</a><a href="#map">Острова</a><a href="#light">Свет</a><a href="#library">Источники</a></nav></header>
+<main><section><h2><a href="https://loopsngreens.github.io/jellyfish-friends/series-01/">5 × 50 · пять бухт</a></h2><p>По просьбе автора в исследование перенесены готовые заставки и выбор уровня через аквариумы и ракушки всех пяти бухт. Чтобы сократить прокрутку на телефоне, вместо общего списка из 250 номеров показываем одну бухту, а попытки и файл открываем отдельной кнопкой. Пять вариантов света в каждой бухте сменяются по позиции задачи. При сбое записи копию можно выгрузить до повтора. <a href="difficulty/recording.md#сквозная-проверка-в-chrome">Сквозная проверка в Chrome</a></p></section><section><h2>5 × 50 · форма отзыва</h2><p>14 декабря 2026. В локальном примере вопросы собраны в одно окно, чтобы их можно было пропустить одним нажатием. Кнопка «Дальше» остаётся на виду при прокрутке. <a href="difficulty/README.md#журнал">Проверки формы и следующий шаг</a></p></section><section><h2><a href="bay-picker-glass/compare.html">Выбрать бухту · живое стекло</a></h2><p>Пять отдельных иллюстраций с радужными бликами на стекле. Медузы выступают за контур. Названия лежат на воде без высветляющей подложки. Выбран и перенесён в игру вариант Б с запасом под щупальца. В варианте А завиток Сада перекрывал купол Фьорда.</p></section><section><h2><a href="bay-picker-grid/index.html">Выбрать бухту · единая сетка</a></h2><p>Единый аквариум 5:2, равные интервалы по контуру стекла и отдельная шапка. Рисунки сохраняют пропорции. Первый макет заменён вариантом Б с выступающими медузами. <a href="bay-picker-grid/README.md">Размеры и поведение</a></p></section><section><h2><a href="bay-light-v2/index.html">Свет в двух бухтах</a></h2><p>Автор согласовала свет Песчаной бухты на уровне 3. Для Мелководья сохраняем васильковую воду и сиреневое стекло, для Сада — мятную зелень и персиковые кораллы. Автор утвердила все 15 фонов без изменений после примерок на уровнях 3, 17 и 22. Фоны вошли в сборку, снимки остались в архиве.</p></section><section><h2><a href="sandy-light/index.html">Песчаная бухта · проба света</a></h2><p>После первой слишком разноцветной серии сохраняем бирюзовую воду, кремовый песок и перламутр. Меняем направление лучей, рассеяние и длину теней. Примерки на уровнях 1 и 3 вне сборки. Серия согласована.</p></section>
+<section><h2>Пять состояний света</h2><p>14 декабря 2026. В прошлой серии между задачами менялись в основном края кадра. Чтобы перемена была заметна за медузами, в новой серии меняются цвет и яркость воды по всему полю. Нумерация файлов и порядок в игре сохранены.</p><a href="light-15/color-study/index.html">15 новых фонов и примерка</a> · <a href="light-15/before/index.html">Предыдущая серия</a></section>
+<div class="hero">
+<div class="intro"><span class="eyebrow">Дизайн-архив · 13 декабря 2026</span>
+<h1>Путешествие<br>по бухтам</h1>
+<p>Этап 2 на паузе. <a href="journey-pause.md">Решения и место остановки</a>.</p>
+<a class="cta" href="journey-50/journey.html">Открыть прототип &nbsp; →</a></div>
+<div class="trip" aria-hidden="true"><img src="journey-50/03-dive.png" alt=""><img src="journey-50/02-map.png" alt=""><img src="journey-50/09-welcome.png" alt=""></div></div>
+<section id="tour"><small>01 &nbsp; / &nbsp; Одобрена концепция</small>
+<h2>Один мир, два масштаба</h2>
+<p>Между бухтами ведёт жемчужная дорожка. Внутри каждой — свой маршрут из ракушек. С главной можно сразу вернуться в партию. Нажми на иллюстрацию, чтобы рассмотреть детали.</p>
+<div class="grid" id="boards"></div>
+<div class="links"><a href="journey-50/unlock.gif" data-open>Смотреть открытие бухты</a><a href="journey-50/index.html">Макет с отдельными слоями</a><a href="README.md">История решений</a></div>
+<p class="details">В игре 50, 10 и 10 задач. В прототипе по 50 позиций в каждой бухте и имитация победы. Выбери «05 Последняя победа», затем «Открыть новую бухту».</p>
+</section>
+<section id="rules"><small>Этап 1 &nbsp; / &nbsp; Правила доступа согласованы</small>
+<h2>Когда открывается бухта</h2>
+<p>Пятнадцать разных побед в Песчаной бухте открывают Мелководье. Восемь побед в Мелководье открывают Коралловый сад. Внутри каждого открытого острова можно выбрать любую ракушку.</p>
+<div class="links"><a href="journey-access/index.html">Примерить 30% и 80%</a><a href="journey-access/map.png" data-open>Открытие острова</a><a href="journey-access/growth.png" data-open>Пополнение бухты</a><a href="journey-access/decisions.md">Правила и переходы</a></div>
+<p>После пороговой победы сразу видна карта с новым островом. «Играть» продолжает прежний маршрут до выбора другой бухты. <a href="journey-access/unlock.png" data-open>Отложенный вариант с двумя кнопками</a></p>
+<h3>Когда пройдена вся бухта</h3>
+<p>«Играть» пропускает пройденные бухты по пути к следующей задаче. Если впереди задач больше нет, «К бухтам» позволяет выбрать остров на карте.</p>
+<div class="links"><a href="journey-access/forward.png" data-open>Через решённую бухту</a><a href="journey-access/last.png" data-open>Остались задачи позади</a><a href="journey-access/complete.png" data-open>Все задачи решены</a></div>
+<h3>Жест «Назад» и финальное сообщение</h3>
+<p>Этап 1 завершён. Выбран вариант В «Заглядывай в бухты — здесь появятся новые уровни!». Последней можно решить задачу в любой бухте.</p>
+<div class="links"><a href="journey-access/index.html#finish">Выбрать место последней победы</a><a href="journey-access/three-finishes.png" data-open>Финал в трёх бухтах</a></div>
+<p>Временно выбрали паузу при команде Android «Назад». Нажмите кнопку под полем дважды, чтобы открыть паузу и вернуться в партию. Для финала выбрали карточку с общим счётчиком, приглашением вернуться за новыми уровнями и кнопкой «К бухтам».</p>
+<div class="links"><a href="journey-access/index.html#pause">Проверить паузу</a><a href="journey-access/pause.png" data-open>Панель паузы</a><a href="../BACKLOG.md#android-back">Вернуться к обсуждению</a></div>
+<div class="links"><a href="journey-access/exit.png" data-open>Куда ведёт жест</a><a href="journey-access/end.png" data-open>Три фразы на карточке</a><a href="journey-access/choices.html">Рассмотреть варианты</a></div>
+<p class="details">В примерке у каждой бухты своя нумерация. Решения пока не внедрены в игру.</p>
+<details><summary>Предыдущая примерка · 100% или 90% и разные правила для прежних игроков</summary>
+<div class="links"><a href="journey-rules/index.html">Архивный макет</a><a href="journey-rules/stories.png" data-open>Три истории рядом</a><a href="journey-rules/scenarios.md">Исходные предложения</a></div></details>
+</section>
+<section id="difficulty"><small>16 декабря 2026 &nbsp; / &nbsp; Исследование «5 × 50»</small>
+<p>Сбор по прохождению автора закрыт. Пять раундов завершены. Сравнили партии с одинаковым баллом и подготовили <a href="difficulty/README.md#предложение-для-основной-игры">предложение о ритме обычных уровней</a>. Согласован общий принцип, точный порядок обсуждается.</p>
+<h2>Сложность и размер поля</h2>
+
+<p><a href="difficulty/release-check-2026-12-16.md">Итоги «5 × 50» и подготовка веб-выпуска</a> · <a href="../BACKLOG.md">Отложенные вопросы</a></p>
+
+<p><a href="difficulty/waters-01.md">Знакомые воды · логика подбора 250 полей</a> · <a href="difficulty/waters-cards.html">Разбор по номеру</a> · <a href="http://127.0.0.1:18799/">Играть локально</a></p>
+<p><a href="difficulty/waters-rhythm.md#sandy-01">Песчаная бухта · 50 новых полей</a> · <a href="http://127.0.0.1:18798/">Играть локально</a></p>
+<p><a href="difficulty/waters-rhythm.md">«Знакомые воды» с нуля</a> · Ритм пяти бухт, итоги анализа и варианты начала Песчаной бухты.</p>
+<p><a href="difficulty/generator.md">Генератор по 18 приёмам</a> · Проверка 320 задач и отдельная подборка с десятью медузами.</p>
+<p><a href="difficulty/README.md#где-остановились">Шесть пар в Янтарном лесу</a> · Слепая проверка поиска продолжения после первого прохода.</p>
+<p><a href="difficulty/README.md#где-остановились">Двенадцать полей</a> · Проба завершена. Итоги сравнения логических ступеней и идеи для проверки предположений.</p>
+<p><a href="difficulty/README.md#где-остановились">Маленькая бухта</a> · Одно компактное поле для обсуждения логики решения.</p>
+<p><a href="difficulty/six/README.md">Шесть полей</a> · Локальное сравнение маленьких и больших полей с разным числом неочевидных ходов.</p>
+<p><a href="difficulty/visibility.md">После очевидных ходов</a> · Сколько мест для продолжения остаётся на поле и где заканчиваются простые следствия первого прохода.</p>
+<p><a href="difficulty/continuation.md">Где искать следующий ход</a> · Проверили, как часто у двух последних медуз заканчиваются очевидные линии и что это позволяет предсказать по самому полю.</p>
+<p><strong><a href="difficulty/protocol.md">Методика исследования утверждена.</a></strong> В пяти раундах обучение начинается заново. За попытку допустимо до трёх добровольных вопросов при наличии поводов. В телефонных пробах пока прежняя форма.</p>
+<p><strong><a href="difficulty/recording.md#прототип-indexeddb">Сохранение проверено в Chrome.</a></strong> После перезагрузки восстановлены 500 искусственных прохождений и незаконченная партия. Проверены сбои записи и перенос копии. Испытание в Safari впереди.</p>
+<p><strong><a href="difficulty/orientation/README.md#решение-для-250-задач">Согласовано для 250 задач</a></strong> · После выбора ориентации допускаем до 7 столбцов и 10 рядов. Ориентир для размера медузы при общем виде — от 36 логических пикселей на поле 378 × 563. Плавный зум двумя пальцами до 200 % по желанию.</p>
+<p>Четвёртая проба завершена · 6 × 9 и 7 × 10 целиком. На 8 × 12 и 9 × 13 можно раздвинуть пальцы и выбрать масштаб до 200 %.</p>
+<div class="links"><a href="https://loopsngreens.github.io/jellyfish-friends/pilot-04/">Открыть четвёртую пробу на iPhone</a><a href="difficulty/pilot-04-qr.png" data-open>QR-код четвёртой пробы</a><a href="difficulty/orientation/README.md#решение-для-четвёртой-пробы">Выбор управления</a></div>
+<p>Третья проба завершена · 5 × 8, 5 × 9, 8 × 12 и 9 × 13 (столбцы × ряды). Для каждой задачи выбрали ориентацию, в которой расстояния между соседними рядами и столбцами ближе друг к другу. <a href="difficulty/orientation/README.md#границы-поля-для-обсуждения">Предложение по размерам и увеличению</a>.</p>
+<div class="links"><a href="https://loopsngreens.github.io/jellyfish-friends/pilot-03/">Открыть третью пробу на iPhone</a><a href="difficulty/pilot-03-qr.png" data-open>QR-код третьей пробы</a><a href="difficulty/orientation/README.md">Как выбираем ориентацию</a></div>
+<div class="links"><a href="new-friends/play.html">Играть · 12 задач с элементами поля и друзьями</a><a href="new-friends/gallery.png" data-open>Шесть элементов поля</a></div>
+<p><a href="difficulty/encounters.md#порядок-знакомства">Как вводить правила в «Неизведанных глубинах»</a> · Обсуждаем элементы в первой бухте и знакомство с персонажами со второй.</p>
+<section id="modes"><h2><a href="mode-study/index.html">Два режима в одних бухтах</a></h2><p>15 декабря · Выбор на обоих экранах. Вкладки, стрелки и свайп на снимках игры, три варианта паузы. <a href="modes.html">Первая примерка</a></p></section>
+<section><h2><a href="difficulty/encounters.md#шёлковый-фьорд">Шёлковый фьорд · предложение</a></h2><p>Осьминожек и симметрия связей.</p></section>
+<section><h2><a href="difficulty/encounters.md#коралловый-сад">Коралловый сад · 101–150</a></h2><p><a href="garden-star/crown-goals.png">Венок без жетона</a> · <a href="garden-star/garden101.png">№ 101</a> · <a href="garden-star/garden150.png">№ 150</a> · <a href="difficulty/garden-check.csv">Проверка 50 расстановок</a></p></section>
+<section><h2><a href="garden-star/index.html">Визуальная проба · Три друга</a></h2><p>Бумажный крабик, конёк и звёздочка с венком. <a href="garden-star/rose-goals.png">Жетоны</a> · <a href="garden-star/rose-states.png">Розовые бутоны</a> · <a href="garden-star/rose-field.png">В игре</a> · Первая проба · <a href="garden-star/states.png">Четыре состояния</a> · <a href="garden-star/field.png">Поле</a> · <a href="garden-star/dusk.png">В сумерках</a> · <a href="difficulty/encounters.md#коралловый-сад">Решения</a></p></section>
+
+<section><h2><a href="difficulty/encounters.md#стеклянное-мелководье">Конёк и крабик · новые 51–100</a></h2><p><a href="difficulty/glass-seahorse.png">Четыре эмоции</a> · <a href="difficulty/sea51.png">Первая встреча</a> · <a href="difficulty/sea-move.png">После хода</a> · <a href="difficulty/sea-rules.png">Памятка</a> · <a href="difficulty/sea100.png">№ 100</a></p></section>
+<section><h2><a href="difficulty/encounters.md#стеклянное-мелководье">Первая редакция Мелководья · 51–100</a></h2><p>Один новый герой. В 23 задачах знакомый элемент сужает выбор у крабика. <a href="difficulty/glass-crab.png">Четыре эмоции</a> · <a href="difficulty/crab51.png">№ 51</a> · <a href="difficulty/crab-rules.png">Книга</a> · <a href="difficulty/crab100.png">№ 100</a></p></section>
+<section><h2>Ранний вариант · первые герои</h2><p>Крабик и морской конёк выбирают по два соседа. Как меняется задача, если они дружат друг с другом? <a href="new-friends/ceramic.png">Шесть эскизов</a></p></section>
+<section><h2><a href="difficulty/encounters.md">Неизведанные глубины · первые 50 уровней</a></h2><p>Песчаная бухта, шесть элементов, семь волн сложности. Локальная игра.</p><div class="links"><a href="mode-study/coral0.png">Коралл</a><a href="mode-study/book1.png">Книга</a><a href="mode-study/last-field1.png">Уровень 50</a></div></section>
+<section><h2>Режимы до добавления уровней</h2><p>15 декабря · Вариант В. Первая проба с пятью пустыми бухтами.</p><div class="links"><a href="mode-study/waters0.png">Знакомые воды</a><a href="mode-study/depths0.png">Неизведанные глубины</a><a href="mode-study/tanks0.png">Аквариумы</a><a href="mode-study/empty0.png">Пустая бухта</a><a href="mode-study/depths1.png">320 × 568</a></div></section>
+<section><h2>Переключатель по центру главной</h2><p><a href="mode-study/center0.png">Широкое окно</a> · <a href="mode-study/center-star1.png">320 × 568</a>. Точки под названием на всех размерах.</p></section>
+<section><h2><a href="mode-study/light.html">Знакомые воды и Неизведанные глубины</a></h2><p>Медузка и звёздочка вместо активной жемчужины. Сравнение тени и свечения на трёх заставках и в паузе.</p></section>
+<section><h2><a href="mode-study/porcelain.html">Знакомые и неизведанные воды</a></h2><p>Двадцать керамических эмблем в жемчужине и на стекле паузы. Собрать свою пару.</p></section>
+<section><h2><a href="mode-study/emblems.html">В · Эмблемы вместо точек</a></h2><p>Три варианта свайпа, десять пар названий и двадцать знаков.</p></section>
+<details><summary>«Удивительные встречи» · Пробная игра и ранние эскизы</summary>
+<p>Новые друзья приносят собственные правила. Морская звезда считает разных соседей, крабик держит одного друга одинарной связью, другого двойной. Сохранено для обсуждения режимов и групп бухт. В «5 × 50» действуют классические правила.</p>
+<a href="new-friends/boards.png" data-open><img loading="lazy" src="new-friends/boards.png" alt="Крабик и звезда на небольшом поле и все друзья вместе с медузами на большом" style="width:100%;max-width:720px;height:auto"></a>
+<div class="links"><a href="new-friends/first.webp" data-open>Крабик и звезда</a><a href="new-friends/together.webp" data-open>Все вместе</a><a href="new-friends/ceramic.png" data-open>Шесть керамических персонажей</a><a href="new-world.md">Все идеи из разговора</a></div></details>
+<p>В плане пять бухт по 50 уникальных задач. Для «Янтарного леса» пробуем композиции с группами медуз и свободной водой между ними. Для проверки прогнозов оставим часть задач из каждой бухты. В локальной пробе на 27 задачах уже доступна памятка по шкале. Сборки на 250 задач пока нет.</p>
+<p>В <a href="difficulty/README.md#четыре-задачи-для-телефона">отдельной пробе № 1–4</a> можно продолжить партию, оставить отзыв, выгрузить файл и посмотреть свои ходы. После испытания на телефоне проверили восстановление и повтор в чистой копии.</p>
+<p>Вторая проба · восемь и девять столбцов. Размер сетки виден в отзыве. Замечания можно оставить в заметке.</p>
+<details><summary>После второй пробы · примерка поворота сетки</summary>
+<p>Четыре раскладки второй пробы до и после поворота на 90°. В самой второй пробе сохранено исходное расположение.</p>
+<div class="links"><a href="difficulty/orientation/turn-1.png" data-open>№ 1</a><a href="difficulty/orientation/turn-2.png" data-open>№ 2</a><a href="difficulty/orientation/turn-3.png" data-open>№ 3</a><a href="difficulty/orientation/turn-4.png" data-open>№ 4</a><a href="difficulty/orientation/README.md">Пропорции и расчёт</a></div></details>
+<div class="links"><a href="https://loopsngreens.github.io/jellyfish-friends/pilot-02/">Открыть вторую пробу на iPhone</a><a href="difficulty/pilot-02-qr.png" data-open>QR-код второй пробы</a></div>
+<div class="links"><a href="difficulty/README.md">Где остановились</a><a href="difficulty/study.md">План исследования</a><a href="difficulty/ratings.md">Как ставить оценки</a><a href="difficulty/recording.md">Запись и повтор</a></div>
+<details><summary>Материалы отбора · открыть после оценки № 1–4</summary>
+<div class="links"><a href="difficulty/selection/README.md">Способ отбора и проверки</a></div></details>
+<p>Слепая проба · 24 новые задачи в перемешанном порядке и отдельная тройка. Общий фон и медузы не подсказывают сложность. Размер и состав будущих бухт будем определять по впечатлениям игроков. Текущие 70 задач нужны только для проверки повторов.</p>
+<div class="links"><a href="difficulty/README.md">Запуск локальной пробы</a><a href="difficulty/trio.png" data-open>Три задачи без решений</a></div>
+<details><summary>Первая слепая проба · результаты и решение № 16</summary>
+<p>Для регулярной игры автор предпочла задачи с оценкой 4. Интерес давали и размер поля, и небольшая логическая пауза. Большие спокойные задачи понравились на мониторе. В № 16 после очевидных ходов несколько раз пришлось мысленно проверять варианты.</p>
+<p>Решены все 27 задач. Для автора 3 означает «несложно». Пример для 1 — задача без двойных связей. Таких полей в пробе не было. Компактная тройка получила по 3 из 5 и понравилась как возможное начало «Хитрых».</p>
+<div class="links"><a href="difficulty/trial-01.md">Все оценки и сравнение</a><a href="difficulty/trial-01-16.png" data-open>Два заполнения № 16</a></div></details>
+<p>Основной путь рассчитан на короткие спокойные партии. У каждой бухты свой характер. После серии задач, требующих нового приёма, игроку даём передышку. Новые бухты могут знакомить с другой логикой на знакомом по размеру поле.</p>
+<p>Хитрая задача может занять несколько минут на маленьком поле. Большая задача может состоять из многих простых ходов. Игроку, который хочет подольше собирать компанию, может нравиться именно такой спокойный процесс.</p>
+<details><summary>Два возможных направления по выбору игрока</summary>
+<p><strong>Хитрые задачи.</strong> Поле видно целиком. Например, игроку нужно заметить, что одна из двух возможных двойных связей навсегда отделит тройку медуз от остальных.</p>
+<p><strong>Большие задачи.</strong> Больше медуз и длиннее партия. Сначала проверяем знакомые приёмы на просторном поле, отдельно оцениваем удобство обзора и перемещения.</p>
+<p>Предложение автора — объединять такие бухты в дополнительные группы. Число групп, их место на карте, условия открытия и связь с общим финалом пока не выбраны. Макета и реализации этих групп нет.</p></details>
+<p class="details">Проверка для основного пути. По согласованной модели игрок может перейти в Мелководье после первых 15 побед, а первый обходной путь в Песчаной появляется на уровне 16. Проверить начало Мелководья и для раннего перехода, и после всех 50 задач.</p>
+</section>
+<section id="currents"><small>Этап 2 &nbsp; / &nbsp; Пролив · Попутчица и тихий след</small>
+<h2>Светящийся планктон</h2>
+<p>Фаворит автора — «Планктон». Сравните исходную россыпь с пятью новыми. Откройте рисунок и выберите одну из четырёх встреч. Во всех вариантах малышка проходит один и тот же путь.</p>
+<div class="links"><a href="current-study/waves.html#plankton">Россыпи 0–5</a><a href="current-study/traveller.html?plankton=1">Примерить встречу</a><a href="current-study/plankton-glass.webp" data-open>В движении · Мелководье</a><a href="current-study/plankton-coral.webp" data-open>В движении · Сад</a><a href="current-study/plankton.md">Замысел и проверки</a></div>
+<div class="grid" style="--cols:3" id="planktonBoards"></div>
+<h2>Течение после открытия</h2>
+<p>Пока медузка плывёт, за ней остаются капли и искры. Когда она дома, берега соединяет светлая волна. Выбираем её рисунок. В первой подборке сохранены изгиб, ширина, струи и блики исходного течения.</p>
+<div class="links"><a href="current-study/waves.html">То же течение · 1–6</a><a href="current-study/waves.html#free">Другие идеи · А–Е</a><a href="current-study/wave-trio.png" data-open>Оригинал, 2 и 6 на карте</a><a href="current-study/waves.md">Замысел и проверки</a></div>
+<div class="grid" style="--cols:3" id="waveBoards"></div>
+<h2>Попутчица</h2>
+<p>Пузырёк с малышкой плывёт от молочного ожерелья к острову в тумане. Нажмите на него в макете, чтобы узнать, сколько уровней осталось до встречи.</p>
+<div class="links"><a href="current-study/traveller.html">Провести медузку к острову</a><a href="current-study/to-glass.webp" data-open>К Мелководью</a><a href="current-study/to-garden.webp" data-open>К Саду</a><a href="current-study/traveller.md">Сценарий и проверка</a></div>
+<div class="grid" style="--cols:3" id="traveller"></div>
+<h2>Молочное ожерелье</h2>
+<p>Победы заполняют ожерелье у берега жемчужинами в цвет надписи на главной. Сравните течение, мелкие бусы, созвездие и стайку рыбок. Сценарий с медузкой описан в разделе «Попутчица».</p>
+<div class="links"><a href="current-study/milk.html">Примерить пути между островами</a><a href="current-study/notes.md#milk">Что сравниваем</a></div>
+<div class="grid" id="milk"></div>
+<small>Этап 2 &nbsp; / &nbsp; История выбора</small>
+<h2>Пролив · Пять вариантов прогресса</h2>
+<p>В новых вариантах можно проводить медузку до острова, собрать жемчужное ожерелье у берега или превратить перламутровые бусины в золотые звёзды.</p>
+<div class="links"><a href="current-study/more.html">Смотреть путь в вариантах 3–5</a><a href="current-study/notes.md#more">Что меняется</a></div>
+<div class="grid" style="--cols:3" id="moreThreads"></div>
+<h3>Первые две дорожки</h3>
+<p>На одной карте нить загорается целиком при открытии острова. На другой она заполняется до последней победы, а открытие отмечает звезда. В итоге выбрали отдельное ожерелье у берега.</p>
+<div class="links"><a href="current-study/pearls.html">Сравнить шкалы</a><a href="current-study/notes.md#pearls">Что проверили</a></div>
+<div class="grid" style="--cols:3" id="threads"></div>
+<h3>Первая примерка</h3>
+<h2>Три течения</h2>
+<p>Песчаная бухта пройдена, в Мелководье осталось решить одну задачу до открытия Сада. Сравните керамические таблички, крупные острова и вихри вокруг медузок.</p>
+<div class="links"><a href="current-study/index.html">Примерить три карты</a><a href="current-study/notes.md">Замысел и проверки</a></div>
+<div class="grid" style="--cols:3" id="studies"></div>
+<p class="details">Варианты для обсуждения. Жемчуг показывает путь до открытия, подпись считает все победы. Пробный четвёртый остров показывает, как продолжить карту.</p>
+</section>
+<section id="concepts"><small>02 &nbsp; / &nbsp; Поиск формы</small>
+<h2>Шесть способов выбрать бухту</h2>
+<p>У «Водоворота» понравилась смелая композиция, но новый остров потребовал бы перерисовать её целиком. «Карту течений» можно продолжать вниз, остров за островом.</p>
+<div class="grid" style="--cols:6" id="ideas"></div>
+<div class="links"><a href="cove-concepts/index.html">Как работает каждый вариант</a><a href="cove-concepts/comparison.webp" data-open>Все шесть рядом</a><a href="cove-concepts/prompts.md">Промпты эскизов</a></div></section>
+<section id="aquarium-wide"><small>Выбор бухт · Эскиз 01</small>
+<h2>Три аквариума на большом экране</h2>
+<p>Лучам и песчаному дну дали продолжение по бокам. Для почти квадратных окон сделана своя композиция, чтобы пузырьки сохраняли круглую форму.</p>
+<div class="links"><a href="aquarium-wide/square.webp" data-open>Окно 850 × 864</a><a href="aquarium-wide/wide.webp" data-open>Монитор 1420 × 780</a><a href="aquarium-wide/prompt.md">Промпты и исходники</a></div>
+</section>
+<section id="map"><small>03 &nbsp; / &nbsp; Первые опыты</small><h2>Из чего собрана карта</h2>
+<p>Три знакомые бухты и пробная четвёртая. «Звёздная лагуна» помогла проверить, как будет расти карта. Её появление в игре пока не планировали.</p>
+<div id="parts" class="grid"></div>
+<div class="links"><a href="current-map/map.html">Попробовать раннюю карту</a><a href="current-map/compare.webp" data-open>Состояния островов</a><a href="current-map/unlock.gif" data-open>Первая анимация</a><a href="current-map/prompts.md">Промпты слоёв</a></div>
+</section>
+<section id="light"><figure><a href="bay-light-order.webp"><img loading="lazy" src="bay-light-order.webp" alt="Порядок всех пятнадцати фонов"></a></figure>
+<div><small>04 &nbsp; / &nbsp; Уже в игре</small><h2>Как меняется свет</h2>
+<p>В Песчаной бухте день клонится к закату, в Стеклянном мелководье наступает ночь, а в Коралловом саду распускаются бутоны.</p>
+<p><b>В партии</b> фон меняется с каждым уровнем. На шестом цикл начинается заново.</p>
+<p><b>На карте в макете</b> каждый пейзаж остаётся на десять ракушек. Порядок света тот же.</p>
+<div class="links"><a href="../assets/design/pack-backgrounds/index.html">15 оригиналов</a><a href="../assets/design/pack-backgrounds/levels.html">Примерить на поле</a><a href="../assets/design/pack-backgrounds/prompts.md">Промпты фонов</a></div></div></section>
+<section id="chosen-amber"><small>Бухта № 5 · Выбор автора</small><h2>Орешки и Побеги</h2><p>В игре четвёртая и пятая бухты открываются из списка аквариумов. Пока нет задач, показываем заставки и пометку «Скоро», чтобы можно было заглянуть в обе бухты без изменения прогресса.</p><p>Зелёные глаза и веснушки вместе с резными щупальцами из стартовой сцены. <a href="amber-forest/index.html">Посмотреть на поле</a></p><figure><a href="amber-forest/views/portraits.webp"><img src="amber-forest/views/portraits.webp" alt="Четыре одобренных выражения"></a></figure></section>
+<section id="hazel"><small>Бухта № 5 · Новые варианты</small>
+<h2>Орешки и Рябинки</h2>
+<p>Зелёно-золотые глаза или расписные щёчки? Сравниваем обе серии с круглоглазыми медузками на одинаковых ходах.</p>
+<figure><a href="amber-faces/sheet.webp"><img src="amber-faces/sheet.webp" alt="Две серии из четырёх эмоций"></a></figure>
+<p><a href="amber-faces/index.html">Посмотреть на поле</a></p></section>
+<section id="bay-faces"><small>16 декабря · Персонажи</small>
+<p><a href="bay-faces/compare.html">Четыре бухты · Исходные лица и результат всех правок автора</a></p>
+<h2><a href="bay-faces/index.html">Примерочная четырёх бухт</a></h2>
+<p>Песчаная бухта, Стеклянное мелководье, Шёлковый фьорд и Янтарный лес. Пропорции и расположение деталей можно менять для всей бухты или для одной эмоции.</p>
+<figure><a href="bay-faces/index.html"><img src="bay-faces/preview.png" alt="Медузы Песчаной бухты с настройками лица"></a></figure></section>
+<section id="garden-play"><small>Коралловый сад · 15 декабря</small>
+<h2><a href="garden-play/index.html">Поиграть с Мёдом и Листочками</a></h2>
+<p>Автор выбрала «Мёд» для локальной игры. <a href="garden-play/honey-61.png">Уровень 61 в Chrome</a>. В пробе на 6, 9 и 22 медузы по-прежнему можно менять лица.</p>
+<figure><a href="garden-play/index.html"><img src="garden-play/preview.png" alt="Мёд на поле с шестью медузами"></a></figure></section>
+<section id="garden-faces-07"><small>Коралловый сад · 15 декабря</small>
+<h2><a href="garden-faces-07/index.html">Примерка №7 · Мёд и Листочки</a></h2>
+<p>Автор выбрала бумажные губки с пятого листа. Примеряем обе мордашки с новой формой глаз и бровей.</p>
+<figure><a href="garden-faces-07/index.html"><img src="garden-faces-07/portraits.png" alt="Восемь медузок с настройками лица"></a></figure></section>
+<section id="garden-faces-06"><small>Коралловый сад · 15 декабря</small>
+<h2><a href="garden-faces-06/index.html">Листочки · Бумажные ротики</a></h2>
+<p>Две простые дуги, открытая улыбка и маленький овал. В сравнении можно переключиться на прежние губки.</p>
+<figure><a href="garden-faces-06/index.html"><img src="garden-faces-06/details.png" alt="Мёд и Листочки с новыми бумажными ротиками в нижнем ряду"></a></figure></section>
+<section id="garden-faces-05"><small>Коралловый сад · 15 декабря</small>
+<h2><a href="garden-faces-05/details.png">Детали лиц · Мёд и Листочки</a></h2>
+<p>Вверху «Мёд», внизу «Листочки». Слева направо идут грусть, спокойствие, радость и замешательство. Примерка на куполах после согласования.</p>
+<figure><a href="garden-faces-05/details.png"><img src="garden-faces-05/details.png" alt="Вытянутые уголки глаз и губы с бликом у Мёда, бумажные брови и рот у Листочков"></a></figure></section>
+<section id="garden-faces-04"><small>Коралловый сад · 15 декабря</small>
+<h2><a href="garden-faces-04/index.html">Четвёртая примерка · Мёд и Листочки</a></h2>
+<p>Настроить размер, высоту и расстояния, выбрать ротик и оттенок румянца. Настройки можно скопировать.</p>
+<figure><a href="garden-faces-04/index.html"><img src="garden-faces-04/portraits.png" alt="Два лица с новыми ротиками и румянцем"></a></figure></section>
+<section id="garden-faces-03"><small>Коралловый сад · 15 декабря</small>
+<h2><a href="garden-faces-03/index.html">Третья примерка · Настроить высоту глаз, бровей и рта</a></h2>
+<p>«Мёд», «Листочки» и «Ромашки» в четырёх эмоциях. Настройки можно скопировать.</p>
+<figure><a href="garden-faces-03/index.html"><img src="garden-faces-03/portraits.png" alt="Три мордашки с отдельными регуляторами высоты"></a></figure></section>
+<section id="garden-faces-02"><small>Коралловый сад · 15 декабря</small>
+<h2><a href="garden-faces-02/index.html">Улыбка на нижнем лепестке</a></h2>
+<p>Вторая примерка. В галерее можно менять высоту рта и сравнивать новые лица с нынешними.</p>
+<figure><a href="garden-faces-02/index.html"><img src="garden-faces-02/portraits.png" alt="Мёд, Листочки, Фиалки и Ромашки"></a></figure></section>
+<section id="garden-faces"><small>Коралловый сад · 15 декабря</small>
+<h2><a href="garden-faces/index.html">Четыре новых лица</a></h2>
+<p>Первая примерка. Автор отклонила все четыре варианта.</p>
+<figure><a href="garden-faces/index.html"><img src="garden-faces/portraits.png" alt="Черешни, Лепестки, Лагуны и Маки"></a></figure></section>
+<section id="faces"><small>Вторая примерка · Персонажи</small>
+<h2>Капли или побеги?</h2>
+<p>Первое поколение лиц слишком напоминало песчаных медуз. Сравниваем круглые глаза и вышитые звёздочки, а у янтарных — ещё и два силуэта щупалец.</p>
+<figure><a href="faces-02/portraits.webp"><img src="faces-02/portraits.webp" alt="По четыре новых выражения для двух бухт"></a></figure>
+<p><a href="faces-02/index.html">Сравнить детали и снимки на полях 16 и 46</a></p></section>
+<section id="silk"><small>Визуальная примерка · Текущие экраны</small>
+<h2>Шёлковый фьорд</h2>
+<p>Розовая лента повторяет изгиб северного сияния. На тех же ходах уровня 16 сравниваем складки купола, свет и вид двойной связи.</p>
+<figure><a href="silk-fjord/views/screens.webp"><img loading="lazy" src="silk-fjord/views/screens.webp" alt="Шёлковый фьорд · главная, уровень 16 и победа"></a></figure>
+<div class="links"><a href="silk-fjord/index.html">Примерить пять фонов и посмотреть движение</a><a href="silk-fjord/README.md">19 элементов</a></div></section>
+<section id="amber"><small>Визуальная примерка · Текущие экраны</small>
+<h2>Янтарный лес</h2>
+<p>Веточка в капле янтаря повторяется на куполе, створках и в движении щупалец. На уровне 16 можно сравнить пять пейзажей при одинаковых ходах. В сборку комплект не входит.</p>
+<figure><a href="amber-forest/views/screens.webp"><img loading="lazy" src="amber-forest/views/screens.webp" alt="Янтарный лес · главная, уровень 16 и победа"></a></figure>
+<div class="links"><a href="amber-forest/index.html">Посмотреть примерку и движение</a><a href="amber-forest/README.md">19 элементов и решения</a></div></section>
+<section id="new-bays"><small>13 декабря 2026 &nbsp; / &nbsp; Первые предложения</small>
+<h2>Янтарный лес и Шёлковый фьорд</h2>
+<p>Слева в капле янтаря прячется листок. Справа малышка учит северное сияние танцевать. Обе примерки на поле показаны выше.</p>
+<figure style="max-width:680px"><a href="new-bays/amber-silk.png"><img loading="lazy" style="height:auto" src="new-bays/amber-silk.png" alt="Янтарный лес слева и Шёлковый фьорд справа"></a></figure>
+<div class="links"><a href="new-bays/README.md">Перечень для новой бухты и две концепции</a><a href="new-bays/prompt.md">Промпт</a></div></section>
+<section id="library"><small>05 &nbsp; / &nbsp; Библиотека проекта</small><h2>Заставки, герои и детали</h2>
+<p>На первых трёх иллюстрациях — утверждённые сцены. Остальные листы показывают, как менялись персонажи, надписи и кнопки.</p>
+<div id="materials" class="grid" style="--cols:3"></div>
+<div class="links"><a href="../assets/design/approved-title-previews/index.html">Надписи на трёх сценах</a><a href="../assets/design/pearl-stage/index.html">Примерка меню</a><a href="../assets/design/README.md">Все исходники</a><a href="../assets/design/imagegen-prompts.md">Промпты оформления</a></div></section>
+</main>
+<footer><nav><a href="../JOURNEY_PLAN.md">План</a><a href="../SPEC.md">Спецификация</a><a href="../DESIGN_SYSTEM.md">Дизайн-система</a><a href="../BACKLOG.md">Бэклог</a></nav><a href="#top">Наверх ↑</a></footer>
+<dialog aria-label="Просмотр иллюстраций">
+<div class="bar"><a id="original" href="bay-light-order.webp" target="_blank" rel="noopener">В полном размере ↗</a><button id="exit">Закрыть ×</button></div>
+<img id="zoom" alt=""><div class="bar"><button id="prev" aria-label="Предыдущая иллюстрация">←</button><b id="caption" aria-live="polite"></b><button id="next" aria-label="Следующая иллюстрация">→</button></div></dialog>
+<script>
+function gallery(id,base,entries){
+  for(const [file,title,note] of entries){
+    const fig=document.createElement('figure'), link=document.createElement('a'),im=new Image(),label=document.createElement('figcaption');
+    link.href=im.src=base+file;
+    im.loading='lazy';
+    im.alt=label.textContent=title;
+    if(note){const span=document.createElement('span');span.textContent=note;label.append(span)}
+    link.append(im);fig.append(link,label);document.getElementById(id).append(fig);
+  }
+}
+gallery('planktonBoards','current-study/',[
+ ['plankton.png','Россыпи к Мелководью'],
+ ['plankton-garden.png','Россыпи к Саду'],
+ ['plankton-arrivals.png','Четыре встречи · разные моменты']
+]);
+gallery('waveBoards','current-study/',[
+ ['wave-finishes.png','Одна форма · К Мелководью'],
+ ['wave-garden.png','Одна форма · К Саду'],
+ ['wave-ideas.png','Другие рисунки открытого пути']
+]);
+gallery('traveller','current-study/',[
+ ['traveller-steps.png','От первой победы до тумана'],
+ ['traveller-traces.png','Тихий след и Светлая волна'],
+ ['traveller-meeting.png','Открытие и следующие победы']
+]);
+gallery('milk','current-study/',[
+ ['milk-details.png','Связь между островами крупно'],
+ ['milk-before.png','Мелководье в тумане'],
+ ['milk.png','Путь к Мелководью открыт'],
+ ['milk-garden.png','Открыты обе дороги']
+]);
+gallery('moreThreads','current-study/',[
+ ['more-sand.png','Встреча, Ожерелье и Два огня'],
+ ['more-glass.png','До и после открытия Сада'],
+ ['more-garden.png','Прогресс последнего острова']
+]);
+gallery('threads','current-study/',[
+ ['first-thread.png','Песчаная · 14, 15 и 35 побед'],
+ ['second-thread.png','Мелководье · 7, 8 и 10 побед'],
+ ['longer-thread.png','После пополнения · с 50 до 70']
+]);
+gallery('studies','current-study/',[
+ ['compare.png','Отмель, Пролив и Вихри'],
+ ['growth.png','Порог 30% и рост Песчаной бухты'],
+ ['unlock.png','Порог 80% и новый остров']
+]);
+gallery('boards','journey-50/',[
+ ['route.webp','От главной к партии','Два пути к уровню 33'],
+ ['sections.webp','Одна бухта целиком','Пять участков по десять ракушек'],
+ ['compare.webp','Три характера','Песок, лунное стекло и кораллы'],
+ ['reveal.webp','Победа и открытие','Переход с уровня 50 на 51']
+]);
+gallery('ideas','cove-concepts/',['Три аквариума','Карта течений','Жемчужная сцена','Морской мобиль','Атлас натуралиста','Водоворот'].map((title,i)=>['0'+(i+1)+'.webp',title,i===1?'Выбрали':i===5?'Отложили':'Альтернатива']));
+gallery('parts','current-map/',['Песчаная бухта','Стеклянное мелководье','Коралловый сад','Звёздная лагуна','Керамика','Стекло','Цветок','Звезда','Табличка','Замок','Вода'].map((t,i)=>[i+'.webp',t]).concat([['end.png','Конец маршрута']]));
+gallery('materials','../assets/',[
+ ['backgrounds/start-pearl-bubble-wide.webp','Сквозь пузырёк'],
+ ['backgrounds/start-moon-pearl-wide.webp','Лунная жемчужина'],
+ ['backgrounds/start-first-bud-wide.webp','Первый бутон'],
+ ['design/start-screen-concepts/comparison.webp','Восемь первых сцен'],
+ ['design/start-screen-ensemble/preview-glaze.webp','Компания медуз'],
+ ['design/pearl-bubble-variants/comparison.webp','Жемчужный пузырёк'],
+ ['design/pack-icons/sea-glass/comparison.webp','Иконки мелководья'],
+ ['design/pack-icons/coral-garden/comparison.webp','Иконки сада'],
+ ['design/icons/comparison.webp','Семейства кнопок'],
+ ['design/title-lettering/comparison.webp','Первые надписи'],
+ ['design/pearl-lettering/comparison.webp','Светлый перламутр'],
+ ['design/approved-title-previews/lettering-on-three.webp','Название на трёх сценах']
+]);
+const $=id=>document.getElementById(id), viewer=document.querySelector('dialog');
+const items=Array.from(document.querySelectorAll('figure a,[data-open]'));
+let at=0;
+function show(index){
+  at=(index+items.length)%items.length;
+  const link=items[at], title=link.querySelector('img')?.alt||link.textContent;
+  $('original').href=$('zoom').src=link.href;
+  $('zoom').alt=title;
+  $('caption').textContent=title+' · '+(at+1)+' / '+items.length;
+}
+items.forEach((link,i)=>link.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();show(i);viewer.showModal();$('exit').focus();
+});
+$('exit').onclick=()=>viewer.close();
+viewer.onclose=()=>$('zoom').removeAttribute('src');
+$('prev').onclick=()=>show(at-1);
+$('next').onclick=()=>show(at+1);
+viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)};
+</script>
+</html>

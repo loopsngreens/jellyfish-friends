@@ -97,6 +97,11 @@ class _TutorialLessonState extends State<TutorialLesson> {
         BridgeResult.doubleBridge => 'У этой пары уже две связи.',
         BridgeResult.noFreeTentacle => 'У этой медузы нет свободных щупалец.',
         BridgeResult.crossesBridge => 'На пути уже есть связь.',
+        BridgeResult.blocked => Feature.coral.rule,
+        BridgeResult.singleOnly => Feature.algae.rule,
+        BridgeResult.thirdFriend => Feature.crab.rule,
+        BridgeResult.sameAxis => Feature.seahorse.rule,
+        BridgeResult.starFull => Feature.star.rule,
         BridgeResult.allowed => null,
       };
     });

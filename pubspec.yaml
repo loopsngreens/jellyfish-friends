@@ -23,7 +23,10 @@ flutter:
     - assets/fonts/OFL.txt
     - assets/fonts/BreeSerif-OFL.txt
     - assets/controls/
+    - assets/depths/
     - assets/branding/title-milk-pearl.webp
+    - assets/branding/waters.webp
+    - assets/branding/depths.webp
     - assets/faces/
     - assets/icons/close.png
     - assets/icons/portrait.png

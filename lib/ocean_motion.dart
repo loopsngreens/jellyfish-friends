@@ -95,6 +95,9 @@ class _FreeTentacleSlot {
 
 class _JellySprite extends StatelessWidget {
   const _JellySprite({
+    this.hero,
+    this.starGoal,
+    this.starFriends = 0,
     required this.backdrop,
     required this.number,
     required this.free,
@@ -116,6 +119,9 @@ class _JellySprite extends StatelessWidget {
 
   final OceanBackdrop backdrop;
   final int number;
+  final Feature? hero;
+  final int? starGoal;
+  final int starFriends;
   final int free;
   final int down;
   final JellyEmotion emotion;
@@ -203,7 +209,13 @@ class _JellySprite extends StatelessWidget {
   }
 
   Widget _body() {
-    final facePosition = backdrop == OceanBackdrop.coralGarden ? .32 : .40;
+    final style = backdrop._faceStyle;
+    // Full-width artwork includes its own margins from the top of the dome.
+    final facePosition = switch (style) {
+      _ when style.size.width == 100 => 0.0,
+      _JellyFaceStyle.paper => .32,
+      _ => .40,
+    };
     final body = Stack(
       clipBehavior: Clip.none,
       children: [
@@ -218,14 +230,11 @@ class _JellySprite extends StatelessWidget {
         ),
         Positioned(
           top: _domeTop + backdrop._domeHeight * facePosition,
-          left:
-              _domeLeft +
-              _domeWidth * backdrop._faceX -
-              _JellyFace.size.width / 2,
-          width: _JellyFace.size.width,
-          height: _JellyFace.size.height,
+          left: _domeLeft + _domeWidth * backdrop._faceX - style.size.width / 2,
+          width: style.size.width,
+          height: style.size.height,
           child: _JellyFace(
-            style: backdrop._faceStyle,
+            style: style,
             emotion: emotion,
             index: index,
             blink: reduceMotion ? null : blink,
@@ -292,8 +301,26 @@ class _JellySprite extends StatelessWidget {
                 fit: StackFit.expand,
                 clipBehavior: Clip.none,
                 children: [
-                  _body(),
-                  if (!mark)
+                  if (starGoal != null)
+                    GardenStar(goal: starGoal!, friends: starFriends)
+                  else if (hero != null)
+                    Image.asset(
+                      backdrop == OceanBackdrop.coralGarden
+                          ? hero!.gardenAsset
+                          : hero!.sprite(emotion),
+                      gaplessPlayback: true,
+                    )
+                  else
+                    _body(),
+                  if (number == 0)
+                    Positioned(
+                      top: 0,
+                      right: -4,
+                      width: 46,
+                      height: 46,
+                      child: Image.asset(Feature.shell.asset),
+                    )
+                  else if (!mark && hero == null)
                     Positioned(
                       top: 7,
                       right: 1,
@@ -331,7 +358,6 @@ class _JellyFace extends StatelessWidget {
     this.blink,
   });
 
-  static const size = Size(64, 37);
   final _JellyFaceStyle style;
   final JellyEmotion emotion;
   final int index;
@@ -339,6 +365,36 @@ class _JellyFace extends StatelessWidget {
 
   // Eye bounds in the original face sprites. Only those regions compress.
   (double, Rect, Rect)? get _eyeBounds => switch ((style, emotion)) {
+    (_JellyFaceStyle.ceramic, JellyEmotion.sad) => (
+      300,
+      const Rect.fromLTRB(93, 169, 175, 245),
+      const Rect.fromLTRB(226, 169, 303, 245),
+    ),
+    (_JellyFaceStyle.ceramic, JellyEmotion.calm) => (
+      300,
+      const Rect.fromLTRB(90, 161, 178, 237),
+      const Rect.fromLTRB(224, 162, 309, 237),
+    ),
+    (_JellyFaceStyle.ceramic, JellyEmotion.confused) => (
+      300,
+      const Rect.fromLTRB(95, 182, 185, 243),
+      const Rect.fromLTRB(226, 157, 299, 239),
+    ),
+    (_JellyFaceStyle.lagoon, JellyEmotion.sad) => (
+      300,
+      const Rect.fromLTRB(87, 147, 181, 222),
+      const Rect.fromLTRB(232, 147, 325, 221),
+    ),
+    (_JellyFaceStyle.lagoon, JellyEmotion.calm) => (
+      300,
+      const Rect.fromLTRB(75, 138, 177, 215),
+      const Rect.fromLTRB(232, 137, 333, 216),
+    ),
+    (_JellyFaceStyle.lagoon, JellyEmotion.confused) => (
+      300,
+      const Rect.fromLTRB(87, 141, 182, 219),
+      const Rect.fromLTRB(230, 157, 326, 218),
+    ),
     (_JellyFaceStyle.puppet, JellyEmotion.calm) => (
       123,
       const Rect.fromLTRB(4, 34, 77, 98),
@@ -389,6 +445,16 @@ class _JellyFace extends StatelessWidget {
       const Rect.fromLTRB(16, 37, 73, 82),
       const Rect.fromLTRB(109, 31, 174, 69),
     ),
+    (_JellyFaceStyle.honey, JellyEmotion.sad || JellyEmotion.calm) => (
+      288,
+      const Rect.fromLTRB(62, 106, 194, 168),
+      const Rect.fromLTRB(206, 106, 338, 168),
+    ),
+    (_JellyFaceStyle.honey, JellyEmotion.confused) => (
+      288,
+      const Rect.fromLTRB(62, 109, 194, 168),
+      const Rect.fromLTRB(206, 106, 338, 168),
+    ),
     // These sprites already have closed eyes.
     (_, JellyEmotion.joyful) => null,
   };
@@ -405,7 +471,8 @@ class _JellyFace extends StatelessWidget {
     if (animation == null || bounds == null) return art;
 
     final (height, left, right) = bounds;
-    const width = 190.0;
+    final size = style.size;
+    final width = size.width == 100 ? 400.0 : 190.0;
     final scale = math.min(size.width / width, size.height / height);
     final origin = Offset(
       (size.width - width * scale) / 2,

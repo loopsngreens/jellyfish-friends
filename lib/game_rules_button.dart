@@ -5,7 +5,8 @@ import 'glass_icon_button.dart';
 import 'rules_sheet.dart';
 
 class GameRulesButton extends StatelessWidget {
-  const GameRulesButton({super.key});
+  const GameRulesButton({super.key, this.onPressed});
+  final VoidCallback? onPressed;
 
   static const size = 57.0;
   static const boardClearance = 50.0;
@@ -20,7 +21,7 @@ class GameRulesButton extends StatelessWidget {
         size: size,
         label: 'Правила',
         icon: const GameIcon(GameSymbol.rules, size: 27),
-        onPressed: () => showRulesSheet(context),
+        onPressed: onPressed ?? () => showRulesSheet(context),
       ),
     );
   }

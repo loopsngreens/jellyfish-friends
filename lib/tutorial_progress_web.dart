@@ -1,6 +1,8 @@
 import 'package:web/web.dart' as web;
 
-const _key = 'jellyfish-friends.tutorial-seen';
+const _key = bool.fromEnvironment('NEW_RULES')
+    ? 'jellyfish-friends.new-rules.tutorial-seen'
+    : 'jellyfish-friends.tutorial-seen';
 
 bool tutorialWasSeen() {
   try {

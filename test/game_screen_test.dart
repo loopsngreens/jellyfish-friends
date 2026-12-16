@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' show PointerDeviceKind, SemanticsAction, Size;
 
 import 'package:flutter/foundation.dart';
@@ -12,12 +13,14 @@ import 'package:flutter/widgets.dart'
         CustomPaint,
         DecoratedBox,
         Image,
+        Row,
         SizedBox,
         Transform,
         ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfish_friends/ceramic_stamp.dart';
 import 'package:jellyfish_friends/glass_icon_button.dart';
+import 'package:jellyfish_friends/game_mode.dart';
 import 'package:jellyfish_friends/lagoon_button.dart';
 import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/main.dart';
@@ -139,6 +142,235 @@ void main() {
         );
   });
   const desktop = TargetPlatformVariant({TargetPlatform.windows});
+
+  testWidgets('эмблема и жемчужина под названием по центру главной', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await startApp(tester);
+    for (final size in const [
+      Size(320, 568),
+      Size(390, 844),
+      Size(1536, 738),
+      Size(1920, 923),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      for (final mode in GameMode.values) {
+        final title = tester.getRect(find.text(mode.title));
+        final dots = tester.getRect(
+          find.descendant(
+            of: find.byType(ModeSwitch),
+            matching: find.byType(Row),
+          ),
+        );
+        expect(dots.top, greaterThanOrEqualTo(title.bottom - .01));
+        expect(dots.center.dx, closeTo(size.width / 2, .1));
+        expect(title.center.dx, closeTo(dots.center.dx, .1));
+        if (mode == GameMode.depths) {
+          expect(
+            tester.getRect(glassControl('Играть')).bottom,
+            lessThanOrEqualTo(size.height),
+          );
+        }
+        await tester.tap(find.text(mode.title));
+        await tester.pumpAndSettle();
+      }
+    }
+  }, variant: desktop);
+
+  testWidgets('глубины доступны до обучения, обычные уровни остаются закрыты', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await startApp(tester);
+    await tester.drag(find.text('Знакомые воды'), const Offset(-120, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Неизведанные глубины'), findsOneWidget);
+    expect(
+      tester.widget<GlassIconButton>(glassControl('Правила')).onPressed,
+      isNotNull,
+    );
+    await press(tester, 'Играть');
+    expect(find.text(Feature.coral.rule), findsOneWidget);
+    await press(tester, 'Правила');
+    expect(find.text('Коралл'), findsOneWidget);
+    await press(tester, 'Понятно');
+    await goHome(tester);
+    await press(tester, 'Уровни');
+    expect(find.text('Скоро'), findsNWidgets(2));
+    expect(find.text('101–150'), findsOneWidget);
+    expect(find.text('51–100'), findsOneWidget);
+    expect(find.text('1–50'), findsOneWidget);
+    await press(tester, 'Неизведанные глубины');
+    expect(levelPickerEnabled(tester), isFalse);
+    await skipTutorial(tester);
+    expect(find.byType(OceanBoard), findsOneWidget);
+  });
+
+  testWidgets(
+    'глубины восстанавливают ходы и позволяют открыть последнее поле',
+    (tester) async {
+      String? saved = jsonEncode({
+        'version': 3,
+        'depths1': {
+          'visited': [50],
+          'games': [
+            ...List.filled(50, []),
+            [
+              ['connect', 3, 4],
+            ],
+          ],
+        },
+      });
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('jellyfish_friends/progress'),
+            (call) async {
+              if (call.method == 'load') return saved;
+              if (call.method == 'save') saved = call.arguments as String;
+              return null;
+            },
+          );
+      await startApp(tester);
+      await skipTutorial(tester);
+      await tapChoice(tester, jelly(1));
+      await tapChoice(tester, jelly(2));
+      await goHome(tester);
+      await press(tester, 'Знакомые воды');
+      await press(tester, 'Играть');
+      final deep = jsonDecode(saved!)['depths1'];
+      expect(deep['glassEdition'], 2);
+      expect(deep['games'][50], isEmpty);
+      expect(deep['visited'], isNot(contains(50)));
+      expect(deep['previousGlass']['games'][0], [
+        ['connect', 3, 4],
+      ]);
+      expect(deep['previousGlass']['visited'], [50]);
+      await tapChoice(tester, jelly(1));
+      await tapChoice(tester, jelly(2));
+      await tapControl(tester, 'Меню партии');
+      expect(find.bySemanticsLabel('Неизведанные глубины'), findsOneWidget);
+      await tapControl(tester, 'На главную');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await startApp(tester);
+      Game current() => tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+      await press(tester, 'Продолжить');
+      expect(current().bridgeCount, 1);
+      expect(current().puzzle.features, isEmpty);
+      await goHome(tester);
+      await press(tester, 'Знакомые воды');
+      await press(tester, 'Продолжить');
+      expect(current().bridgeCount, 1);
+      expect(current().puzzle.features.values, contains(Feature.coral));
+      await chooseField(tester, 'Уровень 50');
+      expect(current().puzzle.features, hasLength(4));
+      await press(tester, 'Правила');
+      expect(find.text('Водоворот'), findsOneWidget);
+    },
+    variant: desktop,
+  );
+
+  testWidgets('стеклянная бухта глубин доступна от 51 до 100', (tester) async {
+    await startApp(tester);
+    await press(tester, 'Знакомые воды');
+    for (final number in [51, 100]) {
+      await press(tester, 'Уровни');
+      await tapChoice(
+        tester,
+        find.bySemanticsLabel('Стеклянное мелководье. Уровни 51–100'),
+      );
+      await tapChoice(tester, levelChoice(number));
+      final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+      expect(game.puzzle.title, 'Уровень $number');
+      if (number == 51) {
+        expectFieldArtwork('sea-glass-05');
+        await tapChoice(tester, find.bySemanticsLabel(RegExp('^Крабик ')));
+        await tapChoice(
+          tester,
+          find.bySemanticsLabel(RegExp('^Морской конёк ')),
+        );
+        expect(game.bridgeCount, 1);
+      }
+      await press(tester, 'Правила');
+      expect(find.text(Feature.crab.rule), findsOneWidget);
+      await press(tester, 'Понятно');
+      await goHome(tester);
+    }
+  }, variant: desktop);
+
+  testWidgets('Сад глубин — от первого бутона до четырёх, без жетона', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await press(tester, 'Знакомые воды');
+    for (final number in [101, 150]) {
+      await press(tester, 'Уровни');
+      await tapChoice(
+        tester,
+        find.bySemanticsLabel('Коралловый сад. Уровни 101–150'),
+      );
+      await tapChoice(tester, levelChoice(number));
+      final g = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+      expect(g.puzzle.title, 'Уровень $number');
+      expectFieldArtwork(number == 101 ? 'coral-garden-01' : 'coral-garden-05');
+      final star = find.bySemanticsLabel(RegExp('^Звёздочка'));
+      expect(star, findsOneWidget);
+      Finder flowers(String kind) => find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image == AssetImage('assets/depths/rose-$kind.webp'),
+      );
+      expect(flowers('bud'), findsNWidgets(number == 101 ? 1 : 4));
+      if (number == 101) {
+        for (int i = 1; i <= 2; i++) {
+          await tapChoice(tester, star);
+          await tapChoice(tester, find.bySemanticsLabel(RegExp('^Крабик ')));
+          expect(g.bridgeCount, i);
+          expect(flowers('open'), findsOneWidget);
+        }
+      }
+      await press(tester, 'Правила');
+      expect(find.text(Feature.star.rule), findsOneWidget);
+      await press(tester, 'Понятно');
+      await goHome(tester);
+    }
+  }, variant: desktop);
+
+  testWidgets('две пустых бухты сохраняют партию и режим при возврате', (
+    tester,
+  ) async {
+    await startApp(tester);
+    await skipTutorial(tester);
+    await tapChoice(tester, jelly(1));
+    await tapChoice(tester, jelly(2));
+    final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+    await tapControl(tester, 'Меню партии');
+    expect(find.bySemanticsLabel('Знакомые воды'), findsOneWidget);
+    await tapControl(tester, 'На главную');
+    await press(tester, 'Уровни');
+    await press(tester, 'Знакомые воды');
+    for (final title in ['Шёлковый фьорд', 'Янтарный лес']) {
+      await tapChoice(tester, find.bySemanticsLabel('$title. Скоро'));
+      expect(find.text(title), findsOneWidget);
+      expect(find.text('Здесь пока нет уровней'), findsOneWidget);
+      await tester.tap(find.byType(GlassIconButton));
+      await tester.pumpAndSettle();
+    }
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(glassControl('Продолжить'), findsNothing);
+    expect(find.text('Уровень 1'), findsNothing);
+    await press(tester, 'Неизведанные глубины');
+    await press(tester, 'Продолжить');
+    expect(tester.widget<OceanBoard>(find.byType(OceanBoard)).game, same(game));
+    expect(game.bridgeCount, 1);
+  }, variant: desktop);
 
   testWidgets('значок меню сохраняет доступное имя без подсказки', (
     tester,
@@ -310,6 +542,88 @@ void main() {
     variant: desktop,
   );
 
+  testWidgets('из старого прохождения сохраняется только отметка обучения', (
+    tester,
+  ) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('jellyfish_friends/progress'),
+          (call) async => call.method == 'load'
+              ? '{"version":1,"tutorialSeen":true,"visited":[0],"games":[[["connect",0,1]]]}'
+              : null,
+        );
+    await startApp(tester);
+    expect(levelPickerEnabled(tester), isTrue);
+    await press(tester, 'Играть');
+    final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+    expect(game.puzzle, same(levels.first));
+    expect(game.canUndo, isFalse);
+  }, variant: desktop);
+
+  testWidgets('сохранение второй версии восстанавливает только прежние поля', (
+    tester,
+  ) async {
+    final games = List.generate(
+      50,
+      (i) => [
+        ['connect', 0, 1],
+      ],
+    );
+    final saved = jsonEncode({
+      'version': 2,
+      'tutorialSeen': true,
+      'visited': [49, 45, 0],
+      'games': games,
+    });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('jellyfish_friends/progress'),
+          (call) async => call.method == 'load' ? saved : null,
+        );
+    await startApp(tester);
+    await press(tester, 'Продолжить');
+    Game game() => tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
+    expect(game().puzzle, same(levels[49]));
+    expect(game().bridgeCount, 1);
+    for (final number in [1, 46]) {
+      await chooseField(tester, 'Уровень $number');
+      expect(game().canUndo, isFalse);
+    }
+  }, variant: desktop);
+
+  testWidgets('последняя ракушка первой бухты ведёт к переходу на мелководье', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await startApp(tester);
+    await skipTutorial(tester);
+    await chooseField(tester, 'Уровень 50');
+    for (final (first, second) in [
+      (1, 2),
+      (2, 3),
+      (2, 3),
+      (3, 4),
+      (3, 4),
+      (3, 6),
+      (4, 9),
+      (5, 8),
+      (5, 8),
+      (7, 8),
+      (8, 9),
+    ]) {
+      await tapChoice(tester, jelly(first));
+      await tapChoice(tester, jelly(second));
+    }
+    await press(tester, 'Следующий уровень');
+    final board = tester.widget<OceanBoard>(find.byType(OceanBoard));
+    expect(board.game.puzzle, same(levels[50]));
+    expect(board.backdrop, OceanBackdrop.seaGlass);
+    expectFieldArtwork('sea-glass-05');
+  }, variant: desktop);
+
   testWidgets('прогресс и отмена восстанавливаются после перезапуска', (
     tester,
   ) async {
@@ -464,25 +778,25 @@ void main() {
     expect(glassControl('Играть'), findsNothing);
     expect(glassControl('Продолжить'), findsNothing);
     expect(find.text('Не начат'), findsNothing);
-    expect(find.bySemanticsLabel('Уровень 21. Не начат'), findsOneWidget);
+    expect(find.bySemanticsLabel('Уровень 61. Не начат'), findsOneWidget);
     Finder shellArt(int number) =>
         find.descendant(of: levelChoice(number), matching: find.byType(Image));
-    final first = tester.getCenter(shellArt(21));
-    final middle = tester.getCenter(shellArt(22));
-    final third = tester.getCenter(shellArt(23));
-    final secondRow = tester.getCenter(shellArt(24));
-    final last = tester.getCenter(shellArt(30));
+    final first = tester.getCenter(shellArt(61));
+    final middle = tester.getCenter(shellArt(62));
+    final third = tester.getCenter(shellArt(63));
+    final secondRow = tester.getCenter(shellArt(64));
+    final last = tester.getCenter(shellArt(70));
     expect(first.dy, middle.dy);
     expect(middle.dy, third.dy);
     expect(secondRow.dy, greaterThan(first.dy));
     expect(secondRow.dx, closeTo(first.dx, .5));
     expect(last.dx, closeTo(middle.dx, .5));
-    expect(tester.getSize(shellArt(21)).width, greaterThanOrEqualTo(75));
+    expect(tester.getSize(shellArt(61)).width, greaterThanOrEqualTo(75));
     expect(
-      tester.getRect(shellArt(22)).left - tester.getRect(shellArt(21)).right,
+      tester.getRect(shellArt(62)).left - tester.getRect(shellArt(61)).right,
       greaterThanOrEqualTo(12),
     );
-    expect(find.text('30'), findsOneWidget);
+    expect(find.text('70'), findsOneWidget);
     await tapControl(tester, 'Назад');
     expect(find.bySemanticsLabel('Выбрать бухту'), findsOneWidget);
     await tester.ensureVisible(find.bySemanticsLabel('Назад'));
@@ -584,8 +898,8 @@ void main() {
     expect(glassControl('Продолжить'), findsOneWidget);
     expect(find.byType(OceanBoard), findsNothing);
 
-    await chooseField(tester, 'Уровень 21');
-    expect(tester.widget<OceanBoard>(board).game.puzzle.title, 'Уровень 21');
+    await chooseField(tester, 'Уровень 61');
+    expect(tester.widget<OceanBoard>(board).game.puzzle.title, 'Уровень 61');
     await goHome(tester);
     expect(glassControl('Продолжить'), findsOneWidget);
     expect(find.text('Уровень 1'), findsOneWidget);
@@ -611,7 +925,7 @@ void main() {
       expectStartArtwork('pearl-bubble');
 
       await skipTutorial(tester);
-      await chooseField(tester, 'Уровень 21');
+      await chooseField(tester, 'Уровень 61');
       await goHome(tester);
       expectStartArtwork('pearl-bubble');
       await press(tester, 'Играть');
@@ -619,10 +933,10 @@ void main() {
       expect(tester.widget<OceanBoard>(board).game.puzzle, same(levels.first));
 
       for (final (number, scene) in [
-        (10, 'pearl-bubble'),
-        (11, 'moon-pearl'),
-        (20, 'moon-pearl'),
-        (21, 'first-bud'),
+        (50, 'pearl-bubble'),
+        (51, 'moon-pearl'),
+        (60, 'moon-pearl'),
+        (61, 'first-bud'),
       ]) {
         await chooseField(tester, 'Уровень $number');
         await tapChoice(tester, jelly(1));
@@ -662,10 +976,10 @@ void main() {
     await skipTutorial(tester);
     final spaciousSize = tester.getSize(jelly(1)).width;
 
-    await chooseField(tester, 'Уровень 3');
+    await chooseField(tester, 'Уровень 68');
     final size = tester.getSize(jelly(4)).width;
     final distance =
-        (tester.getCenter(jelly(2)) - tester.getCenter(jelly(5))).distance;
+        (tester.getCenter(jelly(4)) - tester.getCenter(jelly(8))).distance;
     expect(size, lessThan(spaciousSize));
     expect(size * 1.14, lessThan(distance));
   }, variant: desktop);
@@ -702,10 +1016,10 @@ void main() {
     final first = currentBackdrop();
     expectFieldArtwork('sandy-cove-02');
 
-    await chooseField(tester, 'Уровень 10');
+    await chooseField(tester, 'Уровень 50');
     expectFieldArtwork('sandy-cove-05');
     expect(currentBackdrop(), OceanBackdrop.sunnyCove);
-    await chooseField(tester, 'Уровень 11');
+    await chooseField(tester, 'Уровень 51');
     expectFieldArtwork('sea-glass-05');
     expect(currentBackdrop(), OceanBackdrop.seaGlass);
     expect(
@@ -715,7 +1029,7 @@ void main() {
       ),
       findsWidgets,
     );
-    await chooseField(tester, 'Уровень 21');
+    await chooseField(tester, 'Уровень 61');
     expectFieldArtwork('coral-garden-01');
     expect(currentBackdrop(), OceanBackdrop.coralGarden);
     expect(
@@ -726,7 +1040,7 @@ void main() {
       ),
       findsWidgets,
     );
-    await chooseField(tester, 'Уровень 30');
+    await chooseField(tester, 'Уровень 70');
     expectFieldArtwork('coral-garden-05');
     expect(currentBackdrop(), OceanBackdrop.coralGarden);
 
@@ -744,6 +1058,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await startApp(tester);
     await skipTutorial(tester);
+    await chooseField(tester, 'Уровень 50');
 
     final undo = glassControl('Отменить ход');
     final menu = glassControl('Меню партии');
@@ -751,11 +1066,11 @@ void main() {
     expect(tester.getSize(menu), const Size.square(65));
     expect(tester.getCenter(undo).dx, lessThan(tester.getCenter(menu).dx));
 
-    await tester.tap(jelly(7));
+    await tester.tap(jelly(2));
     await tester.pumpAndSettle();
-    expect(tester.widget<OceanBoard>(find.byType(OceanBoard)).selected, 6);
+    expect(tester.widget<OceanBoard>(find.byType(OceanBoard)).selected, 1);
     expect(find.text('Теперь нажми на соседнюю медузу.'), findsNothing);
-    await tester.tap(jelly(7));
+    await tester.tap(jelly(2));
     await tester.pumpAndSettle();
     expect(
       find.text('Нажми на медузу, чтобы вытянуть щупальце.'),
@@ -763,22 +1078,22 @@ void main() {
     );
 
     for (var connection = 0; connection < 2; connection++) {
-      await tester.tap(jelly(7));
+      await tester.tap(jelly(2));
       await tester.pumpAndSettle();
-      await tester.tap(jelly(8));
+      await tester.tap(jelly(3));
       await tester.pumpAndSettle();
     }
     expect(
-      find.bySemanticsLabel('Медуза 7. Число 3. Свободных щупалец 1'),
+      find.bySemanticsLabel('Медуза 2. Число 3. Свободных щупалец 1'),
       findsOneWidget,
     );
     final bridge = find.bySemanticsLabel(
-      'Связь между медузами 7 и 8. Убрать одно соединение',
+      'Связь между медузами 2 и 3. Убрать одно соединение',
     );
     await tester.tap(bridge);
     await tester.pumpAndSettle();
     expect(
-      find.bySemanticsLabel('Медуза 7. Число 3. Свободных щупалец 2'),
+      find.bySemanticsLabel('Медуза 2. Число 3. Свободных щупалец 2'),
       findsOneWidget,
     );
     await tapControl(tester, 'Меню партии');
@@ -794,6 +1109,7 @@ void main() {
   ) async {
     await startApp(tester);
     await skipTutorial(tester);
+    await chooseField(tester, 'Уровень 50');
 
     OceanBoard board() => tester.widget<OceanBoard>(find.byType(OceanBoard));
 
@@ -802,24 +1118,24 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tapJelly(1);
-    await tapJelly(7);
-    expect(board().selected, 6);
+    await tapJelly(4);
+    await tapJelly(2);
+    expect(board().selected, 1);
     expect(board().game.bridges, isEmpty);
     expect(board().game.canUndo, isFalse);
 
     for (var connection = 0; connection < 2; connection++) {
-      if (board().selected == null) await tapJelly(7);
-      await tapJelly(8);
+      if (board().selected == null) await tapJelly(2);
+      await tapJelly(3);
       expect(board().selected, isNull);
     }
-    await tapJelly(7);
-    await tapJelly(8);
-    expect(board().selected, 7);
-    expect(board().game.bridges, {(from: 6, to: 7): 2});
-    await tapJelly(9);
+    await tapJelly(2);
+    await tapJelly(3);
+    expect(board().selected, 2);
+    expect(board().game.bridges, {(from: 1, to: 2): 2});
+    await tapJelly(4);
     expect(board().selected, isNull);
-    expect(board().game.bridges, {(from: 6, to: 7): 2, (from: 7, to: 8): 1});
+    expect(board().game.bridges, {(from: 1, to: 2): 2, (from: 2, to: 3): 1});
 
     await tapJelly(2);
     await tapJelly(1);
@@ -829,22 +1145,10 @@ void main() {
   }, variant: desktop);
 
   for (final (level, style, disconnected) in const [
+    (1, 'ceramic', <(int, int, int)>[]),
     (
-      1,
-      'puppet',
-      [
-        (1, 2, 1),
-        (2, 3, 2),
-        (4, 7, 1),
-        (5, 8, 2),
-        (6, 9, 2),
-        (7, 8, 2),
-        (8, 9, 1),
-      ],
-    ),
-    (
-      11,
-      'glass',
+      51,
+      'lagoon',
       [
         (1, 9, 1),
         (2, 4, 2),
@@ -857,8 +1161,8 @@ void main() {
       ],
     ),
     (
-      21,
-      'paper',
+      61,
+      'honey',
       [
         (1, 8, 1),
         (2, 5, 2),
@@ -904,6 +1208,32 @@ void main() {
 
         expectFace(1, JellyEmotion.sad, 'Грустит');
         final firstJelly = jelly(1);
+        {
+          final face = find.descendant(
+            of: firstJelly,
+            matching: find.image(
+              AssetImage('assets/faces/$style-sad.webp'),
+            ),
+          );
+          expect(tester.getSize(face), Size(100, level == 61 ? 72 : 75));
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures();
+          await tester.pump();
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 5));
+          await tester.pump(const Duration(milliseconds: 90));
+          expect(
+            find.byWidgetPredicate(
+              (w) =>
+                  w is ClipPath &&
+                  w.clipper.runtimeType.toString() == '_EyeClip',
+            ),
+            findsNWidgets(3),
+          );
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          await tester.pumpAndSettle();
+        }
         final stamp = find.descendant(
           of: firstJelly,
           matching: find.byType(CeramicStamp),
@@ -928,6 +1258,8 @@ void main() {
         await tapControl(tester, 'Отменить ход');
         expectFace(1, JellyEmotion.sad, 'Грустит');
 
+        // The introductory puzzle cannot form separate companies.
+        if (disconnected.isEmpty) return;
         for (final (first, second, count) in disconnected) {
           for (var i = 0; i < count; i++) {
             await connect(first, second);
@@ -962,25 +1294,25 @@ void main() {
     await startApp(tester);
 
     await skipTutorial(tester);
-    await chooseField(tester, 'Уровень 3');
+    await chooseField(tester, 'Уровень 68');
     final board = find.byType(OceanBoard);
     final game = tester.widget<OceanBoard>(board).game;
     expect(tester.getSize(board).width, 308);
-    final size = tester.getSize(jelly(2)).width;
-    final stepX = tester.getCenter(jelly(2)).dx - tester.getCenter(jelly(1)).dx;
-    final stepY = tester.getCenter(jelly(5)).dy - tester.getCenter(jelly(2)).dy;
+    final size = tester.getSize(jelly(4)).width;
+    final stepX = tester.getCenter(jelly(4)).dx - tester.getCenter(jelly(3)).dx;
+    final stepY = tester.getCenter(jelly(8)).dy - tester.getCenter(jelly(4)).dy;
     expect(stepX, closeTo(308 / 5.55, .1));
     expect(stepY, greaterThan(stepX));
     expect(
-      tester.getCenter(jelly(14)).dy - tester.getCenter(jelly(10)).dy,
+      tester.getCenter(jelly(19)).dy - tester.getCenter(jelly(15)).dy,
       closeTo(stepY, .1),
     );
     expect(size, greaterThan(43));
     expect(stepX - size, greaterThanOrEqualTo(11.9));
 
     for (var lane = 0; lane < 2; lane++) {
-      await tester.tap(jelly(2));
-      await tester.tap(jelly(5));
+      await tester.tap(jelly(4));
+      await tester.tap(jelly(8));
       await tester.pumpAndSettle();
     }
     expect(game.bridgeCount, 2);
@@ -995,7 +1327,7 @@ void main() {
     expect(game.bridgeCount, 2);
     await tester.tap(
       find.bySemanticsLabel(
-        'Связь между медузами 2 и 5. Убрать одно соединение',
+        'Связь между медузами 4 и 8. Убрать одно соединение',
       ),
     );
     await tester.pumpAndSettle();
@@ -1023,7 +1355,7 @@ void main() {
         (widget) =>
             widget is Image &&
             widget.image ==
-                AssetImage('assets/faces/puppet-${emotion.name}.webp'),
+                AssetImage('assets/faces/ceramic-${emotion.name}.webp'),
       ),
     );
     Future<void> connect() async {
@@ -1115,7 +1447,7 @@ void main() {
     (tester) async {
       await startApp(tester);
       await skipTutorial(tester);
-      await chooseField(tester, 'Уровень 1');
+      await chooseField(tester, 'Уровень 51');
       final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
       Finder effect(String name) => find.byWidgetPredicate(
         (widget) =>
@@ -1132,12 +1464,14 @@ void main() {
       }
 
       for (final (first, second, count) in [
-        (1, 2, 1),
-        (2, 3, 2),
-        (4, 7, 1),
-        (5, 8, 2),
-        (6, 9, 2),
+        (1, 9, 1),
+        (2, 4, 2),
+        (3, 6, 1),
+        (4, 5, 1),
+        (6, 8, 2),
         (7, 8, 2),
+        (7, 10, 2),
+        (10, 11, 1),
       ]) {
         for (var line = 0; line < count; line++) {
           await connect(first, second);
@@ -1146,8 +1480,8 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures();
       await tester.pump();
-      await connect(8, 9);
-      expect(game.companies, hasLength(2));
+      await connect(10, 11);
+      expect(game.companies, hasLength(3));
       await tester.pump(const Duration(milliseconds: 550));
       expect(companies, findsNothing);
       await tester.pump(const Duration(milliseconds: 40));
@@ -1157,7 +1491,7 @@ void main() {
           const FakeAccessibilityFeatures(disableAnimations: true);
       await tester.pump();
       expect(companies, findsOneWidget);
-      for (final (first, second) in [(2, 3), (5, 8), (6, 9)]) {
+      for (final (first, second) in [(1, 9), (2, 4), (7, 10)]) {
         await tester.tap(
           find.bySemanticsLabel(
             'Связь между медузами $first и $second. Убрать одно соединение',
@@ -1166,12 +1500,12 @@ void main() {
         await tester.pump();
       }
       expect(companies, findsNothing);
-      await connect(3, 6);
-      await connect(8, 9);
+      await connect(1, 2);
+      await connect(9, 10);
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures();
       await tester.pump();
-      await connect(2, 5);
+      await connect(4, 7);
       expect(game.won, isTrue);
       expect(find.text('Уровень пройден!'), findsNothing);
       expect(find.text('Следующий уровень'), findsNothing);
@@ -1207,13 +1541,13 @@ void main() {
 
       await tapControl(tester, 'На главную');
       expect(find.byType(OceanBoard), findsNothing);
-      await chooseField(tester, 'Уровень 1');
+      await chooseField(tester, 'Уровень 51');
       expect(find.text('Уровень пройден!'), findsOneWidget);
       await press(tester, 'Следующий уровень');
-      expectFieldArtwork('sandy-cove-03');
+      expectFieldArtwork('sea-glass-03');
       expect(
         tester.widget<OceanBoard>(find.byType(OceanBoard)).game.puzzle,
-        same(levels[1]),
+        same(levels[51]),
       );
       expect(find.text('Уровень пройден!'), findsNothing);
     },
@@ -1225,7 +1559,7 @@ void main() {
     (tester) async {
       await startApp(tester);
       await skipTutorial(tester);
-      await chooseField(tester, 'Уровень 1');
+      await chooseField(tester, 'Уровень 50');
       Future<void> connect(int first, int second) async {
         await tester.tap(jelly(first));
         await tester.pump();
@@ -1245,11 +1579,11 @@ void main() {
           .storage[13];
 
       await connect(1, 2);
-      await connect(5, 8);
+      await connect(3, 4);
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures();
       await tester.pump();
-      await connect(2, 5);
+      await connect(2, 3);
       await tester.pump(const Duration(milliseconds: 580));
       final before = [
         for (var number = 1; number <= 9; number++) verticalShift(number),
@@ -1259,7 +1593,7 @@ void main() {
         final delta = verticalShift(number) - before[number - 1];
         expect(
           delta,
-          const {1, 2, 5, 8}.contains(number) ? greaterThan(4) : closeTo(0, .7),
+          const {1, 2, 3, 4}.contains(number) ? greaterThan(4) : closeTo(0, .7),
         );
       }
     },
@@ -1271,20 +1605,20 @@ void main() {
     (tester) async {
       await startApp(tester);
       await skipTutorial(tester);
-      await chooseField(tester, 'Уровень 3');
+      await chooseField(tester, 'Уровень 68');
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures();
       await tester.pump();
 
-      const pair = (from: 1, to: 4);
+      const pair = (from: 3, to: 7);
       final game = tester.widget<OceanBoard>(find.byType(OceanBoard)).game;
       final hitbox = find.bySemanticsLabel(
-        'Связь между медузами 2 и 5. Убрать одно соединение',
+        'Связь между медузами 4 и 8. Убрать одно соединение',
       );
       Future<void> connect() async {
-        await tester.tap(jelly(2));
+        await tester.tap(jelly(4));
         await tester.pump();
-        await tester.tap(jelly(5));
+        await tester.tap(jelly(8));
         await tester.pump();
       }
 
@@ -1378,6 +1712,7 @@ void main() {
     (tester) async {
       await startApp(tester);
       await skipTutorial(tester);
+      await chooseField(tester, 'Уровень 50');
       final before = tester.getCenter(jelly(1));
       await tester.tap(jelly(1));
       await tester.pumpAndSettle();
@@ -1395,7 +1730,7 @@ void main() {
 
       expect(effect(1), findsOneWidget);
       expect(effect(2, bubble: true), findsOneWidget);
-      expect(effect(4, bubble: true), findsOneWidget);
+      expect(effect(7, bubble: true), findsOneWidget);
       expect(effect(3, bubble: true), findsNothing);
 
       tester.platformDispatcher.accessibilityFeaturesTestValue =

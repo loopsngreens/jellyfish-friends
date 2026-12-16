@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfish_friends/levels.dart';
 import 'package:jellyfish_friends/puzzle.dart';
@@ -35,38 +37,38 @@ void main() {
   });
 
   test('восстановление сохраняет историю удаления и сброса', () {
-    final game = Game(levels.first);
-    game.connect(6, 7);
-    game.connect(7, 6);
-    game.remove(bridgeBetween(6, 7));
+    final game = Game(levels[49]);
+    game.connect(1, 2);
+    game.connect(2, 1);
+    game.remove(bridgeBetween(1, 2));
     game.reset();
-    final restored = Game.restore(levels.first, game.savedActions)!;
+    final restored = Game.restore(levels[49], game.savedActions)!;
     expect(restored.bridges, isEmpty);
     restored.undo();
-    expect(restored.bridges[bridgeBetween(6, 7)], 1);
+    expect(restored.bridges[bridgeBetween(1, 2)], 1);
     restored.undo();
-    expect(restored.bridges[bridgeBetween(6, 7)], 2);
-    final strands = restored.strandsFor(bridgeBetween(6, 7));
-    expect((strands.last.first, strands.last.second), (7, 6));
+    expect(restored.bridges[bridgeBetween(1, 2)], 2);
+    final strands = restored.strandsFor(bridgeBetween(1, 2));
+    expect((strands.last.first, strands.last.second), (2, 1));
     restored.undo();
-    expect(restored.bridges[bridgeBetween(6, 7)], 1);
+    expect(restored.bridges[bridgeBetween(1, 2)], 1);
   });
 
   test('повреждённые и недопустимые ходы не восстанавливаются', () {
     expect(
-      Game.restore(levels.first, [
+      Game.restore(levels[49], [
         ['connect', 0, 999],
       ]),
       isNull,
     );
     expect(
-      Game.restore(levels.first, [
+      Game.restore(levels[49], [
         ['reset'],
       ]),
       isNull,
     );
     expect(
-      Game.restore(levels.first, [
+      Game.restore(levels[49], [
         ['remove', 0, 1],
       ]),
       isNull,
@@ -74,7 +76,7 @@ void main() {
   });
 
   test('соседство исключает диагонали и перепрыгивание через медуз', () {
-    final game = Game(levels.first);
+    final game = Game(levels[49]);
     expect(game.connect(0, 4), BridgeResult.notNeighbors);
     expect(game.connect(0, 2), BridgeResult.notNeighbors);
     expect(game.connect(0, 0), BridgeResult.notNeighbors);
@@ -82,19 +84,19 @@ void main() {
   });
 
   test('связь расходует по щупальцу у каждой медузы', () {
-    final game = Game(levels.first);
+    final game = Game(levels[49]);
     expect(game.connect(0, 1), BridgeResult.allowed);
     expect(game.freeTentacles(0), 0);
     expect(game.freeTentacles(1), 2);
-    expect(game.connect(0, 3), BridgeResult.noFreeTentacle);
+    expect(game.connect(0, 6), BridgeResult.noFreeTentacle);
   });
 
   test('пара может держаться за руки дважды', () {
-    final game = Game(levels.first);
-    expect(game.connect(6, 7), BridgeResult.allowed);
-    expect(game.connect(7, 6), BridgeResult.allowed);
-    expect(game.connect(6, 7), BridgeResult.doubleBridge);
-    final pair = bridgeBetween(6, 7);
+    final game = Game(levels[49]);
+    expect(game.connect(1, 2), BridgeResult.allowed);
+    expect(game.connect(2, 1), BridgeResult.allowed);
+    expect(game.connect(1, 2), BridgeResult.doubleBridge);
+    final pair = bridgeBetween(1, 2);
     expect(game.bridges[pair], 2);
     final strands = game.strandsFor(pair);
     expect(
@@ -102,7 +104,7 @@ void main() {
         (strand) =>
             (strand.first, strand.second, strand.firstFree, strand.secondFree),
       ),
-      [(6, 7, 3, 5), (7, 6, 4, 2)],
+      [(1, 2, 3, 5), (2, 1, 4, 2)],
     );
     expect(game.lastConnection, same(strands.last));
     game.remove(pair);
@@ -139,8 +141,8 @@ void main() {
   });
 
   test('пересечение блокируется в любом порядке', () {
-    for (final (first, second) in const [((1, 7), (3, 4)), ((3, 4), (1, 7))]) {
-      final game = Game(levels[1]);
+    for (final (first, second) in const [((0, 6), (3, 4)), ((3, 4), (0, 6))]) {
+      final game = Game(levels[41]);
       expect(game.connect(first.$1, first.$2), BridgeResult.allowed);
       expect(game.connect(second.$1, second.$2), BridgeResult.crossesBridge);
       expect(game.bridgeCount, 1);
@@ -161,80 +163,156 @@ void main() {
     expect(game.won, isFalse);
   });
 
-  test('на поле 1 можно собрать одну компанию', () {
-    final game = Game(levels[0]);
-    for (final (from, to, count) in const [
-      (0, 1, 1),
-      (1, 2, 1),
-      (1, 4, 1),
-      (2, 5, 1),
-      (3, 6, 1),
-      (4, 7, 1),
-      (5, 8, 1),
-      (6, 7, 2),
-      (7, 8, 2),
-    ]) {
-      for (var lane = 0; lane < count; lane++) {
-        expect(game.connect(from, to), BridgeResult.allowed);
-      }
+  test('изгиб цепочки не создаёт новый уровень', () {
+    for (final length in [3, 4]) {
+      final straight = Puzzle('Прямая', [
+        for (var i = 0; i < length; i++)
+          Jellyfish(i, 0, i == 0 || i == length - 1 ? 1 : 2),
+      ]);
+      final bent = Puzzle('С поворотом', [
+        const Jellyfish(0, 0, 1),
+        for (var i = 1; i < length; i++)
+          Jellyfish(1, i - 1, i == length - 1 ? 1 : 2),
+      ]);
+      expect(samePuzzle(straight, bent), isTrue);
     }
-    expect(game.won, isTrue);
-    game.undo();
-    expect(game.won, isFalse);
   });
 
-  test('на поле 2 можно собрать одну компанию', () {
-    final game = Game(levels[1]);
-    for (final (from, to, count) in const [
-      (0, 1, 1),
-      (0, 3, 1),
-      (1, 2, 2),
-      (3, 4, 2),
-      (3, 9, 2),
-      (4, 5, 1),
-      (5, 6, 1),
-      (6, 8, 2),
-      (7, 8, 1),
-      (7, 10, 2),
-      (8, 12, 2),
-      (9, 10, 1),
-      (11, 12, 1),
-    ]) {
-      for (var lane = 0; lane < count; lane++) {
-        expect(game.connect(from, to), BridgeResult.allowed);
+  test('во всех бухтах нет повторов даже при перестановке медуз', () {
+    for (final (i, puzzle) in levels.indexed) {
+      for (final other in levels.skip(i + 1)) {
+        expect(
+          samePuzzle(puzzle, other),
+          isFalse,
+          reason: '${puzzle.title} и ${other.title} совпадают',
+        );
       }
     }
-    expect(game.won, isTrue);
-    game.undo();
-    expect(game.won, isFalse);
   });
 
-  test('на поле 3 можно собрать одну компанию', () {
-    final game = Game(levels[2]);
-    for (final (from, to, count) in const [
-      (0, 1, 1),
-      (1, 2, 1),
-      (1, 4, 2),
-      (2, 8, 1),
-      (3, 4, 2),
-      (3, 9, 2),
-      (4, 5, 1),
-      (4, 10, 1),
-      (5, 7, 2),
-      (6, 13, 1),
-      (7, 8, 2),
-      (8, 15, 1),
-      (10, 11, 1),
-      (10, 14, 1),
-      (12, 13, 1),
-      (13, 14, 2),
-    ]) {
-      for (var lane = 0; lane < count; lane++) {
-        expect(game.connect(from, to), BridgeResult.allowed);
+  test('первая бухта растёт маленькими шагами без повторов и угадывания', () {
+    expect(LevelPack.sandyCove.endLevel, 50);
+    expect(LevelPack.seaGlass.endLevel, 60);
+    expect(LevelPack.coralGarden.endLevel, 70);
+
+    var size = 5;
+    var moves = 4;
+    for (final (i, puzzle) in levels.take(50).indexed) {
+      final number = i + 1;
+      final fish = puzzle.jellyfish;
+      if (number <= 3) expect(fish.length, [5, 5, 6][i]);
+      expect(
+        fish.length,
+        inInclusiveRange(size, size + 1),
+        reason: puzzle.title,
+      );
+      size = fish.length;
+      final alternatives = puzzle.neighbors.length - (size - 1);
+      expect(alternatives, switch (number) {
+        <= 15 => 0,
+        <= 33 => 1,
+        <= 45 => 2,
+        _ => 3,
+      }, reason: puzzle.title);
+      final canCross = puzzle.neighbors.any(
+        (a) => puzzle.neighbors.any((b) => puzzle.crosses(a, b)),
+      );
+      expect(canCross, number >= 42 && number <= 45, reason: puzzle.title);
+      final game = solveByCounting(puzzle);
+      expect(
+        game.bridgeCount,
+        inInclusiveRange(moves, moves + 1),
+        reason: puzzle.title,
+      );
+      moves = game.bridgeCount;
+      expect(game.bridges.containsValue(2), number >= 4, reason: puzzle.title);
+      game.undo();
+      expect(game.won, isFalse);
+    }
+    expect((size, moves), (9, 11));
+  });
+}
+
+// Find a one-to-one match preserving clues and adjacency, irrespective of
+// coordinates, orientation, or the order in which the board was encoded.
+bool samePuzzle(Puzzle a, Puzzle b) {
+  final n = a.jellyfish.length;
+  if (n != b.jellyfish.length || a.neighbors.length != b.neighbors.length) {
+    return false;
+  }
+  List<Set<int>> adjacency(Puzzle puzzle) {
+    final result = List.generate(n, (_) => <int>{});
+    for (final (:from, :to) in puzzle.neighbors) {
+      result[from].add(to);
+      result[to].add(from);
+    }
+    return result;
+  }
+
+  final left = adjacency(a);
+  final right = adjacency(b);
+  final options = [
+    for (var i = 0; i < n; i++)
+      [
+        for (var j = 0; j < n; j++)
+          if (a.jellyfish[i].tentacles == b.jellyfish[j].tentacles &&
+              left[i].length == right[j].length)
+            j,
+      ],
+  ];
+  final order = List.generate(n, (i) => i)
+    ..sort((i, j) => options[i].length.compareTo(options[j].length));
+  final matched = <int, int>{};
+  bool matchNext() {
+    if (matched.length == n) return true;
+    final i = order[matched.length];
+    for (final j in options[i]) {
+      if (matched.containsValue(j)) continue;
+      if (matched.entries.any(
+        (pair) => left[i].contains(pair.key) != right[j].contains(pair.value),
+      ))
+        continue;
+      matched[i] = j;
+      if (matchNext()) return true;
+      matched.remove(i);
+    }
+    return false;
+  }
+
+  return matchNext();
+}
+
+// Add only connections that must be present even if all the other
+// neighbors take as many strands as they can. No search or trial moves.
+Game solveByCounting(Puzzle puzzle) {
+  final game = Game(puzzle);
+  while (!game.won) {
+    final before = game.bridgeCount;
+    for (var i = 0; i < puzzle.jellyfish.length; i++) {
+      final capacity = <Bridge, int>{};
+      for (final edge in puzzle.neighbors) {
+        final (:from, :to) = edge;
+        if (i != from && i != to) continue;
+        if (game.canConnect(from, to) != BridgeResult.allowed) continue;
+        capacity[edge] = min(
+          2 - (game.bridges[edge] ?? 0),
+          min(game.freeTentacles(from), game.freeTentacles(to)),
+        );
+      }
+      final spare =
+          capacity.values.fold(0, (a, b) => a + b) - game.freeTentacles(i);
+      expect(spare, greaterThanOrEqualTo(0), reason: puzzle.title);
+      for (final entry in capacity.entries) {
+        for (var n = spare; n < entry.value; n++) {
+          expect(
+            game.connect(entry.key.from, entry.key.to),
+            BridgeResult.allowed,
+            reason: puzzle.title,
+          );
+        }
       }
     }
-    expect(game.won, isTrue);
-    game.undo();
-    expect(game.won, isFalse);
-  });
+    expect(game.bridgeCount, greaterThan(before), reason: puzzle.title);
+  }
+  return game;
 }

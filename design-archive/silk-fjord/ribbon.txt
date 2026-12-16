@@ -1,0 +1,10 @@
+// A continuous core prevents stretching the tiny tip over a long strand.
+    if (reach > .60) {
+      final t = _smoothStep(.60,.84,reach);
+      final core = metric.extractPath(0,visible);
+      final stroke = Paint()..style = PaintingStyle.stroke..strokeCap = StrokeCap.round..strokeJoin=StrokeJoin.round;
+      for(final (size, tint) in [(1.06,0xff81265e),(.92,0xffe84993),(.54,0xffff91bb),(.19,0xffffe8fa)]){
+        canvas.drawPath(core,stroke..strokeWidth=width*size..color=Color(tint).withValues(alpha:t));
+      }
+      if(t>=1) return;
+    }

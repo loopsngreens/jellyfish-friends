@@ -4,30 +4,129 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import 'button_feedback.dart';
+import 'depth_boards.dart';
+import 'depths.dart' show gardenStart;
 import 'ceramic_stamp.dart';
 import 'game_icon.dart';
+import 'game_mode.dart';
 import 'glass_icon_button.dart';
 import 'levels.dart';
-import 'ocean_board.dart';
 import 'puzzle.dart';
 
 const _art = 'assets/level_picker/';
 
-Future<int?> pickField(BuildContext context, {required List<Game> games}) {
-  return Navigator.of(context)
-      .push<int>(MaterialPageRoute(builder: (_) => _PackPicker(games: games)));
+Future<int?> pickField(
+  BuildContext context, {
+  required List<Game> games,
+  required List<Game> depths,
+  required GameMode mode,
+  required bool tutorialSeen,
+  required ValueChanged<GameMode> onMode,
+}) {
+  return Navigator.of(context).push<int>(
+    MaterialPageRoute(
+      builder: (_) => StatefulBuilder(
+        builder: (context, refresh) {
+          void toggle() {
+            final next = mode.other;
+            onMode(next);
+            if (next == GameMode.waters && !tutorialSeen) {
+              Navigator.pop(context);
+              return;
+            }
+            refresh(() => mode = next);
+          }
+
+          return ModeSwipe(
+            onSwitch: toggle,
+            child: _PackPicker(
+              games: mode == GameMode.depths ? depths : games,
+              mode: mode,
+              onSwitch: toggle,
+            ),
+          );
+        },
+      ),
+    ),
+  );
 }
 
+/// The study has its own numbering and progress, including both preview bays.
+Future<int?> pickStudyField(
+  BuildContext context,
+  List<LevelProgress> progress,
+) {
+  assert(progress.length == 250);
+  return Navigator.of(
+    context,
+  ).push<int>(MaterialPageRoute(builder: (_) => _PackPicker(study: progress)));
+}
+
+typedef _Shelf = ({
+  String title,
+  _TankArt art,
+  AssetImage background,
+  String shellPrefix,
+  int firstLevel,
+  int endLevel,
+});
+
 class _PackPicker extends StatelessWidget {
-  const _PackPicker({required this.games});
+  const _PackPicker({
+    this.games,
+    this.study,
+    this.mode = GameMode.waters,
+    this.onSwitch,
+  });
+  final GameMode mode;
+  final VoidCallback? onSwitch;
+  final List<Game>? games;
+  final List<LevelProgress>? study;
 
-  final List<Game> games;
+  Iterable<_Shelf> get shelves sync* {
+    for (final pack in LevelPack.values) {
+      final depths = mode == GameMode.depths;
+      final (start, end) = study != null
+          ? (pack.index * 50, (pack.index + 1) * 50)
+          : depths
+          ? switch (pack) {
+              LevelPack.sandyCove => (0, depthBoards.length),
+              LevelPack.seaGlass => (depthBoards.length, gardenStart),
+              LevelPack.coralGarden => (gardenStart, games!.length),
+            }
+          : (pack.firstLevel, pack.endLevel);
+      yield (
+        title: pack.title,
+        art: _packArt(pack),
+        background: pack.backdrop.image,
+        shellPrefix: pack.name,
+        firstLevel: start,
+        endLevel: end,
+      );
+    }
+    if (study != null) {
+      for (final bay in _PreviewBay.values) {
+        final start = (LevelPack.values.length + bay.index) * 50;
+        yield (
+          title: bay.title,
+          art: bay.art,
+          background: AssetImage(bay.image('picker')),
+          shellPrefix: bay.art.id,
+          firstLevel: start,
+          endLevel: start + 50,
+        );
+      }
+    }
+  }
 
-  Future<void> _openPack(BuildContext context, LevelPack pack) async {
+  Future<void> _openPack(BuildContext context, _Shelf pack) async {
     final navigator = Navigator.of(context);
     final level = await navigator.push<int>(
       MaterialPageRoute(
-        builder: (_) => _FieldPicker(games: games, pack: pack),
+        builder: (_) => _FieldPicker(
+          progress: (i) => study?[i] ?? LevelProgress.of(games![i]),
+          pack: pack,
+        ),
       ),
     );
     if (context.mounted && level != null) navigator.pop(level);
@@ -58,23 +157,44 @@ class _PackPicker extends StatelessWidget {
                 );
                 final gap = (w * .055 + (h >= 800 ? 12 : 10)).ceilToDouble();
                 final tanks = [
-                  for (final pack in LevelPack.values)
+                  for (final pack in shelves)
                     _Tank(
-                      art: _packArt(pack),
+                      art: pack.art,
                       title: pack.title,
-                      status: '${pack.firstLevel + 1}–${pack.endLevel}',
+                      status: pack.firstLevel == pack.endLevel
+                          ? null
+                          : '${pack.firstLevel + 1}–${pack.endLevel}',
                       width: w,
-                      onTap: () => _openPack(context, pack),
+                      onTap: pack.firstLevel == pack.endLevel
+                          ? () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => _BayPreview(
+                                  pack.title,
+                                  (wide) => LevelPack.values
+                                      .firstWhere(
+                                        (p) => p.name == pack.shellPrefix,
+                                      )
+                                      .startAsset(wide: wide),
+                                ),
+                              ),
+                            )
+                          : () => _openPack(context, pack),
                     ),
-                  for (final bay in _PreviewBay.values)
-                    _Tank(
-                      art: bay.art,
-                      title: bay.title,
-                      width: w,
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(builder: (_) => _BayPreview(bay)),
+                  if (study == null)
+                    for (final bay in _PreviewBay.values)
+                      _Tank(
+                        art: bay.art,
+                        title: bay.title,
+                        width: w,
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => _BayPreview(
+                              bay.title,
+                              (wide) => bay.image(wide ? 'wide' : 'portrait'),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
                 ];
                 return Column(
                   mainAxisSize: MainAxisSize.min,
@@ -158,6 +278,11 @@ class _PackPicker extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (onSwitch != null)
+                      SizedBox(
+                        width: w,
+                        child: ModeSwitch(mode, onSwitch!, compact: true),
+                      ),
                     Flexible(
                       child: ScrollConfiguration(
                         behavior: ScrollConfiguration.of(context)
@@ -460,8 +585,9 @@ class _Tank extends StatelessWidget {
 }
 
 class _BayPreview extends StatelessWidget {
-  const _BayPreview(this.bay);
-  final _PreviewBay bay;
+  const _BayPreview(this.title, this.image);
+  final String title;
+  final String Function(bool wide) image;
 
   @override
   Widget build(BuildContext context) {
@@ -476,7 +602,7 @@ class _BayPreview extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            bay.image(wide ? 'wide' : 'portrait'),
+            image(wide),
             fit: BoxFit.cover,
             gaplessPlayback: true,
             excludeFromSemantics: true,
@@ -499,7 +625,7 @@ class _BayPreview extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          bay.title,
+                          title,
                           style: const TextStyle(
                             fontSize: 36,
                             fontWeight: FontWeight.w900,
@@ -545,16 +671,16 @@ class _BayPreview extends StatelessWidget {
 }
 
 class _FieldPicker extends StatelessWidget {
-  const _FieldPicker({required this.games, required this.pack});
+  const _FieldPicker({required this.progress, required this.pack});
 
-  final List<Game> games;
-  final LevelPack pack;
+  final LevelProgress Function(int) progress;
+  final _Shelf pack;
 
   @override
   Widget build(BuildContext context) {
     return _PickerPage(
       title: pack.title,
-      backdrop: pack.backdrop,
+      background: pack.background,
       content: (height) => ConstrainedBox(
         constraints: BoxConstraints(minHeight: height),
         child: Center(
@@ -580,7 +706,7 @@ class _FieldPicker extends StatelessWidget {
                         child: _LevelShell(
                           pack: pack,
                           number: level + 1,
-                          progress: LevelProgress.of(games[level]),
+                          progress: progress(level),
                           onTap: () => Navigator.of(context).pop(level),
                         ),
                       ),
@@ -603,9 +729,39 @@ class _LevelShell extends StatelessWidget {
     required this.onTap,
   });
 
-  final LevelPack pack;
+  final _Shelf pack;
   final int number;
   final LevelProgress progress;
+  Widget _number() {
+    final stamp = CeramicStamp('$number', size: number >= 100 ? 20 : 23);
+    final silk = pack.art.id == 'silk-fjord';
+    if (!silk && pack.art.id != 'amber-forest') return stamp;
+    final diameter = number >= 100 ? 42.0 : 37.0;
+    return Container(
+      width: diameter,
+      height: diameter,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          center: const Alignment(-.35, -.5),
+          radius: .94,
+          colors: silk
+              ? const [Color(0xfffffff6), Color(0xffeaf8ff), Color(0xffbea4c8)]
+              : const [Color(0xfffffff6), Color(0xfffff3d7), Color(0xffebbd79)],
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x663d1c09),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: stamp,
+    );
+  }
+
   final VoidCallback onTap;
 
   @override
@@ -632,14 +788,14 @@ class _LevelShell extends StatelessWidget {
                     widthFactor: .86,
                     heightFactor: .90,
                     child: Image.asset(
-                      pack.shellAsset(progress),
+                      '${_art}${pack.shellPrefix}-${progress.name}.webp',
                       fit: BoxFit.contain,
                     ),
                   ),
                 ),
                 Align(
                   alignment: Alignment(0, numberPosition),
-                  child: CeramicStamp('$number', size: 23),
+                  child: _number(),
                 ),
               ],
             ),
@@ -654,16 +810,16 @@ class _PickerPage extends StatelessWidget {
   const _PickerPage({
     required this.title,
     required this.content,
-    this.backdrop,
+    this.background,
   });
 
   final String title;
   final Widget Function(double height) content;
-  final OceanBackdrop? backdrop;
+  final AssetImage? background;
 
   @override
   Widget build(BuildContext context) {
-    final backdrop = this.backdrop;
+    final background = this.background;
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
@@ -688,7 +844,7 @@ class _PickerPage extends StatelessWidget {
               ),
             ),
           ),
-          if (backdrop != null)
+          if (background != null)
             Positioned.fill(
               left: -6,
               right: -6,
@@ -696,7 +852,7 @@ class _PickerPage extends StatelessWidget {
               bottom: -6,
               child: ImageFiltered(
                 imageFilter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-                child: Image(image: backdrop.image, fit: BoxFit.cover),
+                child: Image(image: background, fit: BoxFit.cover),
               ),
             ),
           SafeArea(

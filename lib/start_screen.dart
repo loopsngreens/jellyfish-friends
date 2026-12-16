@@ -3,24 +3,42 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'game_icon.dart';
+import 'game_mode.dart';
 import 'glass_icon_button.dart';
 import 'levels.dart';
 
 class StartScreen extends StatelessWidget {
   const StartScreen({
     super.key,
-    required this.pack,
+    required LevelPack this.pack,
+    this.mode = GameMode.waters,
+    this.onSwitch,
     required this.resumeTitle,
     required this.onPlay,
     required this.onChooseField,
     required this.onRules,
-  });
+  }) : extraBay = null;
 
-  final LevelPack pack;
+  const StartScreen.additionalBay({
+    super.key,
+    required String bay,
+    required this.resumeTitle,
+    required this.onPlay,
+    required this.onChooseField,
+    required this.onRules,
+  }) : mode = GameMode.waters,
+       onSwitch = null,
+       extraBay = bay,
+       pack = null;
+
+  final String? extraBay;
+  final LevelPack? pack;
   final String? resumeTitle;
   final VoidCallback onPlay;
   final VoidCallback? onChooseField;
-  final VoidCallback onRules;
+  final VoidCallback? onRules;
+  final GameMode mode;
+  final VoidCallback? onSwitch;
 
   @override
   Widget build(BuildContext context) {
@@ -32,19 +50,37 @@ class StartScreen extends StatelessWidget {
           final height = viewport.maxHeight;
           final wide = width >= height * .78;
           final tallPortrait = !wide && pack != LevelPack.sandyCove;
-          final aspect = wide ? 1672 / 941 : (tallPortrait ? 390 / 844 : 2 / 3);
+          final aspect = wide
+              ? 1672 / 941
+              : (extraBay != null
+                    ? 910 / 1729
+                    : tallPortrait
+                    ? 390 / 844
+                    : 2 / 3);
           final artwork = Image.asset(
-            pack.startAsset(wide: wide),
+            pack?.startAsset(wide: wide) ??
+                'assets/level_picker/$extraBay-${wide ? "wide" : "portrait"}.webp',
             excludeFromSemantics: true,
           );
           // The tall paintings use the whole width for the group of friends.
-          final artWidth = tallPortrait
-              ? width
-              : (height * aspect).clamp(width, width / (wide ? .40 : .89));
           final waterEnd = tallPortrait ? .255 : .20;
           final sandStart = tallPortrait ? .66 : .72;
+          final available = onSwitch == null
+              ? height
+              : math.min(height, (height - 355) / (sandStart - waterEnd));
+          final artWidth = tallPortrait
+              ? width
+              : (available * aspect).clamp(width, width / (wide ? .40 : .89));
           final sceneHeight = artWidth / aspect * (sandStart - waterEnd);
           final spaceForMenu = math.max(0.0, height - sceneHeight);
+          final compact = onSwitch != null && spaceForMenu < 380;
+          // Reserve the two-line selector, buttons and caption on short screens.
+          final headerHeight = compact
+              ? math.min(spaceForMenu * .38, math.max(0.0, spaceForMenu - 199))
+              : spaceForMenu * (onSwitch == null ? .43 : .38);
+          final logoWidth = compact
+              ? ((headerHeight - 38) * 352 / 81).clamp(200.0, 352.0)
+              : 352.0;
           final moonlit = pack == LevelPack.seaGlass;
           Widget band(
             double top,
@@ -62,17 +98,19 @@ class StartScreen extends StatelessWidget {
             child: child,
           );
 
-          return SingleChildScrollView(
+          final screen = SingleChildScrollView(
             child: Column(
               children: [
                 band(
                   0,
                   waterEnd,
-                  spaceForMenu * .43,
+                  headerHeight,
                   alignment: const Alignment(0, -.30),
                   child: SafeArea(
                     bottom: false,
-                    minimum: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                    minimum: compact
+                        ? const EdgeInsets.fromLTRB(16, 6, 16, 4)
+                        : const EdgeInsets.fromLTRB(16, 12, 16, 10),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -80,7 +118,7 @@ class StartScreen extends StatelessWidget {
                           header: true,
                           label: 'Jellyfish Friends',
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 352),
+                            constraints: BoxConstraints(maxWidth: logoWidth),
                             child: AspectRatio(
                               aspectRatio: 352 / 81,
                               child: Image.asset(
@@ -92,15 +130,28 @@ class StartScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          'Головоломка с щупальцами',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: moonlit
-                                ? const Color(0xff0c1d2a)
-                                : const Color(0xff365b5c),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Головоломка с щупальцами',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              shadows: extraBay == null
+                                  ? null
+                                  : const [
+                                      Shadow(
+                                        color: Color(0xff103436),
+                                        blurRadius: 5,
+                                      ),
+                                    ],
+                              color: extraBay != null
+                                  ? const Color(0xfffffafa)
+                                  : moonlit
+                                  ? const Color(0xff0c1d2a)
+                                  : const Color(0xff365b5c),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -111,13 +162,22 @@ class StartScreen extends StatelessWidget {
                 band(
                   sandStart,
                   1,
-                  spaceForMenu * .57,
+                  spaceForMenu - headerHeight,
                   child: SafeArea(
                     top: false,
-                    minimum: const EdgeInsets.fromLTRB(8, 12, 8, 16),
+                    minimum: compact
+                        ? const EdgeInsets.fromLTRB(8, 4, 8, 5)
+                        : const EdgeInsets.fromLTRB(8, 12, 8, 16),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (onSwitch != null) ...[
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 370),
+                            child: ModeSwitch(mode, onSwitch!),
+                          ),
+                          SizedBox(height: compact ? 2 : 7),
+                        ],
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Row(
@@ -155,15 +215,18 @@ class StartScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (resumeTitle != null) ...[
-                          const SizedBox(height: 7),
-                          Text(
-                            resumeTitle!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: moonlit
-                                  ? const Color(0xff19353e)
-                                  : const Color(0xff365b5c),
+                        if (resumeTitle != null || onSwitch != null) ...[
+                          SizedBox(height: compact ? 2 : 7),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              resumeTitle ?? '',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: moonlit
+                                    ? const Color(0xff19353e)
+                                    : const Color(0xff365b5c),
+                              ),
                             ),
                           ),
                         ],
@@ -174,6 +237,9 @@ class StartScreen extends StatelessWidget {
               ],
             ),
           );
+          return onSwitch == null
+              ? screen
+              : ModeSwipe(onSwitch: onSwitch!, child: screen);
         },
       ),
     );
