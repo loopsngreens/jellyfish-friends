@@ -5,14 +5,15 @@ def git(*args):
 rev=git("rev-parse","origin/gh-pages").decode().strip()
 folders=["series-01","pilot-01","pilot-02","pilot-03","pilot-04","silk-fjord","amber-forest"]
 root=Path("build/waters-release/build/web")
-assert json.loads((root/"version.json").read_text())["version"]=="0.3.0"
+version=json.loads((root/"version.json").read_text())
+assert (version["version"],version["build_number"])==("0.3.1","3")
 assert '<base href="/jellyfish-friends/">' in (root/"index.html").read_text(encoding="utf8")
 assert (root/".nojekyll").exists()
 assert not any(re.search(r'waters-start|sandy-01|play\.json|analysis\.json|design-archive',str(x)) for x in root.rglob('*'))
 boot=(root/"flutter_bootstrap.js").read_text(encoding="utf8")
 assert all(x in boot for x in ["mainWasmPath","mainJsPath","useLocalCanvasKit"])
 assert "waters-start" not in (root/"index.html").read_text(encoding="utf8")
-out=Path(tempfile.mkdtemp(prefix="web-030-",dir="build"))
+out=Path(tempfile.mkdtemp(prefix="web-031-",dir="build"))
 dest=out/"jellyfish-friends"
 shutil.copytree(root,dest)
 archive=out/"previous.zip"

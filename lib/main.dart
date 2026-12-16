@@ -370,6 +370,12 @@ class _GameScreenState extends State<_GameScreen> {
   }
 
   void _prepareShell() {
+    final puzzle = _game.puzzle;
+    for (final feature in puzzle.paths.keys.map((cell) => puzzle.features[cell]!).toSet()) {
+      precacheImage(AssetImage(feature.asset), context, onError: (_, _) {
+        // PathMarker keeps the rule visible and retries on the board.
+      });
+    }
     if (_game.puzzle.stars.isNotEmpty) {
       for (final asset in [
         Feature.star.gardenAsset,

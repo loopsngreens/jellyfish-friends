@@ -22,7 +22,7 @@ for(const f of ['boards','pilot','portrait_boards','wide_boards','zoom_boards','
   ...['main','screen','dialogs','history','zoom','recorder','series_history','series_store','question_codes','series_main','series_recorder','themes'].map(f=>'study/'+f)]) copy(dir+f+'.dart');
 }
 let spec=read('pubspec.yaml');
-if(release) spec=spec.replace(/^version: .+$/m,'version: 0.3.0+2');
+if(release) spec=spec.replace(/^version: .+$/m,'version: 0.3.1+3');
 for (const [,file] of spec.matchAll(/^ +- (?:asset: )?(assets\/.+)$/gm)) copy(file);
 function adapt(file,changes){
   let s=read(file);

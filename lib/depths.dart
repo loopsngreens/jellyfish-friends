@@ -5,6 +5,7 @@ import 'crab_boards.dart';
 import 'garden_boards.dart';
 import 'garden_star.dart';
 import 'levels.dart';
+import 'path_marker.dart';
 import 'puzzle.dart';
 
 final depthLevels = List<Puzzle>.unmodifiable([
@@ -92,6 +93,8 @@ Future<void> showDepthRules(BuildContext context, {Puzzle? puzzle}) async {
                             friends: 0,
                           ),
                         )
+                      else if (pathFeatures.contains(item))
+                        SizedBox.square(dimension: 46, child: PathMarker(item))
                       else
                         Image.asset(
                           puzzle?.stars.isNotEmpty == true &&

@@ -10,6 +10,7 @@ import 'button_feedback.dart' show ButtonScale;
 import 'ceramic_stamp.dart';
 import 'grid_spacing.dart';
 import 'garden_star.dart';
+import 'path_marker.dart';
 import 'puzzle.dart';
 
 part 'ocean_motion.dart';
@@ -539,16 +540,14 @@ class _OceanBoardState extends State<OceanBoard>
                   ),
                 for (final entry in game.puzzle.paths.entries)
                   Positioned.fromRect(
+                    key: ValueKey((game.puzzle, entry.key)),
                     rect: Rect.fromCenter(
                       center: grid.at(entry.key.$1, entry.key.$2),
                       width: grid.jellySize * .76,
                       height: grid.jellySize * .76,
                     ),
                     child: IgnorePointer(
-                      child: Image.asset(
-                        game.puzzle.features[entry.key]!.asset,
-                        semanticLabel: game.puzzle.features[entry.key]!.title,
-                      ),
+                      child: PathMarker(game.puzzle.features[entry.key]!),
                     ),
                   ),
                 Positioned.fill(
