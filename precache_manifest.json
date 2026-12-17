@@ -2,15 +2,15 @@
   "version": 1,
   "entries": [
     {
-      "url": "assets/AssetManifest.4b1a0bac.bin",
-      "hash": "4b1a0bac",
-      "size": 16354,
+      "url": "assets/AssetManifest.7f945350.bin",
+      "hash": "7f945350",
+      "size": 18024,
       "urlHashed": true
     },
     {
-      "url": "assets/AssetManifest.bin.d9d0107d.json",
-      "hash": "d9d0107d",
-      "size": 21810,
+      "url": "assets/AssetManifest.bin.20d94f32.json",
+      "hash": "20d94f32",
+      "size": 24034,
       "urlHashed": true
     },
     {
@@ -38,15 +38,15 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/backgrounds/start-first-bud-wide.9060793c.webp",
-      "hash": "9060793c",
-      "size": 380388,
+      "url": "assets/assets/backgrounds/start-coral-lights-wide.7959a3a6.webp",
+      "hash": "7959a3a6",
+      "size": 562002,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/backgrounds/start-first-bud.7eb459e1.webp",
-      "hash": "7eb459e1",
-      "size": 439620,
+      "url": "assets/assets/backgrounds/start-coral-lights.85c7d2b9.webp",
+      "hash": "85c7d2b9",
+      "size": 478756,
       "urlHashed": true
     },
     {
@@ -227,6 +227,78 @@
       "url": "assets/assets/depths/crab-sad.9f866d66.webp",
       "hash": "9f866d66",
       "size": 55854,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-crab-calm.a1f9d1fa.webp",
+      "hash": "a1f9d1fa",
+      "size": 122736,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-crab-confused.3d915b0e.webp",
+      "hash": "3d915b0e",
+      "size": 122924,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-crab-joyful.433d5ff8.webp",
+      "hash": "433d5ff8",
+      "size": 124184,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-crab-sad.92f6a3b3.webp",
+      "hash": "92f6a3b3",
+      "size": 124684,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-seahorse-calm.557c3f92.webp",
+      "hash": "557c3f92",
+      "size": 99390,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-seahorse-confused.393f3187.webp",
+      "hash": "393f3187",
+      "size": 99402,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-seahorse-joyful.e7d6acc2.webp",
+      "hash": "e7d6acc2",
+      "size": 95850,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-seahorse-sad.bc7a88e5.webp",
+      "hash": "bc7a88e5",
+      "size": 98012,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-star-calm.9afae558.webp",
+      "hash": "9afae558",
+      "size": 105558,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-star-confused.2d33da14.webp",
+      "hash": "2d33da14",
+      "size": 105002,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-star-joyful.128dc120.webp",
+      "hash": "128dc120",
+      "size": 105984,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/depths/crest-star-sad.cec94f9d.webp",
+      "hash": "cec94f9d",
+      "size": 107408,
       "urlHashed": true
     },
     {
@@ -500,6 +572,30 @@
       "urlHashed": true
     },
     {
+      "url": "assets/assets/faces/crest-calm.4ba984dd.webp",
+      "hash": "4ba984dd",
+      "size": 25074,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/crest-confused.176291c2.webp",
+      "hash": "176291c2",
+      "size": 24064,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/crest-joyful.b3d126f6.webp",
+      "hash": "b3d126f6",
+      "size": 24272,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/faces/crest-sad.7737f6e6.webp",
+      "hash": "7737f6e6",
+      "size": 24510,
+      "urlHashed": true
+    },
+    {
       "url": "assets/assets/faces/glass-calm.f71f8b4f.webp",
       "hash": "f71f8b4f",
       "size": 12352,
@@ -746,21 +842,27 @@
       "urlHashed": true
     },
     {
-      "url": "assets/assets/jellyfish/coral-garden-compact.8c08e2e0.webp",
-      "hash": "8c08e2e0",
-      "size": 19796,
+      "url": "assets/assets/jellyfish/crest-compact.44e70c8b.webp",
+      "hash": "44e70c8b",
+      "size": 20510,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/jellyfish/coral-garden-dome.80ac129c.webp",
-      "hash": "80ac129c",
-      "size": 10942,
+      "url": "assets/assets/jellyfish/crest-dome.d5fe3dae.webp",
+      "hash": "d5fe3dae",
+      "size": 83294,
       "urlHashed": true
     },
     {
-      "url": "assets/assets/jellyfish/coral-garden-tentacle.3c839818.webp",
-      "hash": "3c839818",
-      "size": 4468,
+      "url": "assets/assets/jellyfish/crest-tentacle.194f83aa.webp",
+      "hash": "194f83aa",
+      "size": 27292,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/jellyfish/crest-wave.032ec29a.webp",
+      "hash": "032ec29a",
+      "size": 118612,
       "urlHashed": true
     },
     {
@@ -881,6 +983,12 @@
       "url": "assets/assets/level_picker/coral-garden-aquarium.9dc6634f.webp",
       "hash": "9dc6634f",
       "size": 631030,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/level_picker/coral-lights-aquarium.0e6a2faa.webp",
+      "hash": "0e6a2faa",
+      "size": 485258,
       "urlHashed": true
     },
     {
@@ -1131,7 +1239,7 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "0c483123",
+      "hash": "5744fe3f",
       "size": 15559,
       "urlHashed": false
     },
@@ -1142,15 +1250,15 @@
       "urlHashed": false
     },
     {
-      "url": "main.dart.21312c0a.wasm",
-      "hash": "21312c0a",
-      "size": 2050852,
+      "url": "main.dart.6034cfa7.js",
+      "hash": "6034cfa7",
+      "size": 2682132,
       "urlHashed": true
     },
     {
-      "url": "main.dart.5a890cc5.js",
-      "hash": "5a890cc5",
-      "size": 2678194,
+      "url": "main.dart.804f7139.wasm",
+      "hash": "804f7139",
+      "size": 2054087,
       "urlHashed": true
     },
     {
@@ -1161,7 +1269,7 @@
     },
     {
       "url": "version.json",
-      "hash": "2fd43202",
+      "hash": "1cbdb832",
       "size": 104,
       "urlHashed": false
     }
