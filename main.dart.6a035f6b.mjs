@@ -88,7 +88,11 @@ class CompiledApp {
 
     // Imports
     const dart2wasm = {
-            AB: (a, i, v) => a[i] = v,
+            AB: o => {
+        if (o === undefined || o === null) return 0;
+        if (typeof o === 'boolean') return 1;
+        return 2;
+      },
       AC: Function.prototype.call.bind(DataView.prototype.setInt32),
       AD: x0 => x0.userAgent,
       AE: (x0,x1) => { x0.nonce = x1 },
@@ -98,12 +102,7 @@ class CompiledApp {
       AI: (x0,x1,x2,x3,x4,x5) => x0.createImageBitmap(x1,x2,x3,x4,x5),
       AJ: x0 => x0.canvasKitMaximumSurfaces,
       B: s => printToConsole(s),
-      BB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
-        const setValue = dartInstance.exports.$wasmI8ArraySet;
-        for (let i = 0; i < length; i++) {
-          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
-        }
-      },
+      BB: x0 => x0.flags,
       BC: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Int32Array) return 1;
@@ -117,10 +116,11 @@ class CompiledApp {
       BI: (x0,x1) => x0.createImageBitmap(x1),
       BJ: x0 => x0.hostElement,
       C: Function.prototype.call.bind(Number.prototype.toString),
-      CB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
-        const setValue = dartInstance.exports.$wasmI16ArraySet;
-        for (let i = 0; i < length; i++) {
-          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
+      CB: (s, m) => {
+        try {
+          return new RegExp(s, m);
+        } catch (e) {
+          return String(e);
         }
       },
       CC: o => o instanceof Uint16Array,
@@ -132,12 +132,7 @@ class CompiledApp {
       CI: x0 => new Blob(x0),
       CJ: x0 => x0.location,
       D: Function.prototype.call.bind(BigInt.prototype.toString),
-      DB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
-        const setValue = dartInstance.exports.$wasmI32ArraySet;
-        for (let i = 0; i < length; i++) {
-          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
-        }
-      },
+      DB: o => o instanceof RegExp,
       DC: Function.prototype.call.bind(DataView.prototype.getUint16),
       DD: x0 => x0.navigator,
       DE: (x0,x1) => x0.attachShadow(x1),
@@ -155,7 +150,7 @@ class CompiledApp {
         }
         return frames.slice(drop).join('\n');
       },
-      EB: Function.prototype.call.bind(String.prototype.toLowerCase),
+      EB: (a, i, v) => a[i] = v,
       EC: Function.prototype.call.bind(DataView.prototype.setUint16),
       ED: s => new Date(s * 1000).getTimezoneOffset() * 60,
       EE: x0 => x0.preventDefault(),
@@ -165,7 +160,12 @@ class CompiledApp {
       EI: x0 => x0.naturalHeight,
       EJ: x0 => x0.metaKey,
       F: () => new Error().stack,
-      FB: (x0,x1,x2,x3) => x0.pushState(x1,x2,x3),
+      FB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+        const setValue = dartInstance.exports.$wasmI8ArraySet;
+        for (let i = 0; i < length; i++) {
+          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
+        }
+      },
       FC: o => o instanceof Int16Array,
       FD: Date.now,
       FE: (x0,x1) => x0.contains(x1),
@@ -175,7 +175,12 @@ class CompiledApp {
       FI: x0 => x0.naturalWidth,
       FJ: x0 => x0.altKey,
       G: s => JSON.stringify(s),
-      GB: () => ({}),
+      GB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+        const setValue = dartInstance.exports.$wasmI16ArraySet;
+        for (let i = 0; i < length; i++) {
+          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
+        }
+      },
       GC: Function.prototype.call.bind(DataView.prototype.getInt16),
       GD: (x0,x1,x2) => x0.setAttribute(x1,x2),
       GE: (x0,x1) => x0.focus(x1),
@@ -185,7 +190,12 @@ class CompiledApp {
       GI: (x0,x1) => { x0.src = x1 },
       GJ: x0 => x0.ctrlKey,
       H: Function.prototype.call.bind(Number.prototype.toString),
-      HB: (o, p, v) => o[p] = v,
+      HB: (jsArray, jsArrayOffset, wasmArray, wasmArrayOffset, length) => {
+        const setValue = dartInstance.exports.$wasmI32ArraySet;
+        for (let i = 0; i < length; i++) {
+          setValue(wasmArray, wasmArrayOffset + i, jsArray[jsArrayOffset + i]);
+        }
+      },
       HC: Function.prototype.call.bind(DataView.prototype.setInt16),
       HD: (x0,x1,x2,x3) => x0.setProperty(x1,x2,x3),
       HE: (x0,x1) => x0.closest(x1),
@@ -200,7 +210,7 @@ class CompiledApp {
       HI: x0 => x0.displayHeight,
       HJ: x0 => x0.isComposing,
       I: Function.prototype.call.bind(String.prototype.indexOf),
-      IB: () => [],
+      IB: Function.prototype.call.bind(String.prototype.toLowerCase),
       IC: o => o instanceof Uint8ClampedArray,
       ID: x0 => x0.style,
       IE: (x0,x1) => x0.getAttribute(x1),
@@ -215,7 +225,7 @@ class CompiledApp {
       II: x0 => x0.displayWidth,
       IJ: x0 => x0.code,
       J: (s, p, i) => s.lastIndexOf(p, i),
-      JB: (a, i) => a.push(i),
+      JB: (x0,x1,x2,x3) => x0.pushState(x1,x2,x3),
       JC: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Uint8Array) return 1;
@@ -235,7 +245,7 @@ class CompiledApp {
           return null;
         }
       },
-      KB: x0 => x0.random(),
+      KB: () => ({}),
       KC: Function.prototype.call.bind(DataView.prototype.setInt8),
       KD: x0 => x0.body,
       KE: (x0,x1) => x0.add(x1),
@@ -245,7 +255,7 @@ class CompiledApp {
       KI: (x0,x1) => ({frameIndex: x0,completeFramesOnly: x1}),
       KJ: (wasmFunction,f) => finalizeWrapper(f, function(x0) { return wasmFunction(f,arguments.length,x0) }),
       L: o => o === undefined,
-      LB: o => o,
+      LB: (o, p, v) => o[p] = v,
       LC: Function.prototype.call.bind(DataView.prototype.getInt8),
       LD: x0 => x0.remove(),
       LE: x0 => x0.classList,
@@ -255,11 +265,7 @@ class CompiledApp {
       LI: (x0,x1) => x0.decode(x1),
       LJ: x0 => x0.extraAssets,
       M: o => String(o),
-      MB: o => {
-        if (o === undefined || o === null) return 0;
-        if (typeof o === 'number') return 1;
-        return 2;
-      },
+      MB: () => [],
       MC: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Int8Array) return 1;
@@ -274,7 +280,7 @@ class CompiledApp {
       MJ: x0 => x0.fontManifest,
       N: (c) =>
       queueMicrotask(() => dartInstance.exports.$invokeCallback(c)),
-      NB: () => globalThis.Math,
+      NB: (a, i) => a.push(i),
       NC: (o, start, length) => new Float64Array(o.buffer, o.byteOffset + start, length),
       ND: (x0,x1) => x0.warn(x1),
       NE: x0 => x0.scrollTop,
@@ -531,7 +537,7 @@ class CompiledApp {
       iG: x0 => x0.right,
       iH: (x0,x1) => new Intl.Segmenter(x0,x1),
       iI: x0 => x0.stopPropagation(),
-      j: (string, token) => string.split(token),
+      j: x0 => x0.random(),
       jB: Function.prototype.call.bind(DataView.prototype.setFloat64),
       jC: (o, i) => o[i],
       jD: x0 => x0.visualViewport,
@@ -540,7 +546,7 @@ class CompiledApp {
       jG: x0 => x0.clientY,
       jH: x0 => x0.Segmenter,
       jI: x0 => x0.disabled,
-      k: o => o instanceof Array,
+      k: o => o,
       kB: o => o.byteOffset,
       kC: o => o.length,
       kD: x0 => x0.devicePixelRatio,
@@ -549,7 +555,11 @@ class CompiledApp {
       kG: x0 => x0.clientX,
       kH: x0 => x0.buffer,
       kI: (x0,x1) => { x0.min = x1 },
-      l: (a, i) => a[i],
+      l: o => {
+        if (o === undefined || o === null) return 0;
+        if (typeof o === 'number') return 1;
+        return 2;
+      },
       lB: o => o.buffer,
       lC: o => {
         if (o === undefined) return 1;
@@ -585,7 +595,7 @@ class CompiledApp {
       lG: x0 => x0.changedTouches,
       lH: x0 => x0.wasmMemory,
       lI: (x0,x1) => { x0.max = x1 },
-      m: a => a.length,
+      m: () => globalThis.Math,
       mB: (b, o) => new DataView(b, o),
       mC: x0 => x0.state,
       mD: x0 => x0.maxHeight,
@@ -594,7 +604,7 @@ class CompiledApp {
       mG: x0 => x0.key,
       mH: () => globalThis.window._flutter_skwasmInstance,
       mI: (x0,x1) => { x0.disabled = x1 },
-      n: (string, times) => string.repeat(times),
+      n: (string, token) => string.split(token),
       nB: (b, o, l) => new DataView(b, o, l),
       nC: x0 => x0.hash,
       nD: x0 => x0.maxWidth,
@@ -603,7 +613,7 @@ class CompiledApp {
       nG: x0 => x0.identifier,
       nH: () => new TextDecoder(),
       nI: (x0,x1) => { x0.scrollLeft = x1 },
-      o: (decoder, codeUnits) => decoder.decode(codeUnits),
+      o: o => o instanceof Array,
       oB: Function.prototype.call.bind(DataView.prototype.getUint8),
       oC: (x0,x1,x2) => x0.removeEventListener(x1,x2),
       oD: x0 => x0.minHeight,
@@ -612,7 +622,7 @@ class CompiledApp {
       oG: x0 => x0.touches,
       oH: (map, o, v) => map.set(o, v),
       oI: (x0,x1) => { x0.spellcheck = x1 },
-      p: (o, start, length) => new Uint8Array(o.buffer, o.byteOffset + start, length),
+      p: (a, i) => a[i],
       pB: Function.prototype.call.bind(DataView.prototype.setUint8),
       pC: (wasmFunction,f) => finalizeWrapper(f, function(x0) { return wasmFunction(f,arguments.length,x0) }),
       pD: x0 => x0.minWidth,
@@ -621,7 +631,7 @@ class CompiledApp {
       pG: x0 => x0.pressure,
       pH: (map, o) => map.get(o),
       pI: (x0,x1) => { x0.disabled = x1 },
-      q: () => new TextDecoder("utf-8", {fatal: true}),
+      q: a => a.length,
       qB: Function.prototype.call.bind(DataView.prototype.getFloat64),
       qC: x0 => x0.state,
       qD: x0 => x0.height,
@@ -630,7 +640,7 @@ class CompiledApp {
       qG: x0 => x0.tiltY,
       qH: () => new WeakMap(),
       qI: x0 => x0.debugSkipFontRetryDelay,
-      r: () => new TextDecoder("utf-8", {fatal: false}),
+      r: (string, times) => string.repeat(times),
       rB: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Float64Array) return 1;
@@ -643,7 +653,7 @@ class CompiledApp {
       rG: x0 => x0.tiltX,
       rH: x0 => new WeakRef(x0),
       rI: x0 => x0.fontFallbackBaseUrl,
-      s: s => s.toUpperCase(),
+      s: (decoder, codeUnits) => decoder.decode(codeUnits),
       sB: (t, s) => t.set(s),
       sC: (x0,x1) => x0.go(x1),
       sD: x0 => x0.screen,
@@ -652,7 +662,7 @@ class CompiledApp {
       sG: x0 => x0.pointerType,
       sH: x0 => x0.deref(),
       sI: (x0,x1,x2,x3,x4,x5,x6,x7,x8,x9) => x0.drawImage(x1,x2,x3,x4,x5,x6,x7,x8,x9),
-      t: Object.is,
+      t: (o, start, length) => new Uint8Array(o.buffer, o.byteOffset + start, length),
       tB: Function.prototype.call.bind(DataView.prototype.setFloat32),
       tC: (x0,x1) => x0.append(x1),
       tD: s => {
@@ -671,7 +681,7 @@ class CompiledApp {
       tG: x0 => x0.pointerId,
       tH: () => globalThis.WeakRef,
       tI: (x0,x1) => x0.getContext(x1),
-      u: (x0,x1) => x0.test(x1),
+      u: () => new TextDecoder("utf-8", {fatal: true}),
       uB: Function.prototype.call.bind(DataView.prototype.getFloat32),
       uC: (x0,x1) => { x0.textContent = x1 },
       uD: (x0,x1) => x0.removeProperty(x1),
@@ -680,7 +690,7 @@ class CompiledApp {
       uG: x0 => x0.getCoalescedEvents(),
       uH: (a, i) => a.splice(i, 1),
       uI: (x0,x1) => { x0.height = x1 },
-      v: o => o,
+      v: () => new TextDecoder("utf-8", {fatal: false}),
       vB: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Float32Array) return 1;
@@ -694,11 +704,7 @@ class CompiledApp {
       vG: x0 => x0.blur(),
       vH: a => a.pop(),
       vI: (x0,x1) => { x0.width = x1 },
-      w: o => {
-        if (o === undefined || o === null) return 0;
-        if (typeof o === 'boolean') return 1;
-        return 2;
-      },
+      w: s => s.toUpperCase(),
       wB: Function.prototype.call.bind(DataView.prototype.getUint32),
       wC: x0 => x0.parentElement,
       wD: x0 => x0.debugShowSemanticsNodes,
@@ -707,7 +713,7 @@ class CompiledApp {
       wG: x0 => x0.button,
       wH: (x0,x1,x2) => x0.set(x1,x2),
       wI: (x0,x1) => x0.transferFromImageBitmap(x1),
-      x: x0 => x0.flags,
+      x: Object.is,
       xB: Function.prototype.call.bind(DataView.prototype.setUint32),
       xC: (x0,x1) => x0.querySelectorAll(x1),
       xD: (o, c) => o instanceof c,
@@ -716,13 +722,7 @@ class CompiledApp {
       xG: (x0,x1) => x0.prepend(x1),
       xH: x0 => x0.close(),
       xI: x0 => x0.rasterEndMilliseconds,
-      y: (s, m) => {
-        try {
-          return new RegExp(s, m);
-        } catch (e) {
-          return String(e);
-        }
-      },
+      y: (x0,x1) => x0.test(x1),
       yB: o => {
         if (o === null || o === undefined) return 0;
         if (o instanceof Uint32Array) return 1;
@@ -735,7 +735,7 @@ class CompiledApp {
       yG: x0 => x0.innerHeight,
       yH: x0 => x0.height,
       yI: x0 => x0.rasterStartMilliseconds,
-      z: o => o instanceof RegExp,
+      z: o => o,
       zB: Function.prototype.call.bind(DataView.prototype.getInt32),
       zC: (x0,x1) => x0.item(x1),
       zD: (x0,x1) => x0.createTextNode(x1),
